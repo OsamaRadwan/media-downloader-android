@@ -27,22 +27,33 @@ public final class Mp4SourceMetadataTest {
                 out.write(box("mdat", new byte[]{1, 2, 3, 4}));
             }
             long originalMdatOffset = 12 + 20;
-            Mp4SourceMetadata.write(sample, URL, post, 1764300000L);
+            Mp4SourceMetadata.write(sample, URL, "creator", post, 1764300000L);
             check(Mp4SourceMetadata.contains(sample, URL), "MP4 must contain source URL");
+            check(Mp4SourceMetadata.containsTag(sample, "\u00a9ART", "creator", false),
+                "MP4 must retain the available creator");
             check(Mp4SourceMetadata.containsTag(sample, "\u00a9day",
                 PublicationMetadata.utc(1764300000L), false),
                 "MP4 publication instant must be readable from the saved file");
             check(Mp4SourceMetadata.containsTag(sample, "\u00a9nam", post.title, false), "MP4 title tag");
             check(Mp4SourceMetadata.containsTag(sample, "desc", post.description, false), "MP4 description tag");
-            Mp4SourceMetadata.write(sample, INSTAGRAM_URL, post);
+            Mp4SourceMetadata.write(sample, INSTAGRAM_URL, "nasa", post, 0);
             check(Mp4SourceMetadata.contains(sample, INSTAGRAM_URL), "Instagram MP4 must contain source URL");
+            check(Mp4SourceMetadata.containsTag(sample, "\u00a9ART", "nasa", false),
+                "MP4 must replace a prior creator with the current source creator");
+            check(!Mp4SourceMetadata.containsTag(sample, "\u00a9ART", "creator", false),
+                "MP4 must not retain a different post's creator");
             check(!Mp4SourceMetadata.containsTag(sample, "\u00a9day",
                 PublicationMetadata.utc(1764300000L), false),
                 "Unknown source date must remove an older publication tag");
             Mp4SourceMetadata.write(sample, STORY_URL, post);
             check(Mp4SourceMetadata.contains(sample, STORY_URL), "Story MP4 must contain its own source URL");
-            Mp4SourceMetadata.write(sample, REDNOTE_URL, post);
+            check(!Mp4SourceMetadata.containsTag(sample, "\u00a9ART", "nasa", false),
+                "Unknown creator must remove stale source artist");
+            String redNoteCreator = "\u521b\u4f5c\u8005";
+            Mp4SourceMetadata.write(sample, REDNOTE_URL, redNoteCreator, post, 0);
             check(Mp4SourceMetadata.contains(sample, REDNOTE_URL), "RedNote MP4 must contain its source URL");
+            check(Mp4SourceMetadata.containsTag(sample, "\u00a9ART", redNoteCreator, false),
+                "MP4 artist tag must retain a Unicode creator");
             String[] cleanUrls = {URL, INSTAGRAM_URL, STORY_URL, REDNOTE_URL,
                 "https://www.tiktok.com/@creator/photo/7708810139658128647",
                 "https://www.instagram.com/p/Df0DoVpmTBI/"};

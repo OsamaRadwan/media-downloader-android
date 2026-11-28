@@ -640,7 +640,7 @@ public class DownloadService extends Service {
             DownloadStore.save(this, entry, false);
             notifications.notify(jobId, detailNotice(jobId, title, fileName, entry.stage, tracks.width,
                 tracks.height, video.length(), video.length(), tracks));
-            Mp4SourceMetadata.write(video, entry.sourceUrl, result.postText,
+            Mp4SourceMetadata.write(video, entry.sourceUrl, result.profileName, result.postText,
                 result.publishTimeSeconds);
             MediaMux.Tracks taggedTracks = MediaMux.inspectMuxed(video, tracks.audioMime.isEmpty());
             if (taggedTracks.width != tracks.width || taggedTracks.height != tracks.height ||

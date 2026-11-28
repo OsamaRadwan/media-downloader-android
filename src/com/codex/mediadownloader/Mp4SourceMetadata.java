@@ -12,6 +12,7 @@ final class Mp4SourceMetadata {
     private static final int MAX_MOOV_BYTES = 32 * 1024 * 1024;
     private static final String COMMENT = "\u00a9cmt";
     private static final String TITLE = "\u00a9nam";
+    private static final String ARTIST = "\u00a9ART";
     private static final String DESCRIPTION = "desc";
     private static final String KEYWORDS = "\u00a9key";
     private static final String PUBLISHED = "\u00a9day";
@@ -28,8 +29,14 @@ final class Mp4SourceMetadata {
 
     static void write(File file, String sourceUrl, PostText postText,
                       long publishedEpochSeconds) throws IOException {
+        write(file, sourceUrl, "", postText, publishedEpochSeconds);
+    }
+
+    static void write(File file, String sourceUrl, String creator, PostText postText,
+                      long publishedEpochSeconds) throws IOException {
         sourceUrl = SourcePostUrl.forMetadata(sourceUrl);
         if (postText == null) throw new IOException("Post metadata missing");
+        if (creator == null) creator = "";
         String publishedUtc = PublicationMetadata.utc(publishedEpochSeconds);
         try (RandomAccessFile media = new RandomAccessFile(file, "rw")) {
             long originalLength = media.length();
@@ -63,7 +70,7 @@ final class Mp4SourceMetadata {
                 System.arraycopy(typeBytes("moov"), 0, moov, 4, 4);
                 media.readFully(moov, 8, moov.length - 8);
             } else media.readFully(moov);
-            byte[] updated = addTags(moov, sourceUrl, postText, publishedUtc);
+            byte[] updated = addTags(moov, sourceUrl, creator, postText, publishedUtc);
             if (openEndedPosition >= 0 && openEndedSize > 0xffffffffL)
                 throw new IOException("Open-ended MP4 box exceeds 32-bit size");
             media.seek(originalLength);
@@ -77,6 +84,7 @@ final class Mp4SourceMetadata {
             media.getFD().sync();
         }
         if (!contains(file, sourceUrl) ||
+            !containsTag(file, ARTIST, creator, false) ||
             !containsTag(file, TITLE, postText.title, false) ||
             !containsTag(file, DESCRIPTION, postText.description, false) ||
             !containsTag(file, KEYWORDS, postText.hashtags, false) ||
@@ -123,10 +131,10 @@ final class Mp4SourceMetadata {
         }
     }
 
-    private static byte[] addTags(byte[] moov, String url, PostText postText,
+    private static byte[] addTags(byte[] moov, String url, String creator, PostText postText,
                                   String publishedUtc) throws IOException {
         Box udta = find(moov, 8, moov.length, "udta");
-        byte[] items = items(url, postText, publishedUtc);
+        byte[] items = items(url, creator, postText, publishedUtc);
         if (udta == null) {
             byte[] meta = newMeta(items);
             return append(moov, box("udta", meta));
@@ -145,6 +153,8 @@ final class Mp4SourceMetadata {
             } else {
                 byte[] ilstBytes = Arrays.copyOfRange(metaBytes, ilst.offset, ilst.end());
                 ilstBytes = putText(ilstBytes, COMMENT, url, false);
+                ilstBytes = creator.isEmpty() ? removeText(ilstBytes, ARTIST) :
+                    putText(ilstBytes, ARTIST, creator, false);
                 ilstBytes = putText(ilstBytes, TITLE, postText.title, false);
                 ilstBytes = putText(ilstBytes, DESCRIPTION, postText.description, false);
                 ilstBytes = putText(ilstBytes, KEYWORDS, postText.hashtags, false);
@@ -157,11 +167,11 @@ final class Mp4SourceMetadata {
         return replace(moov, udta, changedUdta);
     }
 
-    private static byte[] items(String url, PostText postText, String publishedUtc)
+    private static byte[] items(String url, String creator, PostText postText, String publishedUtc)
         throws IOException {
         ByteArrayOutputStream items = new ByteArrayOutputStream();
         for (byte[] item : new byte[][]{
-            textItem(COMMENT, url), textItem(TITLE, postText.title),
+            textItem(COMMENT, url), textItem(ARTIST, creator), textItem(TITLE, postText.title),
             textItem(DESCRIPTION, postText.description), textItem(KEYWORDS, postText.hashtags),
             textItem(PUBLISHED, publishedUtc)})
             items.write(item, 0, item.length);
