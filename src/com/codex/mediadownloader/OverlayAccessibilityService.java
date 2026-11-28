@@ -1478,6 +1478,12 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         if (candidates.isEmpty()) return null;
         Rect screen = new Rect();
         root.getBoundsInScreen(screen);
+        int[] button = new int[2];
+        if (overlay != null) overlay.getLocationOnScreen(button);
+        int buttonX = button[0] + (overlay == null ? 0 : overlay.getWidth() / 2);
+        int buttonY = button[1] + (overlay == null ? 0 : overlay.getHeight() / 2);
+        java.util.ArrayList<AccessibilityNodeInfo> mediaGroups = new java.util.ArrayList<>();
+        collectVisibleNodesById(root, ":id/media_group", mediaGroups);
         int middle = screen.centerY();
         AccessibilityNodeInfo best = null;
         int bestDistance = Integer.MAX_VALUE;
@@ -1491,7 +1497,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                 bounds.centerY() >= screen.top + screen.height() * 3 / 5;
             boolean feedRow = (label.startsWith("Send post.") || label.startsWith("Send reel.")) &&
                 bounds.centerX() <= screen.left + screen.width() * 3 / 4 &&
-                bounds.centerY() >= screen.top + screen.height() * 3 / 5;
+                feedShareMatchesVisibleMedia(bounds, mediaGroups, buttonX, buttonY);
             if (!reelRail && !feedRow) continue;
             int distance = Math.abs(bounds.centerY() - middle);
             // The full-screen Reel rail wins over any feed row left in the tree.
@@ -1506,6 +1512,30 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             (best == null ? "none" : bestIsReel ? "opened-reel" : "feed") +
             " candidates=" + candidates.size());
         return best;
+    }
+
+    private boolean feedShareMatchesVisibleMedia(Rect share,
+            java.util.List<AccessibilityNodeInfo> mediaGroups, int buttonX, int buttonY) {
+        Rect media = new Rect();
+        int tolerance = OverlaySettings.dp(this, 24);
+        for (AccessibilityNodeInfo group : mediaGroups) {
+            group.getBoundsInScreen(media);
+            if (media.isEmpty() || media.width() < share.width() * 2) continue;
+            if (buttonX >= media.left && buttonX < media.right &&
+                buttonY >= media.top - tolerance && buttonY <= media.bottom + tolerance &&
+                Math.abs(share.top - media.bottom) <= tolerance)
+                return true;
+        }
+        return false;
+    }
+
+    private void collectVisibleNodesById(AccessibilityNodeInfo root, String suffix,
+            java.util.List<AccessibilityNodeInfo> found) {
+        if (root == null || !root.isVisibleToUser()) return;
+        String id = root.getViewIdResourceName();
+        if (id != null && id.endsWith(suffix)) found.add(root);
+        for (int i = 0; i < root.getChildCount(); i++)
+            collectVisibleNodesById(root.getChild(i), suffix, found);
     }
 
     private AccessibilityNodeInfo findRedNoteShare(AccessibilityNodeInfo root) {
