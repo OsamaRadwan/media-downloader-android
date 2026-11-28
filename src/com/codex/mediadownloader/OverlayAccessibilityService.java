@@ -524,8 +524,8 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         boolean tiktokStory = false;
         String instagramStoryAccount = null;
         if (TIKTOK.equals(app)) {
-            story = findNodeById(root, ":id/vp_story_immersive_feed");
-            tiktokStory = story != null && story.isVisibleToUser();
+            story = findTikTokStoryViewer(root);
+            tiktokStory = story != null;
             share = findTikTokShare(root);
         } else if (INSTAGRAM.equals(app)) {
             instagramStoryAccount = instagramStoryAccount(findInstagramStoryHeader(root));
@@ -578,8 +578,8 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     }
 
     private AccessibilityNodeInfo findTikTokShare(AccessibilityNodeInfo root) {
-        AccessibilityNodeInfo story = findNodeById(root, ":id/vp_story_immersive_feed");
-        if (story != null && story.isVisibleToUser()) {
+        AccessibilityNodeInfo story = findTikTokStoryViewer(root);
+        if (story != null) {
             Rect screen = new Rect();
             root.getBoundsInScreen(screen);
             AccessibilityNodeInfo share = findTikTokStoryShare(root, screen);
@@ -598,6 +598,13 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             share = findTikTokStoryShare(root, screen);
         }
         return share;
+    }
+
+    private AccessibilityNodeInfo findTikTokStoryViewer(AccessibilityNodeInfo root) {
+        AccessibilityNodeInfo story = findNodeById(root, ":id/vp_story_immersive_feed");
+        if (story != null && story.isVisibleToUser()) return story;
+        story = findNodeById(root, ":id/vp_story_collection");
+        return story != null && story.isVisibleToUser() ? story : null;
     }
 
     private AccessibilityNodeInfo findTikTokStoryShare(AccessibilityNodeInfo root, Rect screen) {
@@ -1136,28 +1143,50 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         takeScreenshot(Display.DEFAULT_DISPLAY, getMainExecutor(), new TakeScreenshotCallback() {
             @Override public void onSuccess(ScreenshotResult result) {
                 HardwareBuffer buffer = result.getHardwareBuffer();
+                Bitmap pixels = null;
                 try {
                     if (!collecting || storyBatch != null) return;
                     Bitmap hardware = Bitmap.wrapHardwareBuffer(buffer, result.getColorSpace());
                     if (hardware == null) throw new Exception("Story screenshot is unavailable");
-                    Bitmap pixels = hardware.copy(Bitmap.Config.ARGB_8888, false);
+                    pixels = hardware.copy(Bitmap.Config.ARGB_8888, false);
                     hardware.recycle();
                     if (pixels == null) throw new Exception("Story pixels are unavailable");
                     AccessibilityNodeInfo root = getRootInActiveWindow();
-                    AccessibilityNodeInfo progress = findNodeById(root, ":id/ina");
-                    if (progress == null) throw new Exception("Story progress strip is unavailable");
-                    Rect bounds = new Rect();
-                    progress.getBoundsInScreen(bounds);
                     int[] row = new int[pixels.getWidth()];
                     int[] above = new int[row.length];
                     int[] below = new int[row.length];
-                    pixels.getPixels(above, 0, row.length, 0, bounds.top - 5, row.length, 1);
-                    pixels.getPixels(row, 0, row.length, 0, bounds.centerY(), row.length, 1);
-                    pixels.getPixels(below, 0, row.length, 0, bounds.bottom + 5, row.length, 1);
-                    pixels.recycle();
-                    List<Integer> centers = StoryProgressBar.centers(above, row, below);
+                    AccessibilityNodeInfo progress = findNodeById(root, ":id/ina");
+                    List<Integer> centers = new ArrayList<>();
+                    int stripY = -1;
+                    if (progress != null) {
+                        Rect bounds = new Rect();
+                        progress.getBoundsInScreen(bounds);
+                        if (bounds.top >= 5 && bounds.bottom + 5 < pixels.getHeight()) {
+                            pixels.getPixels(above, 0, row.length, 0, bounds.top - 5, row.length, 1);
+                            pixels.getPixels(row, 0, row.length, 0, bounds.centerY(), row.length, 1);
+                            pixels.getPixels(below, 0, row.length, 0, bounds.bottom + 5, row.length, 1);
+                            centers = StoryProgressBar.centers(above, row, below);
+                            stripY = bounds.centerY();
+                        }
+                    }
+                    if (centers.isEmpty()) {
+                        int firstY = Math.max(6, pixels.getHeight() / 25);
+                        int lastY = Math.min(pixels.getHeight() - 7, pixels.getHeight() / 8);
+                        for (int y = firstY; y <= lastY; y++) {
+                            pixels.getPixels(above, 0, row.length, 0, y - 6, row.length, 1);
+                            pixels.getPixels(row, 0, row.length, 0, y, row.length, 1);
+                            pixels.getPixels(below, 0, row.length, 0, y + 6, row.length, 1);
+                            List<Integer> scanned = StoryProgressBar.centers(above, row, below);
+                            if (scanned.size() > centers.size() &&
+                                StoryProgressBar.evenlySpaced(scanned, row.length)) {
+                                centers = scanned;
+                                stripY = y;
+                            }
+                        }
+                    }
+                    if (centers.isEmpty()) throw new Exception("Story progress strip is unavailable");
                     Log.i("MediaDownloader", "Story progress pixels=" + row.length +
-                        " y=" + bounds.centerY() + " samples=" +
+                        " y=" + stripY + " samples=" +
                         Integer.toHexString(row[row.length / 20]) + "," +
                         Integer.toHexString(row[row.length / 2]) + "," +
                         Integer.toHexString(row[row.length * 19 / 20]) +
@@ -1169,7 +1198,10 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                     Log.i("MediaDownloader", "Story segments=" + storyBatch.segmentCount());
                     pauseTikTokStoryThenShare();
                 } catch (Exception error) { failCollecting(error); }
-                finally { buffer.close(); }
+                finally {
+                    if (pixels != null) pixels.recycle();
+                    if (buffer != null) buffer.close();
+                }
             }
             @Override public void onFailure(int errorCode) {
                 failCollecting(new Exception("Story screenshot failed (" + errorCode + ")"));
@@ -1180,11 +1212,11 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     private void navigateTikTokStory() {
         if (storyBatch == null) return;
         AccessibilityNodeInfo root = getRootInActiveWindow();
-        AccessibilityNodeInfo story = findNodeById(root, ":id/vp_story_immersive_feed");
+        AccessibilityNodeInfo story = findTikTokStoryViewer(root);
         AccessibilityNodeInfo title = findNodeById(root, ":id/title");
         String account = title == null || title.getText() == null ? "" : title.getText().toString();
         if (root == null || !TIKTOK.equals(String.valueOf(root.getPackageName())) ||
-            story == null || !story.isVisibleToUser() || !storyBatch.isSameTitle(account)) {
+            story == null || !storyBatch.isSameTitle(account)) {
             finishTikTokStoryDirection();
             return;
         }
@@ -1210,7 +1242,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     private void pauseTikTokStoryThenShare() {
         if (storyBatch == null) return;
         AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root == null || findNodeById(root, ":id/vp_story_immersive_feed") == null) {
+        if (root == null || findTikTokStoryViewer(root) == null) {
             finishTikTokStoryDirection();
             return;
         }
@@ -1232,11 +1264,11 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     private void openNextTikTokStoryShare(long deadline) {
         if (storyBatch == null) return;
         AccessibilityNodeInfo root = getRootInActiveWindow();
-        AccessibilityNodeInfo story = findNodeById(root, ":id/vp_story_immersive_feed");
+        AccessibilityNodeInfo story = findTikTokStoryViewer(root);
         AccessibilityNodeInfo title = findNodeById(root, ":id/title");
         String account = title == null || title.getText() == null ? "" : title.getText().toString();
         if (root == null || !TIKTOK.equals(String.valueOf(root.getPackageName())) ||
-            story == null || !story.isVisibleToUser() || account.isEmpty()) {
+            story == null || account.isEmpty()) {
             if (System.currentTimeMillis() < deadline) {
                 handler.postDelayed(() -> openNextTikTokStoryShare(deadline), 150);
                 return;
