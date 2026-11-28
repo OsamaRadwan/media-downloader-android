@@ -29,8 +29,6 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.HttpCookie;
 import java.net.URL;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
 import java.util.HashSet;
 import java.util.List;
@@ -573,7 +571,8 @@ public class DownloadService extends Service {
             DownloadStore.save(this, entry, false);
             notifications.notify(jobId, detailNotice(jobId, title, fileName, entry.stage, tracks.width,
                 tracks.height, video.length(), video.length(), tracks));
-            Mp4SourceMetadata.write(video, entry.sourceUrl, result.postText);
+            Mp4SourceMetadata.write(video, entry.sourceUrl, result.postText,
+                result.publishTimeSeconds);
             MediaMux.Tracks taggedTracks = MediaMux.inspectMuxed(video);
             if (taggedTracks.width != tracks.width || taggedTracks.height != tracks.height ||
                 !taggedTracks.videoMime.equals(tracks.videoMime) || !taggedTracks.audioMime.equals(tracks.audioMime))
@@ -630,10 +629,8 @@ public class DownloadService extends Service {
     }
 
     private static String fileName(StreamResolver.Result result) {
-        SimpleDateFormat timestamp = new SimpleDateFormat("yyyy-MM-dd_hh-mm", Locale.US);
-        String publishedAt = timestamp.format(new Date(result.publishTimeSeconds * 1000L));
-        String idLabel = result.pageUrl.contains("/stories/") ? "StoryID" : "VideoID";
-        return result.profileName + "_profile_" + result.accountId + "_" + idLabel + "_" + result.videoId + "_" + publishedAt + ".mp4";
+        return DownloadFileNames.video(result.profileName, result.accountId,
+            result.videoId, result.pageUrl.contains("/stories/"));
     }
 
     private void fetch(String url, String referer, java.net.CookieManager cookies, int profile,

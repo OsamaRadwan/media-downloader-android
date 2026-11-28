@@ -24,10 +24,17 @@ final class PhotoSourceMetadata {
     private PhotoSourceMetadata() { }
 
     static String xmp(String existing, String sourceUrl, String creator, PostText text) throws Exception {
+        return xmp(existing, sourceUrl, creator, text, 0);
+    }
+
+    static String xmp(String existing, String sourceUrl, String creator, PostText text,
+                      long publishedEpochSeconds) throws Exception {
+        String publishedUtc = PublicationMetadata.utc(publishedEpochSeconds);
         StringBuilder fields = new StringBuilder();
         fields.append("<rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" ")
             .append("xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">");
         element(fields, "dc:source", sourceUrl);
+        if (!publishedUtc.isEmpty()) element(fields, "dc:date", publishedUtc);
         if (!creator.isEmpty()) {
             fields.append("<dc:creator><rdf:Seq><rdf:li>");
             xmlText(fields, creator);
@@ -79,6 +86,7 @@ final class PhotoSourceMetadata {
                 if (DC_NS.equals(child.getNamespaceURI()) &&
                     ("source".equals(child.getLocalName()) ||
                      "creator".equals(child.getLocalName()) && !creator.isEmpty() ||
+                     "date".equals(child.getLocalName()) ||
                      "title".equals(child.getLocalName()) && !text.title.isEmpty() ||
                      "description".equals(child.getLocalName()) && !text.description.isEmpty() ||
                      "subject".equals(child.getLocalName()) && !text.hashtags.isEmpty()))
@@ -86,7 +94,7 @@ final class PhotoSourceMetadata {
                 child = next;
             }
         }
-        String newPacket = xmp(null, sourceUrl, creator, text);
+        String newPacket = xmp(null, sourceUrl, creator, text, publishedEpochSeconds);
         Document added = reader.parse(
             new ByteArrayInputStream(newPacket.getBytes(StandardCharsets.US_ASCII)));
         Node description = added.getElementsByTagNameNS(RDF_NS, "Description").item(0);

@@ -23,7 +23,7 @@ final class DownloadStore {
     private static final String FILE = "download_history";
     private static final String PREFIX = "job_";
     private static boolean importRunning;
-    private static final Pattern CURRENT_NAME = Pattern.compile("^(.+)_profile_(\\d+)_VideoID_(\\d+)_");
+    private static final Pattern CURRENT_NAME = Pattern.compile("^(.+)_profile_(\\d+)_VideoID_(\\d+)(?:_|\\.)");
     private static final Pattern PRIOR_NAME = Pattern.compile("^profile_(\\d+)_VideoID_(\\d+)_");
     private static final Pattern OLD_NAME = Pattern.compile("^TikTok-(\\d+)-(\\d+)-");
 

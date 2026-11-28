@@ -11,7 +11,7 @@ public final class PhotoSourceMetadataTest {
         String source = "https://www.instagram.com/p/ABC123/";
         PostText post = PostText.from("عنوان & < > \" 😀", "测试 #标签\nمرحبا",
             Arrays.asList("标签"));
-        String xmp = PhotoSourceMetadata.xmp(null, source, "مصور", post);
+        String xmp = PhotoSourceMetadata.xmp(null, source, "مصور", post, 1764300000L);
         check(PhotoSourceMetadata.ascii(xmp) && !xmp.contains("测试") &&
             !PhotoSourceMetadata.ascii("مصور") && !PhotoSourceMetadata.ascii("one\ntwo"),
             "XMP must use printable ASCII while keeping non-ASCII post text encoded");
@@ -22,6 +22,15 @@ public final class PhotoSourceMetadataTest {
             post.description.equals(xml.getElementsByTagName("dc:description").item(0).getTextContent()) &&
             "#标签".equals(xml.getElementsByTagName("dc:subject").item(0).getTextContent()),
             "Standard XMP fields must recover the exact Unicode source details");
+        check(PublicationMetadata.utc(1764300000L).equals(
+            xml.getElementsByTagName("dc:date").item(0).getTextContent()),
+            "XMP publication instant must preserve the source epoch in UTC");
+        check(parse(PhotoSourceMetadata.xmp(null, source, "", post, 0))
+            .getElementsByTagName("dc:date").getLength() == 0,
+            "Unknown publication time must not become a download date");
+        check(parse(PhotoSourceMetadata.xmp(xmp, source, "", post, 0))
+            .getElementsByTagName("dc:date").getLength() == 0,
+            "An old publication tag must not survive when the source date is unknown");
         String old = "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><rdf:RDF " +
             "xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">" +
             "<rdf:Description rdf:about=\"\" xmlns:old=\"urn:old\"><old:license>Keep</old:license>" +

@@ -22,6 +22,8 @@ $sources = @(
     'src\com\codex\mediadownloader\RedNoteVideoPolicy.java',
     'src\com\codex\mediadownloader\RedNotePhotoPath.java',
     'src\com\codex\mediadownloader\PostText.java',
+    'src\com\codex\mediadownloader\PublicationMetadata.java',
+    'src\com\codex\mediadownloader\DownloadFileNames.java',
     'src\com\codex\mediadownloader\PhotoQuality.java',
     'src\com\codex\mediadownloader\VideoQuality.java',
     'src\com\codex\mediadownloader\InstagramAlbumPage.java',
@@ -45,6 +47,7 @@ $sources = @(
     'tests\com\codex\mediadownloader\DownloadIdentityTest.java',
     'tests\com\codex\mediadownloader\MediaFileIdentityTest.java',
     'tests\com\codex\mediadownloader\Mp4SourceMetadataTest.java',
+    'tests\com\codex\mediadownloader\DownloadFileNamesTest.java',
     'tests\com\codex\mediadownloader\PhotoRenditionTest.java',
     'src\com\codex\mediadownloader\PhotoSourceMetadata.java',
     'src\com\codex\mediadownloader\HeicXmpMetadata.java',
@@ -84,6 +87,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Download identity tests failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Media file identity tests failed' }
 & java -cp $target com.codex.mediadownloader.Mp4SourceMetadataTest
 if ($LASTEXITCODE -ne 0) { throw 'MP4 metadata tests failed' }
+& java -cp $target com.codex.mediadownloader.DownloadFileNamesTest
+if ($LASTEXITCODE -ne 0) { throw 'Download filename tests failed' }
 & java -cp "$target;$androidJar" com.codex.mediadownloader.PhotoRenditionTest
 if ($LASTEXITCODE -ne 0) { throw 'Photo rendition tests failed' }
 & java -cp $target com.codex.mediadownloader.PhotoSourceMetadataTest

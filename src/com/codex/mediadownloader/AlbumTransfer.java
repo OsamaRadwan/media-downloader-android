@@ -17,11 +17,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 /** Transfers ordered album items while retaining successful files on partial failure. */
 final class AlbumTransfer {
@@ -392,7 +389,7 @@ final class AlbumTransfer {
                     // A primary-image XMP item may be absent; try creating one below.
                 }
                 String xmp = PhotoSourceMetadata.xmp(previousXmp, comment,
-                    result.profileName, result.postText);
+                    result.profileName, result.postText, result.publishTimeSeconds);
                 boolean embedded = previousXmp != null;
                 if (previousXmp != null) {
                     HeicXmpMetadata.write(file, xmp);
@@ -417,7 +414,7 @@ final class AlbumTransfer {
             } else {
                 ExifInterface exif = new ExifInterface(file);
                 String xmp = PhotoSourceMetadata.xmp(exif.getAttribute(ExifInterface.TAG_XMP),
-                    comment, result.profileName, result.postText);
+                    comment, result.profileName, result.postText, result.publishTimeSeconds);
                 if (!description.isEmpty() && PhotoSourceMetadata.ascii(description))
                     exif.setAttribute(ExifInterface.TAG_IMAGE_DESCRIPTION, description);
                 if (PhotoSourceMetadata.ascii(result.profileName))
@@ -487,18 +484,15 @@ final class AlbumTransfer {
     }
 
     private static String fileName(StreamResolver.Result result, int index, String extension) {
-        String date = new SimpleDateFormat("yyyy-MM-dd_hh-mm", Locale.US)
-            .format(new Date(result.publishTimeSeconds * 1000L));
-        String idLabel = result.pageUrl.contains("/stories/") ? "StoryID" : "PostID";
-        return String.format(Locale.US, "%s_profile_%s_%s_%s_%s_photo_%03d-of-%03d.%s",
-            result.profileName, result.accountId, idLabel, result.videoId, date, index, result.albumItems.size(), extension);
+        return DownloadFileNames.albumPhoto(result.profileName, result.accountId,
+            result.videoId, result.pageUrl.contains("/stories/"), index,
+            result.albumItems.size(), extension);
     }
 
     private static String videoFileName(StreamResolver.Result result, int index) {
-        String date = new SimpleDateFormat("yyyy-MM-dd_hh-mm", Locale.US)
-            .format(new Date(result.publishTimeSeconds * 1000L));
-        return String.format(Locale.US, "%s_profile_%s_PostID_%s_%s_video_%03d-of-%03d.mp4",
-            result.profileName, result.accountId, result.videoId, date, index, result.albumItems.size());
+        return DownloadFileNames.albumVideo(result.profileName, result.accountId,
+            result.videoId, result.pageUrl.contains("/stories/"), index,
+            result.albumItems.size());
     }
 
     static final class PhotoFile {

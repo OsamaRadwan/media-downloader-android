@@ -14,6 +14,7 @@ final class Mp4SourceMetadata {
     private static final String TITLE = "\u00a9nam";
     private static final String DESCRIPTION = "desc";
     private static final String KEYWORDS = "\u00a9key";
+    private static final String PUBLISHED = "\u00a9day";
 
     private Mp4SourceMetadata() { }
 
@@ -22,8 +23,14 @@ final class Mp4SourceMetadata {
     }
 
     static void write(File file, String sourceUrl, PostText postText) throws IOException {
+        write(file, sourceUrl, postText, 0);
+    }
+
+    static void write(File file, String sourceUrl, PostText postText,
+                      long publishedEpochSeconds) throws IOException {
         sourceUrl = SourcePostUrl.forMetadata(sourceUrl);
         if (postText == null) throw new IOException("Post metadata missing");
+        String publishedUtc = PublicationMetadata.utc(publishedEpochSeconds);
         try (RandomAccessFile media = new RandomAccessFile(file, "rw")) {
             long originalLength = media.length();
             long position = 0;
@@ -56,7 +63,7 @@ final class Mp4SourceMetadata {
                 System.arraycopy(typeBytes("moov"), 0, moov, 4, 4);
                 media.readFully(moov, 8, moov.length - 8);
             } else media.readFully(moov);
-            byte[] updated = addTags(moov, sourceUrl, postText);
+            byte[] updated = addTags(moov, sourceUrl, postText, publishedUtc);
             if (openEndedPosition >= 0 && openEndedSize > 0xffffffffL)
                 throw new IOException("Open-ended MP4 box exceeds 32-bit size");
             media.seek(originalLength);
@@ -72,7 +79,8 @@ final class Mp4SourceMetadata {
         if (!contains(file, sourceUrl) ||
             !containsTag(file, TITLE, postText.title, false) ||
             !containsTag(file, DESCRIPTION, postText.description, false) ||
-            !containsTag(file, KEYWORDS, postText.hashtags, false))
+            !containsTag(file, KEYWORDS, postText.hashtags, false) ||
+            !containsTag(file, PUBLISHED, publishedUtc, false))
             throw new IOException("MP4 post metadata could not be verified");
     }
 
@@ -115,9 +123,10 @@ final class Mp4SourceMetadata {
         }
     }
 
-    private static byte[] addTags(byte[] moov, String url, PostText postText) throws IOException {
+    private static byte[] addTags(byte[] moov, String url, PostText postText,
+                                  String publishedUtc) throws IOException {
         Box udta = find(moov, 8, moov.length, "udta");
-        byte[] items = items(url, postText);
+        byte[] items = items(url, postText, publishedUtc);
         if (udta == null) {
             byte[] meta = newMeta(items);
             return append(moov, box("udta", meta));
@@ -139,6 +148,8 @@ final class Mp4SourceMetadata {
                 ilstBytes = putText(ilstBytes, TITLE, postText.title, false);
                 ilstBytes = putText(ilstBytes, DESCRIPTION, postText.description, false);
                 ilstBytes = putText(ilstBytes, KEYWORDS, postText.hashtags, false);
+                ilstBytes = publishedUtc.isEmpty() ? removeText(ilstBytes, PUBLISHED) :
+                    putText(ilstBytes, PUBLISHED, publishedUtc, false);
                 changedMeta = replace(metaBytes, ilst, ilstBytes);
             }
             changedUdta = replace(udtaBytes, meta, changedMeta);
@@ -146,11 +157,13 @@ final class Mp4SourceMetadata {
         return replace(moov, udta, changedUdta);
     }
 
-    private static byte[] items(String url, PostText postText) throws IOException {
+    private static byte[] items(String url, PostText postText, String publishedUtc)
+        throws IOException {
         ByteArrayOutputStream items = new ByteArrayOutputStream();
         for (byte[] item : new byte[][]{
             textItem(COMMENT, url), textItem(TITLE, postText.title),
-            textItem(DESCRIPTION, postText.description), textItem(KEYWORDS, postText.hashtags)})
+            textItem(DESCRIPTION, postText.description), textItem(KEYWORDS, postText.hashtags),
+            textItem(PUBLISHED, publishedUtc)})
             items.write(item, 0, item.length);
         return items.toByteArray();
     }
@@ -168,6 +181,11 @@ final class Mp4SourceMetadata {
             }
         }
         return replace(ilst, existing, textItem(type, value));
+    }
+
+    private static byte[] removeText(byte[] ilst, String type) throws IOException {
+        Box existing = find(ilst, 8, ilst.length, type);
+        return existing == null ? ilst : replace(ilst, existing, new byte[0]);
     }
 
     private static byte[] textItem(String type, String value) throws IOException {

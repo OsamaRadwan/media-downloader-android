@@ -27,12 +27,18 @@ public final class Mp4SourceMetadataTest {
                 out.write(box("mdat", new byte[]{1, 2, 3, 4}));
             }
             long originalMdatOffset = 12 + 20;
-            Mp4SourceMetadata.write(sample, URL, post);
+            Mp4SourceMetadata.write(sample, URL, post, 1764300000L);
             check(Mp4SourceMetadata.contains(sample, URL), "MP4 must contain source URL");
+            check(Mp4SourceMetadata.containsTag(sample, "\u00a9day",
+                PublicationMetadata.utc(1764300000L), false),
+                "MP4 publication instant must be readable from the saved file");
             check(Mp4SourceMetadata.containsTag(sample, "\u00a9nam", post.title, false), "MP4 title tag");
             check(Mp4SourceMetadata.containsTag(sample, "desc", post.description, false), "MP4 description tag");
             Mp4SourceMetadata.write(sample, INSTAGRAM_URL, post);
             check(Mp4SourceMetadata.contains(sample, INSTAGRAM_URL), "Instagram MP4 must contain source URL");
+            check(!Mp4SourceMetadata.containsTag(sample, "\u00a9day",
+                PublicationMetadata.utc(1764300000L), false),
+                "Unknown source date must remove an older publication tag");
             Mp4SourceMetadata.write(sample, STORY_URL, post);
             check(Mp4SourceMetadata.contains(sample, STORY_URL), "Story MP4 must contain its own source URL");
             Mp4SourceMetadata.write(sample, REDNOTE_URL, post);
