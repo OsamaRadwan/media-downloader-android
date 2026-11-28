@@ -60,6 +60,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     private int lastTikTokPortraitScreenHeight;
     private long tikTokPortraitRestoreUntil;
     private boolean landscapeCapture;
+    private boolean redNoteSearchPhotoCapture;
     private boolean visibilityCheckQueued;
     private boolean visibilityCheckImmediate;
     private TikTokStoryBatch storyBatch;
@@ -107,6 +108,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                     releaseOverlayFocus();
                     collecting = false;
                     landscapeCapture = false;
+                    redNoteSearchPhotoCapture = false;
                 }
                 hideOverlay();
             }
@@ -514,6 +516,20 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         if (REDNOTE.equals(app) && isRedNoteFullScreenPhoto(root)) {
             collecting = true;
             landscapeCapture = true;
+            AccessibilityNodeInfo viewNote = findNodeById(root, ":id/tv_view_note");
+            if (viewNote != null && viewNote.isVisibleToUser()) {
+                redNoteSearchPhotoCapture = true;
+                AccessibilityNodeInfo openPost = clickableAncestor(viewNote);
+                if (openPost == null || !openPost.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+                    failCollecting(new Exception("Could not open the visible RedNote photo post"));
+                    return;
+                }
+                DiagnosticsStore.trace(this, "overlay.rednote_search_photo",
+                    "Opening the visible photo's post to capture its public link");
+                handler.postDelayed(() -> shareRedNoteSearchPhotoPost(
+                    System.currentTimeMillis() + 5000), 1000);
+                return;
+            }
             DiagnosticsStore.trace(this, "overlay.rednote_photo_fullscreen",
                 "Opening current full-screen photo share");
             tapRedNoteFullScreenPhotoShare(0, System.currentTimeMillis() + 4000);
@@ -735,6 +751,33 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             handler.postDelayed(() -> tapRedNoteFullScreenPhotoShare(taps + 1, deadline), 300));
     }
 
+    private void shareRedNoteSearchPhotoPost(long deadline) {
+        if (!collecting || !redNoteSearchPhotoCapture) return;
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root != null && REDNOTE.equals(String.valueOf(root.getPackageName())) &&
+            find(root, "Say something") != null &&
+            findNodeById(root, ":id/tv_view_note") == null) {
+            AccessibilityNodeInfo share = clickableAncestor(
+                findNodeById(root, ":id/moreOperateIV"));
+            if (share != null && share.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+                handler.postDelayed(() -> clickCopyWhenReady(REDNOTE,
+                    System.currentTimeMillis() + 4000), 350);
+                return;
+            }
+        }
+        if (System.currentTimeMillis() < deadline) {
+            handler.postDelayed(() -> shareRedNoteSearchPhotoPost(deadline), 200);
+        } else failCollecting(new Exception("Could not share the visible RedNote photo post"));
+    }
+
+    private void returnToRedNoteSearchPhoto() {
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root != null && REDNOTE.equals(String.valueOf(root.getPackageName())) &&
+            find(root, "Say something") != null &&
+            findNodeById(root, ":id/tv_view_note") == null)
+            performGlobalAction(GLOBAL_ACTION_BACK);
+    }
+
     private void clickCopyWhenReady(String app, long deadline) {
         if (!collecting) return;
         AccessibilityNodeInfo copy = findActionInWindows("Copy link");
@@ -860,6 +903,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             startForegroundService(intent);
             boolean shareSheetOpen = INSTAGRAM.equals(app) ? isInstagramShareSheetOpen() :
                 findActionInWindows("Copy link") != null;
+            boolean returnToSearchPhoto = redNoteSearchPhotoCapture;
             if (INSTAGRAM.equals(app))
                 Log.d("MediaDownloader", "Instagram share sheet open after copy=" + shareSheetOpen);
             finishCollecting();
@@ -868,6 +912,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                     handler.postDelayed(this::dismissInstagramShareSheet, 250);
                 else performGlobalAction(GLOBAL_ACTION_BACK);
             }
+            if (returnToSearchPhoto) handler.postDelayed(this::returnToRedNoteSearchPhoto, 650);
         } catch (Exception error) { failCollecting(error); }
     }
 
@@ -900,17 +945,20 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         boolean closeShareSheet = (landscapeCapture && findActionInWindows("Copy link") != null) ||
             (INSTAGRAM.equals(sourceApp) && isInstagramShareSheetOpen());
         boolean instagramCapture = INSTAGRAM.equals(sourceApp);
+        boolean returnToSearchPhoto = redNoteSearchPhotoCapture;
         finishCollecting();
         if (closeShareSheet) {
             if (instagramCapture) handler.postDelayed(this::dismissInstagramShareSheet, 250);
             else performGlobalAction(GLOBAL_ACTION_BACK);
         }
+        if (returnToSearchPhoto) handler.postDelayed(this::returnToRedNoteSearchPhoto, 650);
     }
 
     private void finishCollecting() {
         releaseOverlayFocus();
         collecting = false;
         landscapeCapture = false;
+        redNoteSearchPhotoCapture = false;
         scheduleVisibilityCheck();
     }
 
