@@ -100,6 +100,8 @@ public final class PublicMediaWithoutDetailsTest {
         post.remove("video_url");
         expectNoMedia(() -> InstagramResolver.parse(legacyHtml(post), canonical, IG_CODE));
         expectNoMedia(() -> InstagramResolver.parse(legacyHtml(null), canonical, IG_CODE));
+        expectNoMedia(() -> InstagramResolver.parse(legacyHtml(new JSONObject()
+            .put("shortcode", IG_CODE).put("id", IG_ID)), canonical, IG_CODE));
         post.put("video_url", IG_MEDIA).put("shortcode", "anotherCode");
         expectDifferentPost(() -> InstagramResolver.parse(legacyHtml(post), canonical, IG_CODE));
     }

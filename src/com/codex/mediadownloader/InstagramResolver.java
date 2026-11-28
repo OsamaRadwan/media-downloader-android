@@ -623,7 +623,7 @@ final class InstagramResolver {
             if (https(url)) urls.add(url);
             if (urls.size() >= 12) break;
         }
-        if (urls.isEmpty()) throw new Exception("Instagram did not provide an image for item " + index);
+        if (urls.isEmpty()) throw new Exception("Instagram exposed no usable public media for item " + index);
         return new StreamResolver.PhotoCandidate(index, width, height, new ArrayList<>(urls));
     }
 
