@@ -54,7 +54,16 @@ final class InstagramResolver {
         }
         StreamResolver.Result result;
         if (contextJson(html) != null) {
-            result = parse(html, canonical, code);
+            try {
+                result = parse(html, canonical, code);
+            } catch (Exception legacyError) {
+                if (!"Instagram did not provide a public video stream".equals(legacyError.getMessage()))
+                    throw legacyError;
+                // A matching legacy video may omit its URL while the exact modern post
+                // still exposes a direct stream. The modern parser checks both IDs.
+                trace(trace, "instagram.legacy_video", "stream_missing=true trying_modern=true");
+                result = resolveModern(canonical, code, trace);
+            }
             if (result.hasAlbumVideos()) {
                 try {
                     result = withSourceSilentEvidence(result, resolveModern(canonical, code, trace));
