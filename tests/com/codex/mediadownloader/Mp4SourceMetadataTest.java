@@ -19,6 +19,16 @@ public final class Mp4SourceMetadataTest {
         check(post.title.equals("Sunset ride"), "Title comes from caption text");
         check(post.description.equals("Sunset ride #travel #مساء #travel"), "Description preserves caption");
         check(post.hashtags.equals("#travel, #مساء, #fyp"), "Keywords include deduplicated visible and listed hashtags");
+        PostText punctuation = PostText.from("", ". #chinesegirl #douyin", null);
+        check(punctuation.title.isEmpty(), "Punctuation-only caption remainder has no title");
+        check(punctuation.description.equals(". #chinesegirl #douyin"),
+            "A missing title must not remove the source caption");
+        check(punctuation.hashtags.equals("#chinesegirl, #douyin"),
+            "A missing title must not remove hashtags");
+        check(PostText.from("...", "Caption", null).title.isEmpty(),
+            "An explicit punctuation-only title is unknown");
+        check(PostText.from("🎵", "Caption", null).title.equals("🎵"),
+            "An emoji-only title remains meaningful");
         File sample = File.createTempFile("mp4-source-tag", ".mp4");
         try {
             try (FileOutputStream out = new FileOutputStream(sample)) {

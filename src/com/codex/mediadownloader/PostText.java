@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 final class PostText {
     private static final Pattern HASHTAG = Pattern.compile("[#＃]([\\p{L}\\p{M}\\p{N}_]{1,100})");
     private static final Pattern TAG_NAME = Pattern.compile("[\\p{L}\\p{M}\\p{N}_]{1,100}");
+    private static final Pattern TITLE_CONTENT = Pattern.compile("[\\p{L}\\p{N}\\p{S}]");
     final String title;
     final String description;
     final String hashtags;
@@ -25,6 +26,7 @@ final class PostText {
         String description = limit(caption == null ? "" : caption.trim(), 4096);
         String title = explicitTitle == null ? "" : explicitTitle.trim();
         if (title.isEmpty()) title = HASHTAG.matcher(description).replaceAll("").replaceAll("\\s+", " ").trim();
+        if (!TITLE_CONTENT.matcher(title).find()) title = "";
         title = limit(title, 180);
 
         Set<String> tags = new LinkedHashSet<>();
