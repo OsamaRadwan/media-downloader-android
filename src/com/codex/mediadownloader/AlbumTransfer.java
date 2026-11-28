@@ -485,13 +485,13 @@ final class AlbumTransfer {
 
     private static String fileName(StreamResolver.Result result, int index, String extension) {
         return DownloadFileNames.albumPhoto(result.profileName, result.accountId,
-            result.videoId, result.pageUrl.contains("/stories/"), index,
+            result.videoId, result.pageUrl.contains("/stories/"), result.publishTimeSeconds, index,
             result.albumItems.size(), extension);
     }
 
     private static String videoFileName(StreamResolver.Result result, int index) {
         return DownloadFileNames.albumVideo(result.profileName, result.accountId,
-            result.videoId, result.pageUrl.contains("/stories/"), index,
+            result.videoId, result.pageUrl.contains("/stories/"), result.publishTimeSeconds, index,
             result.albumItems.size());
     }
 

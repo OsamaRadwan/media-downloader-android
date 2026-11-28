@@ -630,7 +630,7 @@ public class DownloadService extends Service {
 
     private static String fileName(StreamResolver.Result result) {
         return DownloadFileNames.video(result.profileName, result.accountId,
-            result.videoId, result.pageUrl.contains("/stories/"));
+            result.videoId, result.pageUrl.contains("/stories/"), result.publishTimeSeconds);
     }
 
     private void fetch(String url, String referer, java.net.CookieManager cookies, int profile,
