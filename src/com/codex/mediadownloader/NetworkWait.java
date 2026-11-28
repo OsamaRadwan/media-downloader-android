@@ -51,6 +51,20 @@ final class NetworkWait {
         Network network = manager.getActiveNetwork();
         NetworkCapabilities capabilities = network == null ? null :
             manager.getNetworkCapabilities(network);
+        if (!validatedInternet(capabilities)) return false;
+        if (!capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) return true;
+        // A VPN can remain VALIDATED after its underlying Wi-Fi and mobile networks
+        // disappear. In that state its tunnel cannot carry the media request.
+        for (Network available : manager.getAllNetworks()) {
+            NetworkCapabilities physical = manager.getNetworkCapabilities(available);
+            if (physical != null &&
+                !physical.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+                validatedInternet(physical)) return true;
+        }
+        return false;
+    }
+
+    private static boolean validatedInternet(NetworkCapabilities capabilities) {
         return capabilities != null &&
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
