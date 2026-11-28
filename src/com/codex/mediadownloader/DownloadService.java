@@ -57,6 +57,19 @@ public class DownloadService extends Service {
         }
     }
 
+    private static final class RetryBaseline {
+        final String fileName, savedUri;
+        final long bytes, finishedAt;
+        RetryBaseline(DownloadStore.Entry entry) {
+            boolean completeVideo = entry != null && entry.photos.isEmpty() &&
+                "complete".equals(entry.state);
+            fileName = completeVideo ? entry.fileName : "";
+            savedUri = completeVideo ? entry.savedUri : "";
+            bytes = completeVideo ? Math.max(entry.downloadedBytes, entry.totalBytes) : 0;
+            finishedAt = completeVideo ? entry.finishedAt : 0;
+        }
+    }
+
     @Override public void onCreate() {
         super.onCreate();
         notifications = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
@@ -126,6 +139,7 @@ public class DownloadService extends Service {
         }
         DownloadStore.Entry entry = retry == null ? new DownloadStore.Entry(jobId) : retry;
         boolean isRetry = retry != null;
+        RetryBaseline baseline = new RetryBaseline(retry);
         entry.shareUrl = shareUrl;
         if (retry != null && !retry.photos.isEmpty()) {
             long retainedBytes = 0;
@@ -163,11 +177,12 @@ public class DownloadService extends Service {
             " source=" + DiagnosticsFormat.publicPostUrl(shareUrl));
         if (retry != null) notifications.cancel(-jobId);
         notifications.notify(jobId, notice(jobId, "Download " + jobId, "Waiting to start", 0, true, true));
-        transfers.execute(() -> runDownload(shareUrl, jobId, startId, entry, isRetry));
+        transfers.execute(() -> runDownload(shareUrl, jobId, startId, entry, isRetry, baseline));
         return START_NOT_STICKY;
     }
 
-    private void runDownload(String shareUrl, int jobId, int startId, DownloadStore.Entry entry, boolean retry) {
+    private void runDownload(String shareUrl, int jobId, int startId, DownloadStore.Entry entry,
+                             boolean retry, RetryBaseline baseline) {
         String title = "Download " + jobId;
         String fileName = null;
         try {
@@ -314,9 +329,12 @@ public class DownloadService extends Service {
             entry.error = reason;
             entry.speedBytesPerSecond = 0;
             entry.finishedAt = System.currentTimeMillis();
+            boolean restored = retry && reconcileSavedFilesAfterFailure(entry, baseline);
             DownloadStore.save(this, entry, true);
             String details = (fileName == null ? "" : "File: " + fileName + "\n") + "Reason: " + reason;
-            notifications.notify(-jobId, resultNotice("Download failed", reason, details, jobId));
+            notifications.notify(-jobId, restored ?
+                resultNotice("Saved file available", entry.fileName, details, jobId) :
+                resultNotice("Download failed", reason, details, jobId));
         } finally {
             notifications.cancel(jobId);
             synchronized (serviceLock) {
@@ -331,6 +349,53 @@ public class DownloadService extends Service {
                 }
             }
         }
+    }
+
+    private boolean reconcileSavedFilesAfterFailure(DownloadStore.Entry entry, RetryBaseline baseline) {
+        if (!entry.photos.isEmpty()) {
+            int present = 0;
+            long bytes = 0;
+            boolean hasVideo = false;
+            for (DownloadStore.Entry.Photo photo : entry.photos) {
+                String uri = SavedMedia.resolve(this, photo.savedUri, photo.fileName, photo.bytes);
+                if (!uri.isEmpty()) {
+                    photo.savedUri = uri;
+                    photo.error = "";
+                    present++;
+                    bytes += photo.bytes;
+                }
+                if ("video".equals(photo.kind)) hasVideo = true;
+            }
+            entry.downloadedBytes = bytes;
+            if (present == entry.photos.size()) {
+                String unit = hasVideo ? "items" : "photos";
+                entry.totalBytes = bytes;
+                entry.state = "complete";
+                entry.stage = present == 1 ? (hasVideo ? "Video saved" : "Photo saved") :
+                    present + " of " + present + " " + unit + " saved";
+                entry.error = "";
+                return true;
+            }
+            if (present > 0) {
+                entry.state = "partial";
+                entry.stage = present + " of " + entry.photos.size() +
+                    (hasVideo ? " items saved" : " photos saved");
+            }
+            return false;
+        }
+        if (baseline.bytes <= 0 || baseline.fileName.isEmpty()) return false;
+        entry.fileName = baseline.fileName;
+        entry.savedUri = baseline.savedUri;
+        entry.downloadedBytes = baseline.bytes;
+        entry.totalBytes = baseline.bytes;
+        String uri = SavedMedia.resolve(this, baseline.savedUri, baseline.fileName, baseline.bytes);
+        if (uri.isEmpty()) return false;
+        entry.savedUri = uri;
+        entry.state = "complete";
+        entry.stage = "Complete";
+        entry.error = "";
+        entry.finishedAt = baseline.finishedAt;
+        return true;
     }
 
     private StreamResolver.Result resolveWhenConnected(String shareUrl, int jobId,
