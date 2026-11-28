@@ -83,7 +83,7 @@ final class Mp4SourceMetadata {
             media.write(new byte[]{'f', 'r', 'e', 'e'});
             media.getFD().sync();
         }
-        if (!contains(file, sourceUrl) ||
+        if (!containsTag(file, COMMENT, sourceUrl, false) ||
             !containsTag(file, ARTIST, creator, false) ||
             !containsTag(file, TITLE, postText.title, false) ||
             !containsTag(file, DESCRIPTION, postText.description, false) ||
@@ -93,7 +93,7 @@ final class Mp4SourceMetadata {
     }
 
     static boolean contains(File file, String sourceUrl) throws IOException {
-        return containsTag(file, COMMENT, sourceUrl, true);
+        return containsTag(file, COMMENT, sourceUrl, false);
     }
 
     static boolean containsTag(File file, String type, String value, boolean allowMoreText) throws IOException {
@@ -152,6 +152,7 @@ final class Mp4SourceMetadata {
                 changedMeta = append(metaBytes, box("ilst", items));
             } else {
                 byte[] ilstBytes = Arrays.copyOfRange(metaBytes, ilst.offset, ilst.end());
+                ilstBytes = removeMdtaComment(metaBytes, ilstBytes);
                 ilstBytes = putText(ilstBytes, COMMENT, url, false);
                 ilstBytes = creator.isEmpty() ? removeText(ilstBytes, ARTIST) :
                     putText(ilstBytes, ARTIST, creator, false);
@@ -165,6 +166,33 @@ final class Mp4SourceMetadata {
             changedUdta = replace(udtaBytes, meta, changedMeta);
         }
         return replace(moov, udta, changedUdta);
+    }
+
+    /** A source may expose an mdta `comment` beside the iTunes Comment item. */
+    private static byte[] removeMdtaComment(byte[] meta, byte[] ilst) throws IOException {
+        Box keys = find(meta, 12, meta.length, "keys");
+        if (keys == null || keys.size < 16) return ilst;
+        long count = Integer.toUnsignedLong(readInt(meta, keys.offset + 12));
+        if (count > (keys.size - 16) / 8) throw new IOException("Invalid MP4 metadata keys");
+        int at = keys.offset + 16;
+        for (int index = 1; index <= count; index++) {
+            if (at + 8 > keys.end()) throw new IOException("Invalid MP4 metadata key");
+            int size = readInt(meta, at);
+            if (size < 8 || size > keys.end() - at)
+                throw new IOException("Invalid MP4 metadata key size");
+            boolean mdta = meta[at + 4] == 'm' && meta[at + 5] == 'd' &&
+                meta[at + 6] == 't' && meta[at + 7] == 'a';
+            String name = new String(meta, at + 8, size - 8, StandardCharsets.UTF_8);
+            if (mdta && "comment".equals(name)) {
+                String numericType = new String(new byte[]{(byte) (index >>> 24),
+                    (byte) (index >>> 16), (byte) (index >>> 8), (byte) index},
+                    StandardCharsets.ISO_8859_1);
+                ilst = removeText(ilst, numericType);
+            }
+            at += size;
+        }
+        if (at != keys.end()) throw new IOException("Invalid MP4 metadata key count");
+        return ilst;
     }
 
     private static byte[] items(String url, String creator, PostText postText, String publishedUtc)

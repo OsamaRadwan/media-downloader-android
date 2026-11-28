@@ -113,6 +113,26 @@ public final class Mp4SourceMetadataTest {
                 check(media.readInt() == 0x01020304, "Encoded media bytes remain at their original offset");
             }
         } finally { sample.delete(); }
+        File mdta = File.createTempFile("mp4-mdta-comment", ".mp4");
+        try {
+            byte[] old = "vid:source-internal-value".getBytes("UTF-8");
+            byte[] data = concat(new byte[]{0, 0, 0, 1, 0, 0, 0, 0}, old);
+            byte[] numberedComment = box("\0\0\0\1", box("data", data));
+            byte[] keys = box("keys", concat(new byte[4], new byte[]{0, 0, 0, 1},
+                box("mdta", "comment".getBytes("UTF-8"))));
+            byte[] meta = box("meta", concat(new byte[4], keys,
+                box("ilst", numberedComment)));
+            Files.write(mdta.toPath(), concat(box("ftyp", new byte[]{'i', 's', 'o', 'm'}),
+                box("moov", box("udta", meta)), box("mdat", new byte[]{1, 2, 3, 4})));
+            check(Mp4SourceMetadata.containsTag(mdta, "\0\0\0\1",
+                "vid:source-internal-value", false), "Fixture has a source mdta Comment");
+            Mp4SourceMetadata.write(mdta, URL, "creator", post, 1764300000L);
+            check(Mp4SourceMetadata.containsTag(mdta, "\u00a9cmt", URL, false),
+                "Clean URL must be the exact iTunes Comment");
+            check(!Mp4SourceMetadata.containsTag(mdta, "\0\0\0\1",
+                "vid:source-internal-value", false),
+                "A source mdta Comment must not compete with the clean link");
+        } finally { mdta.delete(); }
         for (int format = 0; format < 3; format++) {
             File alternate = File.createTempFile("mp4-large-box", ".mp4");
             try {
@@ -159,6 +179,12 @@ public final class Mp4SourceMetadataTest {
         for (int i = 0; i < 4; i++) result[4 + i] = (byte) type.charAt(i);
         System.arraycopy(data, 0, result, 8, data.length);
         return result;
+    }
+
+    private static byte[] concat(byte[]... parts) throws Exception {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        for (byte[] part : parts) out.write(part);
+        return out.toByteArray();
     }
 
     private static byte[] extendedBox(String type, byte[] data) {
