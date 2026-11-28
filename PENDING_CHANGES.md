@@ -4,7 +4,7 @@ Only requested behavior that is still incomplete or unverified belongs here. Tes
 
 ## TikTok
 
-- [ ] Download every playable public video at the largest accessible resolution with video and audio in one MP4, including playlist and rotated views. Post `7699455252495469845` still exposes no usable anonymous public stream; preserve its exact identity rather than saving another post.
+- [ ] Download every playable public video at the largest accessible resolution with video and audio in one MP4, including playlist and rotated views. Post `7699455252495469845` played in TikTok on the phone again, but a fresh exact-ID overlay capture still received no media from the anonymous public response and saved no file. Preserve its exact identity rather than saving another post.
 - [ ] Download photo Stories at full accessible resolution with the correct Story identity, metadata, and Open photo action. Account-wide video Story downloads have passed on the phone; a live photo Story has not been available for verification.
 
 ## Instagram
