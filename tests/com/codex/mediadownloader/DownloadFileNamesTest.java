@@ -28,6 +28,15 @@ public final class DownloadFileNamesTest {
             check(DownloadFileNames.video("creator", "123456", "778899", false, 0)
                 .equals("creator_profile_123456_VideoID_778899.mp4"),
                 "Unknown publication time does not invent a date");
+            check(DownloadFileNames.video("", "", "778899", false, 0)
+                .equals("VideoID_778899.mp4"),
+                "Unknown creator and date stay absent from a video name");
+            check(DownloadFileNames.albumPhoto("creator", "", "778899", false, 0, 1, 2, "jpg")
+                .equals("creator_PostID_778899_photo_001-of-002.jpg"),
+                "A known profile is retained without inventing an account ID");
+            check(DownloadFileNames.albumVideo("", "123456", "778899", false, 0, 2, 2)
+                .equals("profile_123456_PostID_778899_video_002-of-002.mp4"),
+                "A known account ID is retained without inventing a profile");
         } finally {
             TimeZone.setDefault(previous);
         }

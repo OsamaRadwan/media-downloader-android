@@ -49,7 +49,7 @@ final class RedNoteResolver {
     static StreamResolver.Result parse(String html, String link, StreamResolver.Trace trace) throws Exception {
         String marker = "window.__INITIAL_STATE__=";
         int start = html.indexOf(marker);
-        if (start < 0) throw new Exception("RedNote did not expose public post data");
+        if (start < 0) throw new Exception("RedNote exposed no usable public media for this post");
         start += marker.length();
         int end = html.indexOf("</script>", start);
         if (end < 0 || end - start > MAX_PAGE_BYTES) throw new Exception("RedNote post data is incomplete");
@@ -59,7 +59,7 @@ final class RedNoteResolver {
         JSONObject noteData = state.optJSONObject("noteData");
         JSONObject data = noteData == null ? null : noteData.optJSONObject("data");
         JSONObject note = data == null ? null : data.optJSONObject("noteData");
-        if (note == null) throw new Exception("RedNote post details are unavailable publicly");
+        if (note == null) throw new Exception("RedNote exposed no usable public media for this post");
         String id = note.optString("noteId", "");
         if (!id.matches("[a-fA-F0-9]{24}")) throw new Exception("RedNote post ID is missing");
         Matcher requested = NOTE_PATH.matcher(new URI(link).getPath());
@@ -67,13 +67,13 @@ final class RedNoteResolver {
             throw new Exception("RedNote returned a different post");
         JSONObject author = note.optJSONObject("user");
         String account = author == null ? "" : author.optString("userId", "");
-        if (!account.matches("[a-fA-F0-9]{24}")) throw new Exception("RedNote creator ID is missing");
-        String profile = author.optString("nickName", "").replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
-        if (profile.isEmpty()) profile = account;
+        if (!account.matches("[a-fA-F0-9]{24}")) account = "";
+        String profile = (author == null ? "" : author.optString("nickName", ""))
+            .replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
         if (profile.length() > 60) profile = profile.substring(0, 60);
         long publishedMs = note.optLong("time", 0);
         if (publishedMs < 1262304000000L || publishedMs > System.currentTimeMillis() + 86400000L)
-            throw new Exception("RedNote publish time is invalid");
+            publishedMs = 0;
         List<String> tags = new ArrayList<>();
         JSONArray tagList = note.optJSONArray("tagList");
         if (tagList != null) for (int i = 0; i < tagList.length(); i++) {

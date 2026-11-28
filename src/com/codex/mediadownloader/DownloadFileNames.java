@@ -10,23 +10,30 @@ final class DownloadFileNames {
 
     static String video(String profile, String account, String postId, boolean story,
                         long publishTimeSeconds) {
-        return profile + "_profile_" + account + "_" +
+        return identityPrefix(profile, account) +
             (story ? "StoryID" : "VideoID") + "_" + postId +
             dateSuffix(publishTimeSeconds) + ".mp4";
     }
 
     static String albumPhoto(String profile, String account, String postId, boolean story,
                              long publishTimeSeconds, int index, int total, String extension) {
-        return String.format(Locale.US, "%s_profile_%s_%s_%s%s_photo_%03d-of-%03d.%s",
-            profile, account, story ? "StoryID" : "PostID", postId,
+        return String.format(Locale.US, "%s%s_%s%s_photo_%03d-of-%03d.%s",
+            identityPrefix(profile, account), story ? "StoryID" : "PostID", postId,
             dateSuffix(publishTimeSeconds), index, total, extension);
     }
 
     static String albumVideo(String profile, String account, String postId, boolean story,
                              long publishTimeSeconds, int index, int total) {
-        return String.format(Locale.US, "%s_profile_%s_%s_%s%s_video_%03d-of-%03d.mp4",
-            profile, account, story ? "StoryID" : "PostID", postId,
+        return String.format(Locale.US, "%s%s_%s%s_video_%03d-of-%03d.mp4",
+            identityPrefix(profile, account), story ? "StoryID" : "PostID", postId,
             dateSuffix(publishTimeSeconds), index, total);
+    }
+
+    private static String identityPrefix(String profile, String account) {
+        StringBuilder name = new StringBuilder();
+        if (profile != null && !profile.isEmpty()) name.append(profile).append('_');
+        if (account != null && !account.isEmpty()) name.append("profile_").append(account).append('_');
+        return name.toString();
     }
 
     private static String dateSuffix(long publishTimeSeconds) {

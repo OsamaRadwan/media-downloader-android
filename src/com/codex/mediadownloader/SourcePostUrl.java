@@ -14,9 +14,11 @@ final class SourcePostUrl {
         throws IOException {
         String cleanPage = forMetadata(pageUrl);
         if (!"tiktok".equals(platform)) return cleanPage;
-        if (profileName == null || !profileName.matches("[A-Za-z0-9._-]+") ||
+        if (profileName == null || (!profileName.isEmpty() &&
+            !profileName.matches("[A-Za-z0-9._-]+")) ||
             videoId == null || !videoId.matches("[0-9]{15,22}") ||
             !cleanPage.endsWith("/" + videoId)) throw new IOException("Invalid resolved TikTok post");
+        if (profileName.isEmpty()) return cleanPage;
         String kind = cleanPage.contains("/photo/") ? "photo" : "video";
         return forMetadata("https://www.tiktok.com/@" + profileName + "/" + kind + "/" + videoId);
     }

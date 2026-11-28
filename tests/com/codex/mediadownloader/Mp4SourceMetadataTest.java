@@ -66,6 +66,8 @@ public final class Mp4SourceMetadataTest {
                 "https://www.tiktok.com/@_/photo/7708810139658128647")
                 .equals("https://www.tiktok.com/@creator/photo/7708810139658128647"),
                 "TikTok photo metadata uses the resolved creator permalink");
+            check(SourcePostUrl.forResolved("tiktok", "", "7708810139658128647", anonymous)
+                .equals(anonymous), "Unknown creator retains the exact clean post link");
             check(SourcePostUrl.forResolved("instagram", "nasa", "ignored", INSTAGRAM_URL)
                 .equals(INSTAGRAM_URL), "Other platforms retain their public post link");
             try {

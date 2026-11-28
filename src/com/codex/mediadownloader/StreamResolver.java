@@ -236,6 +236,11 @@ public final class StreamResolver {
                 }
             }
         }
+        return fromItem(item, videoId, photoLink, pageUrl, creatorPostUrl, cookies, trace);
+    }
+
+    static Result fromItem(JSONObject item, String videoId, boolean photoLink, String pageUrl,
+            String creatorPostUrl, CookieManager cookies, Trace trace) throws Exception {
         if (!videoId.equals(item.optString("id", ""))) throw new Exception("TikTok returned a different video");
         JSONObject postVideo = item.optJSONObject("video");
         JSONObject postImages = item.optJSONObject("imagePost");
@@ -248,24 +253,13 @@ public final class StreamResolver {
         String accountId = author == null ? "" : author.optString("id", "");
         if (accountId.isEmpty()) accountId = item.optString("authorId", "");
         String profileName = author == null ? "" : author.optString("uniqueId", "");
-        if (!accountId.matches("\\d{6,24}")) {
-            String handle = creatorHandleFromPostUrl(creatorPostUrl, videoId);
-            if (handle.isEmpty()) throw new Exception("TikTok did not provide the creator account ID");
-            JSONObject profile = userFromPage(fetchTextWithRetry(
-                "https://www.tiktok.com/@" + handle, null, DESKTOP, cookies, trace));
-            if (!handle.equalsIgnoreCase(profile.optString("uniqueId", "")))
-                throw new Exception("TikTok creator profile did not match the post link");
-            accountId = profile.optString("id", "");
-            if (!accountId.matches("\\d{6,24}"))
-                throw new Exception("TikTok creator profile did not provide an account ID");
-            profileName = profile.optString("uniqueId", "");
-            trace(trace, "resolver.creator_profile", "verified=true postId=" + videoId);
-        }
+        if (!accountId.matches("\\d{6,24}")) accountId = "";
+        if (profileName.isEmpty()) profileName = creatorHandleFromPostUrl(creatorPostUrl, videoId);
         profileName = profileName.replaceAll("[^A-Za-z0-9._-]", "_");
-        if (profileName.replace("_", "").isEmpty()) profileName = accountId;
+        if (profileName.replace("_", "").isEmpty()) profileName = "";
         long publishTimeSeconds = item.optLong("createTime", 0);
         if (publishTimeSeconds < 1000000000L || publishTimeSeconds > System.currentTimeMillis() / 1000L + 86400L)
-            throw new Exception("TikTok did not provide a valid publish time");
+            publishTimeSeconds = 0;
         List<String> listedHashtags = new ArrayList<>();
         JSONArray textExtra = item.optJSONArray("textExtra");
         if (textExtra != null) for (int i = 0; i < textExtra.length(); i++) {
@@ -296,7 +290,8 @@ public final class StreamResolver {
             }
             Log.i("MediaDownloader", "Album " + videoId + ": " + photos.size() +
                 " photos, " + addedVariants + " additional renditions");
-            String albumPage = "https://www.tiktok.com/@" + profileName + "/photo/" + videoId;
+            String albumPage = profileName.isEmpty() ? pageUrl :
+                "https://www.tiktok.com/@" + profileName + "/photo/" + videoId;
             String albumCover = "";
             for (PhotoCandidate photo : photos) if (!photo.urls.isEmpty()) {
                 albumCover = photo.urls.get(0);

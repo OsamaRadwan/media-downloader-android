@@ -230,7 +230,8 @@ public class DownloadService extends Service {
             }
             for (HttpCookie cookie : result.cookies.getCookieStore().getCookies())
                 Log.d("MediaDownloader", "Page cookie " + cookie.getName() + " domain=" + cookie.getDomain());
-            title = result.profileName + " • " + result.videoId;
+            title = result.profileName.isEmpty() ? "Post " + result.videoId :
+                result.profileName + " • " + result.videoId;
             fileName = fileName(result);
             entry.profileName = result.profileName;
             entry.accountId = result.accountId;

@@ -37,6 +37,8 @@ $sources = @(
     'src\com\codex\mediadownloader\NetworkRouteStore.java',
     'src\com\codex\mediadownloader\HttpDeadline.java',
     'src\com\codex\mediadownloader\StreamResolver.java',
+    'src\com\codex\mediadownloader\InstagramResolver.java',
+    'src\com\codex\mediadownloader\RedNoteResolver.java',
     'src\com\codex\mediadownloader\AlbumItemIdentity.java',
     'src\com\codex\mediadownloader\TikTokStoryBatch.java',
     'src\com\codex\mediadownloader\InstagramStoryBatch.java',
@@ -48,6 +50,8 @@ $sources = @(
     'tests\com\codex\mediadownloader\MediaFileIdentityTest.java',
     'tests\com\codex\mediadownloader\Mp4SourceMetadataTest.java',
     'tests\com\codex\mediadownloader\DownloadFileNamesTest.java',
+    'tests\host\android\util\Log.java',
+    'tests\com\codex\mediadownloader\PublicMediaWithoutDetailsTest.java',
     'tests\com\codex\mediadownloader\PhotoRenditionTest.java',
     'src\com\codex\mediadownloader\PhotoSourceMetadata.java',
     'src\com\codex\mediadownloader\HeicXmpMetadata.java',
@@ -73,7 +77,8 @@ $sources = @(
     'tests\com\codex\mediadownloader\AlbumMediaPlanTest.java'
 ) | ForEach-Object { Join-Path $project $_ }
 $androidJar = 'D:\Random\AndroidSdk\platforms\android-35\android.jar'
-& javac -encoding UTF-8 --release 8 -cp $androidJar -d $target @sources
+$jsonJar = Join-Path $project 'tests\lib\json-20260814.jar'
+& javac -encoding UTF-8 --release 8 -cp "$jsonJar;$androidJar" -d $target @sources
 if ($LASTEXITCODE -ne 0) { throw 'Architecture test compilation failed' }
 & java -cp $target com.codex.mediadownloader.ArchitectureBoundaryTest
 if ($LASTEXITCODE -ne 0) { throw 'Architecture tests failed' }
@@ -89,6 +94,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Media file identity tests failed' }
 if ($LASTEXITCODE -ne 0) { throw 'MP4 metadata tests failed' }
 & java -cp $target com.codex.mediadownloader.DownloadFileNamesTest
 if ($LASTEXITCODE -ne 0) { throw 'Download filename tests failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.PublicMediaWithoutDetailsTest
+if ($LASTEXITCODE -ne 0) { throw 'Public media without details tests failed' }
 & java -cp "$target;$androidJar" com.codex.mediadownloader.PhotoRenditionTest
 if ($LASTEXITCODE -ne 0) { throw 'Photo rendition tests failed' }
 & java -cp $target com.codex.mediadownloader.PhotoSourceMetadataTest

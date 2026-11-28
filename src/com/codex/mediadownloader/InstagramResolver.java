@@ -85,13 +85,17 @@ final class InstagramResolver {
             } catch (Exception error) {
                 trace(trace, "instagram.oembed", "available=false " + error.getClass().getSimpleName());
             }
-            if (accountId.isEmpty()) {
-                String profileHtml = fetch("https://www.instagram.com/" + profile + "/", "Mozilla/5.0", trace);
-                if (!profileHtml.contains("\"username\":\"" + profile + "\""))
-                    throw new Exception("Instagram did not confirm the photo owner");
-                Matcher ownerId = Pattern.compile("\"profile_id\":\"([0-9]{1,24})\"").matcher(profileHtml);
-                if (!ownerId.find()) throw new Exception("Instagram did not expose the photo owner ID");
-                accountId = ownerId.group(1);
+            if (accountId.isEmpty() && !profile.isEmpty()) {
+                try {
+                    String profileHtml = fetch("https://www.instagram.com/" + profile + "/", "Mozilla/5.0", trace);
+                    if (profileHtml.contains("\"username\":\"" + profile + "\"")) {
+                        Matcher ownerId = Pattern.compile("\"profile_id\":\"([0-9]{1,24})\"")
+                            .matcher(profileHtml);
+                        if (ownerId.find()) accountId = ownerId.group(1);
+                    }
+                } catch (Exception error) {
+                    trace(trace, "instagram.photo_owner", "available=false " + error.getClass().getSimpleName());
+                }
             }
             result = parseSinglePhoto(html, accountId, caption, canonical, code);
         } else {
@@ -135,15 +139,15 @@ final class InstagramResolver {
                 if (product != null) break;
             } catch (org.json.JSONException ignored) { /* Other script blocks are not post data. */ }
         }
-        if (product == null) throw new Exception("Instagram did not expose public media details for this post");
+        if (product == null) throw new Exception("Instagram exposed no usable public media for this post");
         JSONObject user = product.optJSONObject("user");
         String profile = user == null ? "" : user.optString("username", "");
         String account = user == null ? "" : user.optString("pk", user.optString("id", ""));
-        if (!profile.matches("[A-Za-z0-9._]{1,40}") || !account.matches("[0-9]{1,24}"))
-            throw new Exception("Instagram did not provide a valid video owner");
+        if (!profile.matches("[A-Za-z0-9._]{1,40}")) profile = "";
+        if (!account.matches("[0-9]{1,24}")) account = "";
         long published = product.optLong("taken_at", 0);
         if (published < 1262304000L || published > System.currentTimeMillis() / 1000L + 86400L)
-            throw new Exception("Instagram did not provide a valid video publish time");
+            published = 0;
         JSONObject caption = product.optJSONObject("caption");
         PostText postText = PostText.from("", caption == null ? "" : caption.optString("text", ""),
             Collections.emptyList());
@@ -151,7 +155,10 @@ final class InstagramResolver {
         JSONArray children = product.optJSONArray("carousel_media");
         if (children != null) return parseModernCarousel(children, profile, account, postId,
             cover, canonical, postText, published, trace);
-        if (product.optInt("media_type", 0) == 1) {
+        if (product.optInt("media_type", 0) == 1 ||
+            (product.optInt("media_type", 0) == 0 &&
+             product.optJSONArray("video_versions") == null &&
+             product.optJSONObject("image_versions2") != null)) {
             StreamResolver.PhotoCandidate photo = modernPhoto(product, 1);
             if (cover.isEmpty()) cover = photo.urls.get(0);
             trace(trace, "instagram.modern", "matched=true photos=1 listed=" +
@@ -188,7 +195,7 @@ final class InstagramResolver {
             JSONObject childUser = child.optJSONObject("user");
             if (childUser != null) {
                 String childOwner = childUser.optString("pk", childUser.optString("id", ""));
-                if (!childOwner.isEmpty() && !account.equals(childOwner))
+                if (!account.isEmpty() && !childOwner.isEmpty() && !account.equals(childOwner))
                     throw new Exception("Instagram album item belongs to another account");
             }
             int index = i + 1;
@@ -322,7 +329,7 @@ final class InstagramResolver {
         if (item == null) throw new Exception("This Story ID was absent from Instagram's public Story list");
         long published = item.optLong("taken_at", 0);
         if (published < 1000000000L || published > System.currentTimeMillis() / 1000L + 86400L)
-            throw new Exception("Instagram did not expose a valid Story publish time");
+            published = 0;
         JSONObject caption = item.optJSONObject("caption");
         PostText postText = PostText.from("", caption == null ? "" : caption.optString("text", ""), Collections.emptyList());
         List<StreamResolver.Candidate> videos = new ArrayList<>();
@@ -408,11 +415,12 @@ final class InstagramResolver {
 
     static StreamResolver.Result parse(String html, String canonical, String code) throws Exception {
         String json = contextJson(html);
-        if (json == null) throw new Exception("Instagram did not expose public media details for this post");
+        if (json == null) throw new Exception("Instagram exposed no usable public media for this post");
         JSONObject data = new JSONObject(json);
         JSONObject gql = data.optJSONObject("gql_data");
         JSONObject media = gql == null ? null : gql.optJSONObject("shortcode_media");
-        if (media == null || !code.equals(media.optString("shortcode")))
+        if (media == null) throw new Exception("Instagram exposed no usable public media for this post");
+        if (!code.equals(media.optString("shortcode")))
             throw new Exception("Instagram returned a different post");
         String mediaId = media.optString("id", "");
         long id;
@@ -426,8 +434,8 @@ final class InstagramResolver {
         JSONObject owner = media.optJSONObject("owner");
         String account = owner == null ? "" : owner.optString("id", "");
         String profile = owner == null ? "" : owner.optString("username", "");
-        if (!account.matches("[0-9]{1,24}") || !profile.matches("[A-Za-z0-9._]{1,40}"))
-            throw new Exception("Instagram did not provide a valid post owner");
+        if (!account.matches("[0-9]{1,24}")) account = "";
+        if (!profile.matches("[A-Za-z0-9._]{1,40}")) profile = "";
         String caption = "";
         JSONObject captions = media.optJSONObject("edge_media_to_caption");
         JSONArray captionEdges = captions == null ? null : captions.optJSONArray("edges");
@@ -455,7 +463,8 @@ final class InstagramResolver {
                 JSONObject child = edge == null ? null : edge.optJSONObject("node");
                 if (child == null) throw new Exception("Instagram album item is missing");
                 JSONObject childOwner = child.optJSONObject("owner");
-                if (childOwner != null && !account.equals(childOwner.optString("id", account)))
+                if (!account.isEmpty() && childOwner != null &&
+                    !account.equals(childOwner.optString("id", account)))
                     throw new Exception("Instagram album item belongs to another account");
                 String childId = child.optString("id", "");
                 if (!childId.matches("[0-9]{1,24}") || !childIds.add(childId))
@@ -516,10 +525,9 @@ final class InstagramResolver {
             String tag = images.group();
             String alt = attribute(tag, "alt").replace("&#064;", "@");
             Matcher owner = Pattern.compile("^Instagram post shared by @([A-Za-z0-9._]{1,40})$").matcher(alt);
-            if (!owner.matches()) continue;
             String sources = attribute(tag, "srcSet");
             if (sources.isEmpty()) sources = attribute(tag, "src");
-            if (hasPostImage(sources, postId)) return owner.group(1);
+            if (hasPostImage(sources, postId)) return owner.matches() ? owner.group(1) : "";
         }
         return null;
     }
@@ -535,7 +543,10 @@ final class InstagramResolver {
         while (images.find()) {
             String tag = images.group();
             String alt = attribute(tag, "alt").replace("&#064;", "@");
-            if (!alt.equals("Instagram post shared by @" + profile)) continue;
+            if (!profile.isEmpty() && !alt.equals("Instagram post shared by @" + profile)) continue;
+            String sources = attribute(tag, "srcSet");
+            if (sources.isEmpty()) sources = attribute(tag, "src");
+            if (!hasPostImage(sources, postId)) continue;
             Matcher variants = Pattern.compile("(https://\\S+?)\\s+([0-9]{2,5})w(?:,|$)")
                     .matcher(attribute(tag, "srcSet").replace("&amp;", "&"));
             while (variants.find()) {
