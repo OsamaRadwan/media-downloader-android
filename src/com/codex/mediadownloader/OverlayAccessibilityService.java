@@ -1484,6 +1484,8 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         int buttonY = button[1] + (overlay == null ? 0 : overlay.getHeight() / 2);
         java.util.ArrayList<AccessibilityNodeInfo> mediaGroups = new java.util.ArrayList<>();
         collectVisibleNodesById(root, ":id/media_group", mediaGroups);
+        collectVisibleNodesById(root, ":id/carousel_media_group", mediaGroups);
+        collectVisibleNodesById(root, ":id/carousel_video_media_group", mediaGroups);
         int middle = screen.centerY();
         AccessibilityNodeInfo best = null;
         int bestDistance = Integer.MAX_VALUE;
