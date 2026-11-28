@@ -566,12 +566,14 @@ public class DownloadService extends Service {
                     }
                     if (accessError != null) throw accessError;
                     entry.state = "checking";
-                    entry.stage = "Checking video and audio";
+                    String checkStage = candidate.sourceSilent ?
+                        "Checking source-silent video" : "Checking video and audio";
+                    entry.stage = checkStage;
                     entry.speedBytesPerSecond = 0;
                     DownloadStore.save(this, entry, false);
-                    notifications.notify(jobId, detailNotice(jobId, title, fileName, "Checking video and audio", candidate.width,
+                    notifications.notify(jobId, detailNotice(jobId, title, fileName, checkStage, candidate.width,
                         candidate.height, attempt.length(), attempt.length(), null));
-                    MediaMux.Tracks inspected = MediaMux.inspectMuxed(attempt);
+                    MediaMux.Tracks inspected = MediaMux.inspectMuxed(attempt, candidate.sourceSilent);
                     Log.i("MediaDownloader", "Verified muxed stream option=" + option +
                         " listed=" + candidate.width + "x" + candidate.height +
                         " actual=" + inspected.width + "x" + inspected.height +
@@ -616,7 +618,8 @@ public class DownloadService extends Service {
                         (accessDenied == 1 ? "" : "s") + " (HTTP 403); please retry");
                 if (noAudio > 0 && noAudio == option)
                     throw new Exception("The listed streams did not include audio");
-                throw new Exception("No usable stream with video and audio: " +
+                throw new Exception((!candidates.isEmpty() && candidates.get(0).sourceSilent ?
+                    "No usable source-silent video stream: " : "No usable stream with video and audio: ") +
                     (lastError == null ? "unknown response" : lastError));
             }
             entry.streamOption = selectedOption;
@@ -639,7 +642,7 @@ public class DownloadService extends Service {
                 tracks.height, video.length(), video.length(), tracks));
             Mp4SourceMetadata.write(video, entry.sourceUrl, result.postText,
                 result.publishTimeSeconds);
-            MediaMux.Tracks taggedTracks = MediaMux.inspectMuxed(video);
+            MediaMux.Tracks taggedTracks = MediaMux.inspectMuxed(video, tracks.audioMime.isEmpty());
             if (taggedTracks.width != tracks.width || taggedTracks.height != tracks.height ||
                 !taggedTracks.videoMime.equals(tracks.videoMime) || !taggedTracks.audioMime.equals(tracks.audioMime))
                 throw new Exception("MP4 source metadata changed video or audio tracks");

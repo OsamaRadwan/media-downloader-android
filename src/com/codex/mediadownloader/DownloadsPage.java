@@ -678,7 +678,8 @@ final class DownloadsPage {
                 }
                 if (photo.filePresent && "video".equals(photo.kind))
                     text(photoRow, "Video: " + codec(photo.videoMime) + " • Audio: " +
-                        codec(photo.audioMime) + (photo.durationMs > 0 ?
+                        (photo.audioMime.isEmpty() ? "Source silent" : codec(photo.audioMime)) +
+                        (photo.durationMs > 0 ?
                             " • " + duration(photo.durationMs / 1000L) : ""),
                         12, ACCENT, false, 2);
                 if (!photo.fileName.isEmpty()) text(photoRow, photo.fileName, 12, MUTED, false, 2);

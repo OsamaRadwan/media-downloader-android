@@ -303,7 +303,11 @@ final class DownloadStore {
 
     private static void importExisting(Context context) throws Exception {
         Set<String> known = new HashSet<>();
-        for (Entry entry : list(context)) if (!entry.savedUri.isEmpty()) known.add(entry.savedUri);
+        for (Entry entry : list(context)) {
+            if (!entry.savedUri.isEmpty()) known.add(entry.savedUri);
+            for (Entry.Photo item : entry.photos)
+                if (!item.savedUri.isEmpty()) known.add(item.savedUri);
+        }
         Uri collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
         String[] columns = {MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME,
             MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_ADDED, MediaStore.MediaColumns.OWNER_PACKAGE_NAME};

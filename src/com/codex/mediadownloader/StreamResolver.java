@@ -154,8 +154,14 @@ public final class StreamResolver {
         final int height;
         final int bitrate;
         final String variant;
+        final boolean sourceSilent;
         Candidate(String url, int width, int height, int bitrate, String variant) {
+            this(url, width, height, bitrate, variant, false);
+        }
+        Candidate(String url, int width, int height, int bitrate, String variant,
+                  boolean sourceSilent) {
             this.url = url; this.width = width; this.height = height; this.bitrate = bitrate; this.variant = variant;
+            this.sourceSilent = sourceSilent;
         }
     }
 

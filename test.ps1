@@ -52,6 +52,7 @@ $sources = @(
     'tests\com\codex\mediadownloader\DownloadFileNamesTest.java',
     'tests\host\android\util\Log.java',
     'tests\com\codex\mediadownloader\PublicMediaWithoutDetailsTest.java',
+    'tests\com\codex\mediadownloader\InstagramSilentAlbumTest.java',
     'tests\com\codex\mediadownloader\PhotoRenditionTest.java',
     'src\com\codex\mediadownloader\PhotoSourceMetadata.java',
     'src\com\codex\mediadownloader\HeicXmpMetadata.java',
@@ -96,6 +97,8 @@ if ($LASTEXITCODE -ne 0) { throw 'MP4 metadata tests failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Download filename tests failed' }
 & java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.PublicMediaWithoutDetailsTest
 if ($LASTEXITCODE -ne 0) { throw 'Public media without details tests failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.InstagramSilentAlbumTest
+if ($LASTEXITCODE -ne 0) { throw 'Instagram silent album tests failed' }
 & java -cp "$target;$androidJar" com.codex.mediadownloader.PhotoRenditionTest
 if ($LASTEXITCODE -ne 0) { throw 'Photo rendition tests failed' }
 & java -cp $target com.codex.mediadownloader.PhotoSourceMetadataTest

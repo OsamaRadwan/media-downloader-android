@@ -55,6 +55,14 @@ final class InstagramResolver {
         StreamResolver.Result result;
         if (contextJson(html) != null) {
             result = parse(html, canonical, code);
+            if (result.hasAlbumVideos()) {
+                try {
+                    result = withSourceSilentEvidence(result, resolveModern(canonical, code, trace));
+                } catch (Exception unavailable) {
+                    trace(trace, "instagram.silent_evidence", "available=false " +
+                        unavailable.getClass().getSimpleName());
+                }
+            }
         } else if ("p".equals(kind)) {
             // Some single-photo embeds omit contextJSON but still list the main image's
             // signed renditions. Bind that image to the shortcode via ig_cache_key;
@@ -206,8 +214,12 @@ final class InstagramResolver {
                 items.add(StreamResolver.AlbumItem.photo(photo, childId));
                 if (cover.isEmpty() && index == 1) cover = photo.urls.get(0);
             } else if (mediaType == 2) {
+                String dash = child.optString("video_dash_manifest", "");
+                boolean sourceSilent = child.has("has_audio") &&
+                    !child.optBoolean("has_audio", true) &&
+                    !dash.toLowerCase(java.util.Locale.ROOT).contains("audio");
                 List<StreamResolver.Candidate> videos = modernVideoCandidates(child,
-                    "instagram-modern-album-" + index);
+                    "instagram-modern-album-" + index, sourceSilent);
                 if (videos.isEmpty()) throw new Exception("Instagram album video " + index + " has no public stream");
                 items.add(StreamResolver.AlbumItem.video(index, videos, childId));
                 if (cover.isEmpty() && index == 1) cover = modernCover(child);
@@ -218,6 +230,41 @@ final class InstagramResolver {
         return new StreamResolver.Result(profile, account, postId, cover, canonical, postText,
             published, new ArrayList<>(), photos,
             new CookieManager(null, CookiePolicy.ACCEPT_NONE), "instagram", items);
+    }
+
+    /** The modern page may declare a video source-silent while the legacy embed has its better photo list. */
+    static StreamResolver.Result withSourceSilentEvidence(StreamResolver.Result legacy,
+            StreamResolver.Result modern) {
+        if (!legacy.videoId.equals(modern.videoId) || !legacy.pageUrl.equals(modern.pageUrl) ||
+            !legacy.isAlbum() || legacy.albumItems.size() != modern.albumItems.size() ||
+            !legacy.accountId.isEmpty() && !modern.accountId.isEmpty() &&
+                !legacy.accountId.equals(modern.accountId)) return legacy;
+        for (int i = 0; i < legacy.albumItems.size(); i++) {
+            StreamResolver.AlbumItem oldItem = legacy.albumItems.get(i);
+            StreamResolver.AlbumItem newItem = modern.albumItems.get(i);
+            if (oldItem.sourceId.isEmpty() || !oldItem.sourceId.equals(newItem.sourceId) ||
+                (oldItem.video == null) != (newItem.video == null)) return legacy;
+        }
+        boolean marked = false;
+        List<StreamResolver.AlbumItem> items = new ArrayList<>();
+        for (int i = 0; i < legacy.albumItems.size(); i++) {
+            StreamResolver.AlbumItem oldItem = legacy.albumItems.get(i);
+            StreamResolver.AlbumItem newItem = modern.albumItems.get(i);
+            if (oldItem.video == null || !newItem.video.get(0).sourceSilent) {
+                items.add(oldItem);
+                continue;
+            }
+            List<StreamResolver.Candidate> candidates = new ArrayList<>();
+            for (StreamResolver.Candidate candidate : oldItem.video)
+                candidates.add(new StreamResolver.Candidate(candidate.url, candidate.width,
+                    candidate.height, candidate.bitrate, candidate.variant, true));
+            items.add(StreamResolver.AlbumItem.video(oldItem.index, candidates, oldItem.sourceId));
+            marked = true;
+        }
+        return marked ? new StreamResolver.Result(legacy.profileName, legacy.accountId,
+            legacy.videoId, legacy.coverUrl, legacy.pageUrl, legacy.postText,
+            legacy.publishTimeSeconds, legacy.candidates, legacy.photos, legacy.cookies,
+            legacy.platform, items) : legacy;
     }
 
     private static StreamResolver.PhotoCandidate modernPhoto(JSONObject child, int index) throws Exception {
@@ -244,6 +291,11 @@ final class InstagramResolver {
     }
 
     private static List<StreamResolver.Candidate> modernVideoCandidates(JSONObject media, String label) {
+        return modernVideoCandidates(media, label, false);
+    }
+
+    private static List<StreamResolver.Candidate> modernVideoCandidates(JSONObject media, String label,
+            boolean sourceSilent) {
         List<StreamResolver.Candidate> videos = new ArrayList<>();
         Set<String> seen = new LinkedHashSet<>();
         JSONArray versions = media.optJSONArray("video_versions");
@@ -253,12 +305,12 @@ final class InstagramResolver {
             String url = version.optString("url", "");
             if (https(url) && seen.add(url)) videos.add(new StreamResolver.Candidate(url,
                 version.optInt("width", 0), version.optInt("height", 0), 0,
-                label + "-" + version.optString("type", Integer.toString(i))));
+                label + "-" + version.optString("type", Integer.toString(i)), sourceSilent));
         }
         String primary = media.optString("video_url", "");
         if (https(primary) && seen.add(primary))
             videos.add(new StreamResolver.Candidate(primary, media.optInt("original_width", 0),
-                media.optInt("original_height", 0), 0, label + "-primary"));
+                media.optInt("original_height", 0), 0, label + "-primary", sourceSilent));
         videos.sort((a, b) -> Long.compare((long) b.width * b.height, (long) a.width * a.height));
         return videos;
     }
