@@ -2,10 +2,6 @@
 
 Only requested behavior that is still incomplete or unverified belongs here. Test runs and source investigations are recorded in `CHANGELOG.md` and `docs/architecture.md`. Add no new work unless the user asks for it. Leave this file empty when no requested changes remain.
 
-## Highest priority: repeated transfers for one file
-
-- [ ] Select the best usable video stream or photo rendition with bounded probes, then perform one complete media transfer for the output file in the normal case. Preserve the largest verified resolution, required audio, exact post identity, and fallback if the selected source fails. The code and local counted-response tests pass; install the final APK and verify request counts and saved MP4 and photo files on the phone. Pause the goal after this item.
-
 ## TikTok
 
 - [ ] Download every playable public video at the largest accessible resolution with video and audio in one MP4, including playlist and rotated views. Post `7699455252495469845` played in TikTok on the phone again, but a fresh exact-ID overlay capture still received no media from the anonymous public response and saved no file. TikTok's documented Embed routes do not supply a direct media file, while its Display API requires the creator's authorization. Preserve the exact post identity rather than saving another post.

@@ -149,6 +149,9 @@ final class AlbumTransfer {
         DiagnosticsStore.trace(context, "album.preflight", "job=" + entry.id +
             " index=" + candidate.index + " options=" + plan.choices.size() +
             " rangeRequests=" + plan.requests + " rangeBytes=" + plan.probeBytes);
+        Log.i("MediaDownloader", "Photo preflight item=" + candidate.index +
+            " options=" + plan.choices.size() + " rangeRequests=" + plan.requests +
+            " rangeBytes=" + plan.probeBytes);
         PhotoFile best = null;
         File selected = null;
         Exception lastError = null;
