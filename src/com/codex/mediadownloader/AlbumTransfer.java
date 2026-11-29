@@ -144,14 +144,23 @@ final class AlbumTransfer {
     static Selection selectBest(Context context, StreamResolver.Result result, DownloadStore.Entry entry,
                                 StreamResolver.PhotoCandidate candidate, Progress progress,
                                 File firstFile, File secondFile) throws Exception {
+        PhotoStreamProbe.Plan plan = PhotoStreamProbe.plan(candidate, result.platform,
+            result.pageUrl, result.cookies);
+        DiagnosticsStore.trace(context, "album.preflight", "job=" + entry.id +
+            " index=" + candidate.index + " options=" + plan.choices.size() +
+            " rangeRequests=" + plan.requests + " rangeBytes=" + plan.probeBytes);
         PhotoFile best = null;
         File selected = null;
         Exception lastError = null;
         List<String> visitorFallbacks = new ArrayList<>();
-        for (String url : candidate.urls) {
+        long listedPixels = (long) candidate.width * candidate.height;
+        for (int index = 0; index < plan.choices.size(); index++) {
+            PhotoStreamProbe.Choice choice = plan.choices.get(index);
+            String url = choice.url;
             File optionFile = selected == firstFile ? secondFile : firstFile;
             try {
-                PhotoFile option = fetch(context, result, entry, candidate, url, optionFile, progress, false);
+                PhotoFile option = fetch(context, result, entry, candidate, url, optionFile,
+                    progress, choice.visitorCookies);
                 if (("instagram".equals(result.platform) || "rednote".equals(result.platform)) &&
                     !PhotoQuality.matchesAspect(option.width, option.height, candidate.width, candidate.height))
                     throw new Exception("Photo rendition has a different crop from the source listing");
@@ -161,6 +170,9 @@ final class AlbumTransfer {
                     best = option;
                     selected = optionFile;
                 } else optionFile.delete();
+                if (best != null && (listedPixels <= 0 ||
+                    (long) best.width * best.height >= listedPixels) &&
+                    !plan.knownBetterAfter(index, best.width, best.height, selected.length())) break;
             } catch (Exception error) {
                 lastError = error;
                 Log.w("MediaDownloader", "Photo candidate host=" + new URL(url).getHost() +
@@ -172,7 +184,6 @@ final class AlbumTransfer {
                 optionFile.delete();
             }
         }
-        long listedPixels = (long) candidate.width * candidate.height;
         boolean fullPublic = best != null && (listedPixels <= 0 || (long) best.width * best.height >= listedPixels);
         if (!fullPublic) for (String url : visitorFallbacks) {
             File optionFile = selected == firstFile ? secondFile : firstFile;

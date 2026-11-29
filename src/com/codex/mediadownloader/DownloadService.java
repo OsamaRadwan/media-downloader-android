@@ -506,14 +506,29 @@ public class DownloadService extends Service {
             MediaMux.Tracks tracks = null;
             StreamResolver.Candidate selectedCandidate = null;
             int selectedOption = 0;
-            Set<String> tried = new HashSet<>();
+            entry.state = "checking";
+            entry.stage = "Checking stream options";
+            entry.downloadedBytes = savedBytes;
+            entry.totalBytes = -1;
+            entry.speedBytesPerSecond = 0;
+            DownloadStore.save(this, entry, false);
+            notifications.notify(jobId, detailNotice(jobId, title, fileName,
+                entry.stage, 0, 0, -1, -1, null));
+            VideoStreamProbe.Plan plan = VideoStreamProbe.plan(candidates, result.platform,
+                result.pageUrl, result.cookies);
+            DiagnosticsStore.trace(this, "video.preflight", "job=" + jobId + " item=" + albumIndex +
+                " options=" + plan.choices.size() + " skippedNoAudio=" + plan.skippedNoAudio +
+                " requests=" + plan.rangedRequests + " bytes=" + plan.probeBytes);
+            Log.i("MediaDownloader", "Stream preflight options=" + plan.choices.size() +
+                " skippedNoAudio=" + plan.skippedNoAudio + " rangeRequests=" +
+                plan.rangedRequests + " rangeBytes=" + plan.probeBytes);
             int option = 0;
             int accessDenied = 0;
-            int noAudio = 0;
+            int noAudio = plan.skippedNoAudio;
             String lastError = null;
-            for (StreamResolver.Candidate candidate : candidates) {
-                // Distinct URLs can share a variant label yet contain different audio tracks.
-                if (!tried.add(candidate.url)) continue;
+            for (int choiceIndex = 0; choiceIndex < plan.choices.size(); choiceIndex++) {
+                // A full transfer is needed only for the best probed option, or a fallback.
+                StreamResolver.Candidate candidate = plan.choices.get(choiceIndex).candidate;
                 option++;
                 File attempt = video == firstFile ? secondFile : firstFile;
                 attempt.delete();
@@ -593,7 +608,8 @@ public class DownloadService extends Service {
                         selectedCandidate = candidate;
                         selectedOption = option;
                     } else attempt.delete();
-                    if ("rednote".equals(result.platform) && "origin".equals(candidate.variant)) break;
+                    if (!plan.betterAfter(choiceIndex, selectedCandidate.variant,
+                        tracks.width, tracks.height, video.length())) break;
                 } catch (Exception candidateError) {
                     DiagnosticsStore.record(this, "stream.candidate job=" + jobId + " item=" + albumIndex +
                         " option=" + option, candidateError);
@@ -613,10 +629,10 @@ public class DownloadService extends Service {
                 }
             }
             if (tracks == null) {
-                if (accessDenied > 0 && accessDenied + noAudio == option)
+                if (accessDenied > 0 && accessDenied + noAudio == option + plan.skippedNoAudio)
                     throw new Exception("Source refused " + accessDenied + " playback stream" +
                         (accessDenied == 1 ? "" : "s") + " (HTTP 403); please retry");
-                if (noAudio > 0 && noAudio == option)
+                if (noAudio > 0 && noAudio == option + plan.skippedNoAudio)
                     throw new Exception("The listed streams did not include audio");
                 throw new Exception((!candidates.isEmpty() && candidates.get(0).sourceSilent ?
                     "No usable source-silent video stream: " : "No usable stream with video and audio: ") +

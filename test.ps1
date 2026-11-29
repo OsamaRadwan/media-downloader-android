@@ -25,7 +25,11 @@ $sources = @(
     'src\com\codex\mediadownloader\PublicationMetadata.java',
     'src\com\codex\mediadownloader\DownloadFileNames.java',
     'src\com\codex\mediadownloader\PhotoQuality.java',
+    'src\com\codex\mediadownloader\PhotoHeaderProbe.java',
+    'src\com\codex\mediadownloader\PhotoStreamProbe.java',
     'src\com\codex\mediadownloader\VideoQuality.java',
+    'src\com\codex\mediadownloader\Mp4HeaderProbe.java',
+    'src\com\codex\mediadownloader\VideoStreamProbe.java',
     'src\com\codex\mediadownloader\InstagramAlbumPage.java',
     'src\com\codex\mediadownloader\DiagnosticsFormat.java',
     'src\com\codex\mediadownloader\DiagnosticsRetention.java',
@@ -54,11 +58,13 @@ $sources = @(
     'tests\com\codex\mediadownloader\PublicMediaWithoutDetailsTest.java',
     'tests\com\codex\mediadownloader\InstagramSilentAlbumTest.java',
     'tests\com\codex\mediadownloader\PhotoRenditionTest.java',
+    'tests\com\codex\mediadownloader\PhotoStreamProbeTest.java',
     'src\com\codex\mediadownloader\PhotoSourceMetadata.java',
     'src\com\codex\mediadownloader\HeicXmpMetadata.java',
     'tests\com\codex\mediadownloader\PhotoSourceMetadataTest.java',
     'tests\com\codex\mediadownloader\HeicXmpMetadataTest.java',
     'tests\com\codex\mediadownloader\VideoQualityTest.java',
+    'tests\com\codex\mediadownloader\VideoStreamProbeTest.java',
     'tests\com\codex\mediadownloader\InstagramAlbumPageTest.java',
     'tests\com\codex\mediadownloader\DiagnosticsFormatTest.java'
     'tests\com\codex\mediadownloader\DiagnosticsRetentionTest.java'
@@ -101,12 +107,16 @@ if ($LASTEXITCODE -ne 0) { throw 'Public media without details tests failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Instagram silent album tests failed' }
 & java -cp "$target;$androidJar" com.codex.mediadownloader.PhotoRenditionTest
 if ($LASTEXITCODE -ne 0) { throw 'Photo rendition tests failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.PhotoStreamProbeTest
+if ($LASTEXITCODE -ne 0) { throw 'Photo stream probe tests failed' }
 & java -cp $target com.codex.mediadownloader.PhotoSourceMetadataTest
 if ($LASTEXITCODE -ne 0) { throw 'Photo metadata tests failed' }
 & java -cp $target com.codex.mediadownloader.HeicXmpMetadataTest
 if ($LASTEXITCODE -ne 0) { throw 'HEIC XMP metadata tests failed' }
 & java -cp $target com.codex.mediadownloader.VideoQualityTest
 if ($LASTEXITCODE -ne 0) { throw 'Video quality tests failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.VideoStreamProbeTest
+if ($LASTEXITCODE -ne 0) { throw 'Video stream probe tests failed' }
 & java -cp $target com.codex.mediadownloader.InstagramAlbumPageTest
 if ($LASTEXITCODE -ne 0) { throw 'Instagram album page tests failed' }
 & java -cp $target com.codex.mediadownloader.DiagnosticsFormatTest

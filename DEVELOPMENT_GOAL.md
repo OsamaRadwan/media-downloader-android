@@ -8,8 +8,9 @@ This is the public change-request file for Media Downloader. Edit the **Requests
 | --- | --- | --- | --- |
 | CR-001 | In progress | Audit `FEATURES.md` against TikTok, Instagram, and RedNote; implement missing supported behavior and verify it. | Every actionable gap is implemented and tested, or its exact external blocker is documented in `PENDING_CHANGES.md`. |
 | CR-002 | Complete | Align the floating download button when TikTok plays a video from a playlist. A later misalignment report prompted a fresh check, and the user confirmed the button was fixed in the tested view. | Button position follows the visible video and remains stable when entering and leaving a playlist, in portrait and rotated views; on-phone checks cover tap and long press without covering TikTok controls. |
+| CR-003 | In progress | Stop downloading several complete media alternatives to produce one saved file. Finish this item and pause the goal. | Use bounded media probes to choose the best usable video or photo rendition before transfer; download one complete rendition per output file in the normal case, retain exact post identity, highest verified resolution, audio rules, and fallback on a failed selection; verify the response count and saved file on the phone. |
 
-Add future requests as `CR-003`, `CR-004`, and so on with status `New`. Keep the original request and its acceptance condition visible when changing its status. Do not treat an unverified feature as complete.
+Add future requests as `CR-004`, `CR-005`, and so on with status `New`. Keep the original request and its acceptance condition visible when changing its status. Do not treat an unverified feature as complete.
 
 **User scope rule (2026-11-28):** Do not add a feature, change request, or pending item unless the user asks for it. The broad CR-001 audit does not authorize adding inferred gaps, speculative edge cases, or extra verification tasks. Existing entries remain for reference; work on them only when the user directs it. Report incidental findings in the conversation without expanding the backlog.
 
