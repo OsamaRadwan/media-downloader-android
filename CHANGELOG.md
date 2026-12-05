@@ -4,6 +4,8 @@ This log distinguishes code installed locally from GitHub releases. It summarize
 
 ## v1.80 consolidated prerelease — published 2026-12-05
 
+- **Instagram Story item moved to blocked work (2026-12-05):** After the phone's exact current-tab photo/video capture tests and the separate logged-out GraphQL comparison both returned no media, the user directed this item to `BLOCKED_ITEMS.md`. The third-party API idea was withdrawn; no key, account, new provider code, or APK change was made. `PENDING_CHANGES.md` is empty. The v1.80 prerelease retains its stated Story limitation.
+
 - **Post-release Story route comparison (2026-12-05; no app change):** A current `gallery-dl` 1.32.22 run without cookies could retrieve a public NatGeo profile URL, but its Story GraphQL route returned `Unauthorized logged out query` for the same account ID. This corroborates the phone's empty anonymous Story lookup without proving that all future public routes will behave the same. No APK or release was changed; the exact full-resolution Story item remains pending.
 
 - **Release published:** The full host suite and signed build passed. The v1.80 APK installed on the HMD phone; current Story capture and exact anonymous failure were retested there. Commit `023b3c5` and tag `v1.80` were pushed to `main`, and one prerelease was published with `MediaDownloader-v1.80.apk` (1,930,509 bytes, SHA-256 `21B08111FDE0A8CB6ED05793105F8B4F231B556EA51AC212517271244A025A47`). The public download page showed v1.80 at the top with matching APK, notes, and source links. The Instagram Story saved-file check remains pending; the live IKEv2 tunnel test is in `BLOCKED_ITEMS.md` at the user's request.
