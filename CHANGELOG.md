@@ -2,7 +2,9 @@
 
 This log distinguishes code installed locally from GitHub releases. It summarizes completed work; `docs/architecture.md` holds the detailed verification record, `PENDING_CHANGES.md` holds actionable unfinished work, and `BLOCKED_ITEMS.md` holds requested work blocked by source access.
 
-## Local development bundle after v1.68 — not yet published
+## v1.80 consolidated prerelease — published 2026-12-05
+
+- **Release published:** The full host suite and signed build passed. The v1.80 APK installed on the HMD phone; current Story capture and exact anonymous failure were retested there. Commit `023b3c5` and tag `v1.80` were pushed to `main`, and one prerelease was published with `MediaDownloader-v1.80.apk` (1,930,509 bytes, SHA-256 `21B08111FDE0A8CB6ED05793105F8B4F231B556EA51AC212517271244A025A47`). The public download page showed v1.80 at the top with matching APK, notes, and source links. The Instagram Story saved-file check remains pending; the live IKEv2 tunnel test is in `BLOCKED_ITEMS.md` at the user's request.
 
 - **Instagram Story failure routing corrected (2026-12-05; installed locally):** Story links now stay in the exact-ID Story resolver rather than falling through to the feed/Reel browser resolver after an unavailable public response. The full host suite and signed build passed, and the APK installed on the HMD without clearing app data. A fresh tap on a playing NatGeo video Story copied one current Story link, closed Share, and produced a single failed job with the accurate `no public Story items` error. An anonymous request for NatGeo's current account ID returned HTTP 200 with an empty `reels` object; its Story page lacked public `video_versions` and `image_versions2`. No file was saved or substituted. Photo/video saved-file resolution and audio remain pending.
 

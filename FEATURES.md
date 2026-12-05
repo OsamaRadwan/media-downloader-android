@@ -2,7 +2,7 @@
 
 This document describes implemented features in terms that can be reused for additional source applications. **The current app integrates TikTok, Instagram, and RedNote.** Each additional source still needs code for its on-screen controls, links, playback data, and post details.
 
-The descriptions include the locally installed v1.80 development build and later unreleased code on `main`. The latest published APK remains v1.68 until the next bundled release; see `CHANGELOG.md`, `PENDING_CHANGES.md`, and `BLOCKED_ITEMS.md` for evidence and gaps.
+The descriptions include the locally installed and published v1.80 prerelease. The latest stable release remains v1.68; see `CHANGELOG.md`, `PENDING_CHANGES.md`, and `BLOCKED_ITEMS.md` for evidence and gaps.
 
 ## Floating download control
 
