@@ -42,23 +42,38 @@ final class RedNoteResolver {
 
     static StreamResolver.Result resolve(String link, StreamResolver.Trace trace) throws Exception {
         if (!accepts(link)) throw new Exception("Invalid RedNote post link");
-        String html = fetch(link, trace);
-        return parse(html, link, trace);
+        StringBuilder resolved = new StringBuilder();
+        String html = fetch(link, trace, resolved);
+        return parse(html, resolved.length() == 0 ? link : resolved.toString(), trace);
     }
 
     static StreamResolver.Result parse(String html, String link, StreamResolver.Trace trace) throws Exception {
         String marker = "window.__INITIAL_STATE__=";
         int start = html.indexOf(marker);
-        if (start < 0) throw new Exception("RedNote exposed no usable public media for this post");
-        start += marker.length();
-        int end = html.indexOf("</script>", start);
-        if (end < 0 || end - start > MAX_PAGE_BYTES) throw new Exception("RedNote post data is incomplete");
-        String raw = html.substring(start, end).replaceAll(":undefined(?=[,}])", ":null").trim();
-        if (raw.endsWith(";")) raw = raw.substring(0, raw.length() - 1);
-        JSONObject state = new JSONObject(raw);
-        JSONObject noteData = state.optJSONObject("noteData");
-        JSONObject data = noteData == null ? null : noteData.optJSONObject("data");
-        JSONObject note = data == null ? null : data.optJSONObject("noteData");
+        JSONObject note = null;
+        if (start >= 0) {
+            start += marker.length();
+            int end = html.indexOf("</script>", start);
+            if (end >= 0 && end - start <= MAX_PAGE_BYTES) {
+                String raw = html.substring(start, end).replaceAll(":undefined(?=[,}])", ":null").trim();
+                if (raw.endsWith(";")) raw = raw.substring(0, raw.length() - 1);
+                try {
+                    JSONObject state = new JSONObject(raw);
+                    JSONObject noteData = state.optJSONObject("noteData");
+                    JSONObject data = noteData == null ? null : noteData.optJSONObject("data");
+                    note = data == null ? null : data.optJSONObject("noteData");
+                } catch (Exception malformed) { /* An exact post in another script may still be usable. */ }
+            }
+        }
+        Matcher exact = NOTE_PATH.matcher(new URI(link).getPath());
+        if (exact.matches() && (note == null ||
+            !exact.group(1).equalsIgnoreCase(note.optString("noteId", "")) ||
+            !hasPublicMediaShape(note))) {
+            for (JSONObject root : PublicPageJson.objects(html, MAX_PAGE_BYTES)) {
+                JSONObject found = findExactPublicNote(root, exact.group(1), 0, new int[]{0});
+                if (found != null) { note = found; break; }
+            }
+        }
         if (note == null) throw new Exception("RedNote exposed no usable public media for this post");
         String id = note.optString("noteId", "");
         if (!id.matches("[a-fA-F0-9]{24}")) throw new Exception("RedNote post ID is missing");
@@ -91,9 +106,12 @@ final class RedNoteResolver {
         List<StreamResolver.Candidate> videos = new ArrayList<>();
         JSONObject video = note.optJSONObject("video");
         if ("video".equals(note.optString("type")) || video != null) {
+            Object discoveryRoot = videoDiscoveryRoot(note, video);
             JSONObject consumer = video == null ? null : video.optJSONObject("consumer");
             String originalKey = consumer == null ? "" : consumer.optString("originVideoKey",
                 consumer.optString("origin_video_key", ""));
+            if (RedNoteVideoPolicy.originalUrl(originalKey).isEmpty())
+                originalKey = findOriginalVideoKey(discoveryRoot, id, 0, new int[]{0});
             String originalUrl = RedNoteVideoPolicy.originalUrl(originalKey);
             if (isMedia(originalUrl)) videos.add(new StreamResolver.Candidate(originalUrl, 0, 0, 0, "origin"));
             JSONObject mediaV2 = video == null ? null : video.optJSONObject("mediaV2");
@@ -155,6 +173,21 @@ final class RedNoteResolver {
                             version.optInt("videoBitrate", 0)), "v2-" + codec + "-" + i));
                 }
             }
+            // A public page can rename the container or codec field. Discover
+            // only URLs whose own stream path proves a clean playback type.
+            Set<String> seenVideoUrls = new LinkedHashSet<>();
+            for (StreamResolver.Candidate candidate : videos) seenVideoUrls.add(candidate.url);
+            for (String url : PublicMediaUrls.collect(discoveryRoot, PublicMediaUrls.Kind.VIDEO,
+                    64, "noteId", id))
+                if (isMedia(url) && RedNoteVideoPolicy.cleanScreencast(url) && seenVideoUrls.add(url))
+                    videos.add(new StreamResolver.Candidate(url, 0, 0, 0, "discovered"));
+            for (String url : declaredCleanVideo(discoveryRoot, id, 64))
+                if (seenVideoUrls.add(url))
+                    videos.add(new StreamResolver.Candidate(url, 0, 0, 0, "declared-clean"));
+            if (mediaV2 != null)
+                for (String url : PublicMediaUrls.collect(mediaV2, PublicMediaUrls.Kind.VIDEO, 64))
+                    if (isMedia(url) && RedNoteVideoPolicy.cleanScreencast(url) && seenVideoUrls.add(url))
+                        videos.add(new StreamResolver.Candidate(url, 0, 0, 0, "discovered-v2"));
             if (videos.isEmpty()) throw new Exception("RedNote did not expose a watermark-free public video stream");
             int fixedFirst = "origin".equals(videos.get(0).variant) ? 1 : 0;
             Collections.sort(videos.subList(fixedFirst, videos.size()), (a, b) -> {
@@ -178,12 +211,23 @@ final class RedNoteResolver {
                 boolean validFileId = RedNotePhotoPath.valid(fileId);
                 if (validFileId) urls.add(RedNotePhotoPath.originalUrl(fileId));
                 String main = secure(image.optString("url", ""));
-                if (isMedia(main)) urls.add(main);
+                if (isPhotoMedia(main)) urls.add(main);
                 JSONArray info = image.optJSONArray("infoList");
                 if (info != null) for (int j = 0; j < info.length() && j < 32; j++) {
                     JSONObject rendition = info.optJSONObject(j);
                     String url = rendition == null ? "" : secure(rendition.optString("url", ""));
-                    if (isMedia(url)) urls.add(url);
+                    if (isPhotoMedia(url)) urls.add(url);
+                }
+                for (String url : PublicMediaUrls.collect(image, PublicMediaUrls.Kind.PHOTO,
+                        32, "noteId", id))
+                    if (isPhotoMedia(url)) urls.add(url);
+                if (validFileId) {
+                    List<String> observed = new ArrayList<>(urls);
+                    int inferred = 0;
+                    for (String url : observed) {
+                        String original = RedNotePhotoPath.originalUrl(fileId, url);
+                        if (!original.isEmpty() && urls.add(original) && ++inferred >= 8) break;
+                    }
                 }
                 if (urls.isEmpty()) throw new Exception("RedNote album photo " + (i + 1) + " has no public URL");
                 StreamResolver.PhotoCandidate photo = new StreamResolver.PhotoCandidate(i + 1,
@@ -200,7 +244,154 @@ final class RedNoteResolver {
             new CookieManager(null, CookiePolicy.ACCEPT_NONE), "rednote", albumItems);
     }
 
-    private static String fetch(String link, StreamResolver.Trace trace) throws Exception {
+    private static Object videoDiscoveryRoot(JSONObject note, JSONObject video) {
+        if (video != null) return video;
+        JSONArray branches = new JSONArray();
+        java.util.Iterator<String> names = note.keys();
+        int checked = 0;
+        while (names.hasNext() && checked++ < 64 && branches.length() < 16) {
+            String key = names.next();
+            String name = key.toLowerCase(java.util.Locale.ROOT);
+            if (name.contains("cover") || name.contains("related") ||
+                name.contains("recommend") || name.contains("suggest") ||
+                name.contains("profile") || name.contains("share") ||
+                name.contains("thumb") || name.contains("avatar") ||
+                name.contains("user") || name.contains("comment") ||
+                name.contains("music") || name.contains("sound")) continue;
+            Object branch = note.opt(key);
+            if (!(branch instanceof JSONObject || branch instanceof JSONArray)) continue;
+            if (branch instanceof JSONObject) {
+                String branchId = ((JSONObject) branch).optString("noteId", "");
+                if (!branchId.isEmpty() && !branchId.equalsIgnoreCase(note.optString("noteId", "")))
+                    continue;
+            }
+            boolean namedMedia = name.contains("video") || name.contains("media");
+            boolean cleanMedia = !findOriginalVideoKey(branch, note.optString("noteId", ""),
+                0, new int[]{0}).isEmpty();
+            if (!cleanMedia) for (String url : PublicMediaUrls.collect(branch,
+                    PublicMediaUrls.Kind.VIDEO, 16, "noteId", note.optString("noteId", ""))) {
+                if (isMedia(url) && RedNoteVideoPolicy.cleanScreencast(url)) {
+                    cleanMedia = true;
+                    break;
+                }
+            }
+            if (!cleanMedia)
+                cleanMedia = !declaredCleanVideo(branch, note.optString("noteId", ""), 1).isEmpty();
+            if (namedMedia || cleanMedia) branches.put(branch);
+        }
+        return branches;
+    }
+
+    private static String findOriginalVideoKey(Object node, String expectedId,
+            int depth, int[] visited) {
+        if (node == null || depth > 12 || visited[0]++ >= 512) return "";
+        if (node instanceof JSONObject) {
+            JSONObject json = (JSONObject) node;
+            String branchId = json.optString("noteId", "");
+            if (!branchId.isEmpty() && !branchId.equalsIgnoreCase(expectedId)) return "";
+            String key = json.optString("originVideoKey", json.optString("origin_video_key", ""));
+            if (!RedNoteVideoPolicy.originalUrl(key).isEmpty()) return key;
+            java.util.Iterator<String> names = json.keys();
+            while (names.hasNext()) {
+                String name = names.next();
+                if (PublicMediaUrls.skip(name, PublicMediaUrls.Kind.VIDEO)) continue;
+                String found = findOriginalVideoKey(json.opt(name), expectedId,
+                    depth + 1, visited);
+                if (!found.isEmpty()) return found;
+            }
+        } else if (node instanceof JSONArray) {
+            JSONArray array = (JSONArray) node;
+            for (int i = 0; i < array.length(); i++) {
+                String found = findOriginalVideoKey(array.opt(i), expectedId,
+                    depth + 1, visited);
+                if (!found.isEmpty()) return found;
+            }
+        }
+        return "";
+    }
+
+    private static List<String> declaredCleanVideo(Object node, String expectedId, int limit) {
+        Set<String> urls = new LinkedHashSet<>();
+        collectDeclaredCleanVideo(node, expectedId, 0, new int[]{0}, Math.min(64, limit), urls);
+        return new ArrayList<>(urls);
+    }
+
+    private static void collectDeclaredCleanVideo(Object node, String expectedId, int depth,
+            int[] visited, int limit, Set<String> urls) {
+        if (node == null || depth > 8 || visited[0]++ >= 512 || urls.size() >= limit) return;
+        if (node instanceof JSONArray) {
+            JSONArray array = (JSONArray) node;
+            for (int i = 0; i < array.length() && urls.size() < limit; i++)
+                collectDeclaredCleanVideo(array.opt(i), expectedId, depth + 1, visited, limit, urls);
+            return;
+        }
+        if (!(node instanceof JSONObject)) return;
+        JSONObject object = (JSONObject) node;
+        String branchId = object.optString("noteId", "");
+        if (!branchId.isEmpty() && !branchId.equalsIgnoreCase(expectedId)) return;
+        int type = object.optInt("streamType", object.optInt("stream_type", -1));
+        java.util.Iterator<String> names = object.keys();
+        int checked = 0;
+        while (names.hasNext() && checked++ < 64 && urls.size() < limit) {
+            String name = names.next();
+            if (PublicMediaUrls.skip(name, PublicMediaUrls.Kind.VIDEO)) continue;
+            Object value = object.opt(name);
+            if (value instanceof String) {
+                String url = (String) value;
+                if ((type == 258 || type == 301) && isMedia(url) &&
+                    RedNoteVideoPolicy.cleanStream(type, url)) urls.add(url);
+            } else if (value instanceof JSONArray) {
+                JSONArray array = (JSONArray) value;
+                for (int i = 0; i < array.length() && i < 16 && urls.size() < limit; i++) {
+                    String url = array.optString(i, "");
+                    if ((type == 258 || type == 301) && isMedia(url) &&
+                        RedNoteVideoPolicy.cleanStream(type, url)) urls.add(url);
+                }
+                collectDeclaredCleanVideo(value, expectedId, depth + 1, visited, limit, urls);
+            } else if (value instanceof JSONObject) {
+                collectDeclaredCleanVideo(value, expectedId, depth + 1, visited, limit, urls);
+            }
+        }
+    }
+
+    private static JSONObject findExactPublicNote(Object node, String expectedId,
+            int depth, int[] visited) {
+        if (node == null || depth > 32 || visited[0]++ >= 5000) return null;
+        if (node instanceof JSONObject) {
+            JSONObject json = (JSONObject) node;
+            if (json.optInt("statusCode", 0) != 0 || json.optInt("status_code", 0) != 0)
+                return null;
+            if (expectedId.equalsIgnoreCase(json.optString("noteId", "")) &&
+                hasPublicMediaShape(json))
+                return json;
+            java.util.Iterator<String> keys = json.keys();
+            while (keys.hasNext()) {
+                JSONObject found = findExactPublicNote(json.opt(keys.next()), expectedId,
+                    depth + 1, visited);
+                if (found != null) return found;
+            }
+        } else if (node instanceof JSONArray) {
+            JSONArray array = (JSONArray) node;
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject found = findExactPublicNote(array.opt(i), expectedId,
+                    depth + 1, visited);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasPublicMediaShape(JSONObject note) {
+        JSONArray images = note.optJSONArray("imageList");
+        JSONObject video = note.optJSONObject("video");
+        return images != null && images.length() > 0 ||
+            video != null && video.length() > 0 ||
+            "video".equals(note.optString("type")) &&
+                ((JSONArray) videoDiscoveryRoot(note, null)).length() > 0;
+    }
+
+    private static String fetch(String link, StreamResolver.Trace trace,
+            StringBuilder resolved) throws Exception {
         URL current = new URL(link);
         for (int redirect = 0; redirect < 5; redirect++) {
             if (!accepts(current.toString())) {
@@ -232,6 +423,7 @@ final class RedNoteResolver {
                     continue;
                 }
                 if (status != 200) throw new Exception("RedNote public post returned HTTP " + status);
+                resolved.append(current);
                 try (InputStream input = connection.getInputStream(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
                     byte[] buffer = new byte[32768];
                     int count;
@@ -257,5 +449,11 @@ final class RedNoteResolver {
             return "https".equalsIgnoreCase(uri.getScheme()) && host != null && uri.getPort() == -1 &&
                 (host.endsWith(".rednotecdn.com") || host.endsWith(".xhscdn.com"));
         } catch (Exception ignored) { return false; }
+    }
+
+    private static boolean isPhotoMedia(String url) {
+        // These URLs come from one image of an exact-ID public note. The image
+        // header, dimensions, and aspect are verified before a file is saved.
+        return PublicMediaUrls.safeUrl(url);
     }
 }

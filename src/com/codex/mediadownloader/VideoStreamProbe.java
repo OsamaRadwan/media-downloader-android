@@ -99,7 +99,8 @@ final class VideoStreamProbe {
             requests += reader.requests;
             bytes += reader.received;
             if (reader.notMp4) continue;
-            if (header != null && !header.audio && !candidate.sourceSilent) {
+            if (header != null && !header.audio && !candidate.sourceSilent &&
+                candidate.audioUrl.isEmpty()) {
                 noAudio++;
                 continue;
             }

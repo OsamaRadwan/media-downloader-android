@@ -95,6 +95,7 @@ final class DownloadStore {
         int height;
         int streamOption;
         String mediaType = "video", sourceUrl = "", postTitle = "", caption = "", hashtags = "";
+        boolean story;
         final List<Photo> photos = new ArrayList<>();
 
         Entry(int id) {
@@ -105,6 +106,10 @@ final class DownloadStore {
 
         boolean isActive() {
             return !"complete".equals(state) && !"failed".equals(state) && !"partial".equals(state) && !"interrupted".equals(state);
+        }
+
+        boolean isStory() {
+            return story || sourceUrl.contains("/stories/") || shareUrl.contains("/stories/");
         }
 
         JSONObject toJson() throws JSONException {
@@ -138,6 +143,7 @@ final class DownloadStore {
             data.put("postTitle", postTitle);
             data.put("caption", caption);
             data.put("hashtags", hashtags);
+            if (story) data.put("story", true);
             JSONArray album = new JSONArray();
             for (Photo photo : photos) album.put(photo.toJson());
             data.put("photos", album);
@@ -175,6 +181,7 @@ final class DownloadStore {
             entry.postTitle = data.optString("postTitle", "");
             entry.caption = data.optString("caption", "");
             entry.hashtags = data.optString("hashtags", "");
+            entry.story = data.optBoolean("story", false);
             JSONArray album = data.optJSONArray("photos");
             if (album != null) for (int i = 0; i < album.length(); i++) {
                 JSONObject photo = album.optJSONObject(i);

@@ -34,11 +34,13 @@ import android.widget.Toast;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -72,6 +74,8 @@ final class DownloadsPage {
     private final Button nextPage;
     private final EditText search;
     private final Set<Integer> expandedIds = new HashSet<>();
+    private final Map<Integer, Integer> visibleAlbumCounts = new HashMap<>();
+    private static final int ALBUM_BATCH_SIZE = 15;
     private List<DownloadItem> visibleItems = Collections.emptyList();
     private int pageIndex;
     private int focusId;
@@ -501,7 +505,7 @@ final class DownloadsPage {
             for (DownloadItem.PhotoItem item : entry.photos)
                 if ("video".equals(item.kind)) { hasAlbumVideo = true; break; }
             final boolean mixedAlbum = hasAlbumVideo;
-            boolean story = entry.sourceUrl.contains("/stories/") || entry.shareUrl.contains("/stories/");
+            boolean story = entry.story;
             title.setText(entry.profileName.isEmpty() ?
                 (entry.videoId.isEmpty() ? story ? "Story download" : "Download" :
                     (story ? "Story " : album ? "Album " : "Video ") + entry.videoId) :
@@ -641,7 +645,10 @@ final class DownloadsPage {
                 shownPhotoFingerprint = photoFingerprint;
                 albumPhotosBuilt = true;
                 albumPhotos.removeAllViews();
-            for (DownloadItem.PhotoItem photo : entry.photos) {
+            int visibleCount = Math.min(entry.photos.size(),
+                visibleAlbumCounts.containsKey(id) ? visibleAlbumCounts.get(id) : ALBUM_BATCH_SIZE);
+            for (int photoPosition = 0; photoPosition < visibleCount; photoPosition++) {
+                DownloadItem.PhotoItem photo = entry.photos.get(photoPosition);
                 LinearLayout photoRow = new LinearLayout(activity);
                 photoRow.setOrientation(LinearLayout.VERTICAL);
                 photoRow.setPadding(0, dp(8), 0, dp(8));
@@ -709,6 +716,20 @@ final class DownloadsPage {
                     findPhoto.setOnClickListener(v -> pickRestoredFile(entry.id, photo.index,
                         "video".equals(photo.kind) ? "video/*" : "image/*"));
                 }
+            }
+            if (visibleCount < entry.photos.size()) {
+                Button more = new Button(activity);
+                more.setText("Show next " + Math.min(ALBUM_BATCH_SIZE,
+                    entry.photos.size() - visibleCount) + " of " + entry.photos.size() + " items");
+                more.setAllCaps(false);
+                albumPhotos.addView(more, new LinearLayout.LayoutParams(-1, dp(44)));
+                more.setOnClickListener(v -> {
+                    visibleAlbumCounts.put(id, Math.min(entry.photos.size(),
+                        visibleCount + ALBUM_BATCH_SIZE));
+                    shownUpdatedAt = -1;
+                    shownPhotoFingerprint = 0;
+                    update(entry);
+                });
             }
             }
             if (!album && albumPhotosBuilt) {

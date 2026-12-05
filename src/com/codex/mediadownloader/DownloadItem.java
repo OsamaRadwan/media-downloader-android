@@ -14,7 +14,7 @@ final class DownloadItem {
     final String state, stage, profileName, accountId, videoId, shareUrl, fileName;
     final String thumbnailPath, savedUri, error, videoMime, audioMime;
     final String mediaType, sourceUrl, postTitle, caption, hashtags;
-    final boolean savedFilePresent;
+    final boolean savedFilePresent, story;
     final List<PhotoItem> photos;
 
     static final class PhotoItem {
@@ -74,6 +74,19 @@ final class DownloadItem {
                  String accountId, String videoId, String shareUrl, String fileName, String thumbnailPath, String savedUri,
                  String error, String videoMime, String audioMime, String mediaType, String sourceUrl,
                  String postTitle, String caption, String hashtags, List<PhotoItem> photos, boolean savedFilePresent) {
+        this(id, createdAt, updatedAt, finishedAt, publishTimeSeconds, downloadedBytes, totalBytes,
+            speedBytesPerSecond, durationMs, width, height, streamOption, state, stage, profileName,
+            accountId, videoId, shareUrl, fileName, thumbnailPath, savedUri, error, videoMime, audioMime,
+            mediaType, sourceUrl, postTitle, caption, hashtags, photos, savedFilePresent, false);
+    }
+
+    DownloadItem(int id, long createdAt, long updatedAt, long finishedAt, long publishTimeSeconds,
+                 long downloadedBytes, long totalBytes, long speedBytesPerSecond, long durationMs,
+                 int width, int height, int streamOption, String state, String stage, String profileName,
+                 String accountId, String videoId, String shareUrl, String fileName, String thumbnailPath, String savedUri,
+                 String error, String videoMime, String audioMime, String mediaType, String sourceUrl,
+                 String postTitle, String caption, String hashtags, List<PhotoItem> photos,
+                 boolean savedFilePresent, boolean story) {
         this.id = id;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -104,6 +117,7 @@ final class DownloadItem {
         this.caption = caption;
         this.hashtags = hashtags;
         this.savedFilePresent = savedFilePresent;
+        this.story = story;
         this.photos = Collections.unmodifiableList(new ArrayList<>(photos));
     }
 

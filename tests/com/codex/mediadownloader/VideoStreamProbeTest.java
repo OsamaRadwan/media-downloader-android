@@ -87,6 +87,13 @@ public final class VideoStreamProbeTest {
             check(silentAllowed.skippedNoAudio == 0 &&
                 silentAllowed.choices.get(0).candidate.variant.equals("silent"),
                 "an explicitly source-silent album item remains eligible");
+            VideoStreamProbe.Plan paired = VideoStreamProbe.plan(Arrays.asList(candidates.get(0),
+                new StreamResolver.Candidate(root + "/silent", 800, 800, 0, "dash", false,
+                    root + "/audio")), "instagram", root,
+                url -> (HttpURLConnection) url.openConnection());
+            check(paired.skippedNoAudio == 0 && paired.choices.size() == 2 &&
+                !paired.choices.get(0).candidate.audioUrl.isEmpty(),
+                "a video-only DASH representation remains eligible only with paired audio");
             VideoStreamProbe.Choice unknown = new VideoStreamProbe.Choice(
                 candidates.get(0), null, -1);
             VideoStreamProbe.Choice known = new VideoStreamProbe.Choice(

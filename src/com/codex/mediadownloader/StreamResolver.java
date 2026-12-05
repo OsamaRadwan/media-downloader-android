@@ -13,7 +13,11 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -155,39 +159,26 @@ public final class StreamResolver {
         final int bitrate;
         final String variant;
         final boolean sourceSilent;
+        final String audioUrl;
+        final long shortSourceAudioMs;
         Candidate(String url, int width, int height, int bitrate, String variant) {
             this(url, width, height, bitrate, variant, false);
         }
         Candidate(String url, int width, int height, int bitrate, String variant,
                   boolean sourceSilent) {
+            this(url, width, height, bitrate, variant, sourceSilent, "");
+        }
+        Candidate(String url, int width, int height, int bitrate, String variant,
+                  boolean sourceSilent, String audioUrl) {
+            this(url, width, height, bitrate, variant, sourceSilent, audioUrl, 0);
+        }
+        Candidate(String url, int width, int height, int bitrate, String variant,
+                  boolean sourceSilent, String audioUrl, long shortSourceAudioMs) {
             this.url = url; this.width = width; this.height = height; this.bitrate = bitrate; this.variant = variant;
             this.sourceSilent = sourceSilent;
+            this.audioUrl = audioUrl == null ? "" : audioUrl;
+            this.shortSourceAudioMs = shortSourceAudioMs;
         }
-    }
-
-    static final class Identity {
-        final String accountId;
-        final String postId;
-        final String displayName;
-        Identity(String accountId, String postId, String displayName) {
-            this.accountId = accountId;
-            this.postId = postId;
-            this.displayName = displayName;
-        }
-    }
-
-    static Identity identity(String shareUrl, Trace trace) throws Exception {
-        CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
-        JSONObject item = itemFromPage(fetchTextWithRetry(shareUrl, null, DESKTOP, cookies, trace),
-            "webapp.reflow.video.detail", trace);
-        String postId = item.optString("id", "");
-        JSONObject author = item.optJSONObject("author");
-        String accountId = author == null ? "" : author.optString("id", "");
-        if (accountId.isEmpty()) accountId = item.optString("authorId", "");
-        if (!postId.matches("[0-9]{15,22}") || !accountId.matches("[0-9]{6,24}"))
-            throw new Exception("Story link did not identify a public post and account");
-        return new Identity(accountId, postId,
-            author == null ? "" : author.optString("nickname", "").trim());
     }
 
     public static Result resolve(String shareUrl, Trace trace) throws Exception {
@@ -204,8 +195,12 @@ public final class StreamResolver {
                 videoId = photo.group(1);
                 photoLink = true;
             } else {
-                JSONObject shared = itemFromPage(sharedHtml, "webapp.reflow.video.detail", trace);
-                videoId = shared.optString("id", "");
+                Matcher video = VIDEO_ID.matcher(redirected.toString());
+                if (video.find()) videoId = video.group(1);
+                else {
+                    JSONObject shared = itemFromPage(sharedHtml, "webapp.reflow.video.detail", trace);
+                    videoId = shared.optString("id", "");
+                }
                 if (videoId.isEmpty()) throw new Exception("Could not identify the shared post");
             }
         }
@@ -215,43 +210,145 @@ public final class StreamResolver {
         // Establish the same anonymous web session before requesting signed media URLs.
         try { openSession(cookies, trace); } catch (Exception ignored) { /* The video page may still work. */ }
         String directUrl = directPostUrl(resolvedShareUrl, videoId, photoLink);
-        String creatorPostUrl = directUrl;
-        JSONObject item;
-        try {
-            StringBuilder finalUrl = new StringBuilder();
-            item = itemFromPage(fetchText(directUrl, finalUrl, DESKTOP, cookies, trace),
-                "webapp.video-detail", trace);
-            if (finalUrl.length() > 0) creatorPostUrl = finalUrl.toString();
-        } catch (Exception first) {
-            if (!isTransportFailure(first) && !(first instanceof MissingPublicDetailException)) throw first;
-            if (directUrl.equals(pageUrl)) {
-                if (!(first instanceof MissingPublicDetailException)) throw first;
-                item = itemFromPage(fetchText(directUrl, null, MOBILE, cookies, trace),
-                    "webapp.video-detail", trace);
-            } else {
-                trace(trace, "resolver.retry", "firstHost=" + new URL(directUrl).getHost() +
-                    " reason=" + DiagnosticsFormat.describe(first));
-                try {
-                    item = itemFromPage(fetchText(pageUrl, null, DESKTOP, cookies, trace),
-                        "webapp.video-detail", trace);
-                } catch (MissingPublicDetailException missing) {
-                    StringBuilder finalUrl = new StringBuilder();
-                    item = itemFromPage(fetchText(directUrl, finalUrl, MOBILE, cookies, trace),
-                        "webapp.video-detail", trace);
-                    if (finalUrl.length() > 0) creatorPostUrl = finalUrl.toString();
+        final String expectedPostId = videoId;
+        final boolean expectedPhoto = photoLink;
+        String[] creatorPostUrl = {directUrl};
+        JSONObject item = firstPublicPostWithMedia(directUrl, pageUrl, videoId, photoLink,
+            (url, profileName) -> {
+                BrowserProfile profile = "mobile".equals(profileName) ? MOBILE :
+                    "wide_desktop".equals(profileName) ? WIDE_DESKTOP : DESKTOP;
+                StringBuilder finalUrl = new StringBuilder();
+                JSONObject fetched = itemFromPage(fetchText(url, finalUrl, profile, cookies, trace),
+                    "webapp.video-detail", trace, expectedPostId, expectedPhoto);
+                if (directUrl.equals(url) && finalUrl.length() > 0)
+                    creatorPostUrl[0] = finalUrl.toString();
+                return fetched;
+            }, trace);
+        return fromItem(item, videoId, photoLink, pageUrl, creatorPostUrl[0], cookies, trace);
+    }
+
+    interface PublicPostPage {
+        JSONObject read(String url, String profile) throws Exception;
+    }
+
+    static JSONObject firstPublicPostWithMedia(String directUrl, String pageUrl, String videoId,
+            boolean photoLink, PublicPostPage page, Trace trace) throws Exception {
+        String[] urls = {directUrl, pageUrl, directUrl, directUrl};
+        String[] profiles = {"desktop", "desktop", "mobile", "wide_desktop"};
+        JSONObject firstExact = null;
+        Exception lastRetryable = null;
+        boolean wrongId = false;
+        for (int i = 0; i < urls.length; i++) {
+            if (i == 1 && directUrl.equals(pageUrl)) continue;
+            try {
+                JSONObject candidate = page.read(urls[i], profiles[i]);
+                if (!videoId.equals(candidate.optString("id", ""))) {
+                    wrongId = true;
+                    trace(trace, "resolver.media_retry", "profile=" + profiles[i] +
+                        " exactPost=false");
+                    continue;
                 }
+                if (firstExact == null) firstExact = candidate;
+                if (hasPostMedia(candidate, photoLink)) return candidate;
+                trace(trace, "resolver.media_retry", "profile=" + profiles[i] +
+                    " exactPost=true media=false");
+            } catch (Exception error) {
+                if (!isTransportFailure(error) && !(error instanceof MissingPublicDetailException))
+                    throw error;
+                lastRetryable = error;
+                trace(trace, "resolver.media_retry", "profile=" + profiles[i] +
+                    " error=" + DiagnosticsFormat.describe(error));
             }
         }
-        return fromItem(item, videoId, photoLink, pageUrl, creatorPostUrl, cookies, trace);
+        if (firstExact != null) return firstExact;
+        if (wrongId) throw new Exception("TikTok returned a different video");
+        if (lastRetryable != null) throw lastRetryable;
+        throw new MissingPublicDetailException("TikTok did not expose public video data");
+    }
+
+    static boolean hasPostMedia(JSONObject item, boolean photoLink) {
+        JSONObject video = videoFromItem(item);
+        JSONArray images = photoArrayFromItem(item, photoLink);
+        if (images != null && images.length() > 0) return true;
+        return !photoLink && video != null && !videoCandidates(video).isEmpty();
+    }
+
+    static JSONArray photoArrayFromItem(JSONObject item, boolean photoLink) {
+        JSONObject known = item.optJSONObject("imagePost");
+        JSONArray images = known == null ? null : known.optJSONArray("images");
+        if (images != null && images.length() > 0) return images;
+        if (!photoLink) return null;
+        JSONArray[] found = {null};
+        boolean[] ambiguous = {false};
+        int[] visited = {0};
+        Iterator<String> keys = item.keys();
+        int checked = 0;
+        while (keys.hasNext() && checked++ < 64 && !ambiguous[0]) {
+            String key = keys.next();
+            if (skipPhotoBranch(key)) continue;
+            findPhotoArray(item.opt(key), item.optString("id", ""), 0, visited, found, ambiguous);
+        }
+        return ambiguous[0] ? null : found[0];
+    }
+
+    private static void findPhotoArray(Object node, String postId, int depth, int[] visited,
+            JSONArray[] found, boolean[] ambiguous) {
+        if (node == null || depth > 3 || visited[0]++ >= 256 || ambiguous[0]) return;
+        if (node instanceof JSONArray) {
+            JSONArray array = (JSONArray) node;
+            if (!isPhotoArray(array, postId)) return;
+            if (found[0] != null && found[0] != array) ambiguous[0] = true;
+            else found[0] = array;
+        } else if (node instanceof JSONObject) {
+            JSONObject object = (JSONObject) node;
+            if (foreignPhotoPost(object, postId, true)) return;
+            Iterator<String> keys = object.keys();
+            int checked = 0;
+            while (keys.hasNext() && checked++ < 64 && !ambiguous[0]) {
+                String key = keys.next();
+                if (skipPhotoBranch(key)) continue;
+                findPhotoArray(object.opt(key), postId, depth + 1,
+                    visited, found, ambiguous);
+            }
+        }
+    }
+
+    private static boolean isPhotoArray(JSONArray array, String postId) {
+        if (array.length() < 1 || array.length() > 100) return false;
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject photo = array.optJSONObject(i);
+            if (photo == null || foreignPhotoPost(photo, postId, false)) return false;
+            boolean hasUrl = false;
+            for (String url : PublicMediaUrls.collect(photo, PublicMediaUrls.Kind.PHOTO, 16)) {
+                if (isMediaUrl(url)) { hasUrl = true; break; }
+            }
+            if (!hasUrl) return false;
+        }
+        return true;
+    }
+
+    private static boolean foreignPhotoPost(JSONObject object, String postId,
+            boolean branch) {
+        for (String key : new String[]{"postId", "itemId", "awemeId"}) {
+            String id = object.optString(key, "");
+            if (!id.isEmpty() && !postId.equals(id)) return true;
+        }
+        String id = object.optString("id", "");
+        return branch && id.matches("\\d{16,20}") && !postId.equals(id);
+    }
+
+    private static boolean skipPhotoBranch(String key) {
+        String name = key.toLowerCase(Locale.ROOT);
+        return PublicMediaUrls.skip(key, PublicMediaUrls.Kind.PHOTO) ||
+            name.contains("cover") || name.contains("thumb") ||
+            name.contains("poster") || name.contains("display") ||
+            name.contains("stats");
     }
 
     static Result fromItem(JSONObject item, String videoId, boolean photoLink, String pageUrl,
             String creatorPostUrl, CookieManager cookies, Trace trace) throws Exception {
         if (!videoId.equals(item.optString("id", ""))) throw new Exception("TikTok returned a different video");
-        JSONObject postVideo = item.optJSONObject("video");
-        JSONObject postImages = item.optJSONObject("imagePost");
-        if ((postVideo == null || postVideo.length() == 0) &&
-            (postImages == null || postImages.length() == 0)) {
+        if (!hasPostMedia(item, photoLink)) {
             trace(trace, "resolver.post_shape", "postId=" + videoId + " media=empty");
             throw new MissingPublicDetailException("TikTok did not expose public media for this post");
         }
@@ -273,8 +370,7 @@ public final class StreamResolver {
             if (extra != null) listedHashtags.add(extra.optString("hashtagName", ""));
         }
         PostText postText = PostText.from(item.optString("title", ""), item.optString("desc", ""), listedHashtags);
-        JSONObject imagePost = item.optJSONObject("imagePost");
-        JSONArray images = imagePost == null ? null : imagePost.optJSONArray("images");
+        JSONArray images = photoArrayFromItem(item, photoLink);
         if (images != null && images.length() > 0) {
             if (images.length() > 100) throw new Exception("Photo album has too many images");
             List<PhotoCandidate> photos = photoCandidates(images);
@@ -282,10 +378,9 @@ public final class StreamResolver {
             for (BrowserProfile profile : new BrowserProfile[]{WIDE_DESKTOP, MOBILE}) {
                 try {
                     JSONObject alternative = itemFromPage(fetchText(pageUrl, null, profile, cookies, trace),
-                        "webapp.video-detail", trace);
+                        "webapp.video-detail", trace, videoId, true);
                     if (!videoId.equals(alternative.optString("id", ""))) continue;
-                    JSONObject alternatePost = alternative.optJSONObject("imagePost");
-                    JSONArray alternateImages = alternatePost == null ? null : alternatePost.optJSONArray("images");
+                    JSONArray alternateImages = photoArrayFromItem(alternative, true);
                     if (alternateImages == null || alternateImages.length() != photos.size()) continue;
                     addedVariants += mergePhotoCandidates(photos, photoCandidates(alternateImages));
                 } catch (Exception error) {
@@ -307,11 +402,110 @@ public final class StreamResolver {
                 postText, publishTimeSeconds, Collections.emptyList(), photos, cookies);
         }
         if (photoLink) throw new Exception("TikTok did not provide the album images");
-        JSONObject video = item.optJSONObject("video");
+        JSONObject video = videoFromItem(item);
         if (video == null) throw new Exception("TikTok did not provide video streams");
         String coverUrl = video.optString("cover", "");
         if (!coverUrl.startsWith("https://")) coverUrl = video.optString("originCover", "");
         if (!coverUrl.startsWith("https://")) coverUrl = video.optString("dynamicCover", "");
+        List<Candidate> candidates = videoCandidates(video);
+        long shortSourceAudioMs = shortSourceAudioMs(item);
+        Set<String> seenUrls = new HashSet<>();
+        Map<String, Integer> qualityMirrors = new HashMap<>();
+        for (Candidate candidate : candidates) {
+            seenUrls.add(candidate.url);
+            String quality = videoQualityKey(candidate);
+            qualityMirrors.put(quality, qualityMirrors.getOrDefault(quality, 0) + 1);
+        }
+        for (BrowserProfile profile : new BrowserProfile[]{WIDE_DESKTOP, MOBILE}) {
+            try {
+                JSONObject alternative = itemFromPage(fetchText(pageUrl, null, profile, cookies, trace),
+                    "webapp.video-detail", trace, videoId, false);
+                if (!videoId.equals(alternative.optString("id", ""))) continue;
+                JSONObject otherVideo = videoFromItem(alternative);
+                if (otherVideo == null) continue;
+                int added = 0;
+                for (Candidate candidate : videoCandidates(otherVideo)) {
+                    String quality = videoQualityKey(candidate);
+                    int mirrors = qualityMirrors.getOrDefault(quality, 0);
+                    if (!seenUrls.contains(candidate.url) && mirrors < 2) {
+                        seenUrls.add(candidate.url);
+                        qualityMirrors.put(quality, mirrors + 1);
+                        candidates.add(candidate);
+                        added++;
+                    }
+                }
+                trace(trace, "resolver.video_alternative", "profile=" + profileName(profile) +
+                    " added=" + added);
+            } catch (Exception error) {
+                trace(trace, "resolver.video_alternative", "profile=" + profileName(profile) +
+                    " error=" + DiagnosticsFormat.describe(error));
+            }
+        }
+        if (candidates.isEmpty()) throw new Exception("No downloadable playback stream was listed");
+        if (shortSourceAudioMs > 0) {
+            List<Candidate> marked = new ArrayList<>();
+            for (Candidate candidate : candidates)
+                marked.add(new Candidate(candidate.url, candidate.width, candidate.height,
+                    candidate.bitrate, candidate.variant, candidate.sourceSilent,
+                    candidate.audioUrl, shortSourceAudioMs));
+            candidates = marked;
+        }
+        Collections.sort(candidates, (a, b) -> {
+            boolean wideA = a.width > a.height;
+            boolean wideB = b.width > b.height;
+            if (wideA != wideB) return wideA ? -1 : 1;
+            long pixelsA = (long) a.width * a.height;
+            long pixelsB = (long) b.width * b.height;
+            int resolution = Long.compare(pixelsB, pixelsA);
+            if (resolution != 0) return resolution;
+            boolean defaultA = a.variant.equals("default");
+            boolean defaultB = b.variant.equals("default");
+            if (defaultA != defaultB) return defaultA ? -1 : 1;
+            return Integer.compare(b.bitrate, a.bitrate);
+        });
+        return new Result(profileName, accountId, videoId, coverUrl, pageUrl, postText,
+            publishTimeSeconds, candidates, Collections.emptyList(), cookies);
+    }
+
+    static long shortSourceAudioMs(JSONObject item) {
+        JSONObject music = item.optJSONObject("music");
+        JSONObject precise = music == null ? null : music.optJSONObject("preciseDuration");
+        double seconds = precise == null ? 0 : precise.optDouble("preciseDuration", 0);
+        if (Double.isNaN(seconds) || Double.isInfinite(seconds) || seconds <= 0 || seconds > 1) return 0;
+        int declared = music.optInt("duration", 0);
+        if (declared != 1) return 0;
+        return Math.max(1, Math.round(seconds * 1000));
+    }
+
+    private static JSONObject videoFromItem(JSONObject item) {
+        JSONObject known = item.optJSONObject("video");
+        if (known != null && !videoCandidates(known).isEmpty()) return known;
+        Iterator<String> names = item.keys();
+        int checked = 0;
+        JSONObject unnamedMedia = null;
+        while (names.hasNext() && checked++ < 64) {
+            String key = names.next();
+            String name = key.toLowerCase(Locale.ROOT);
+            if (name.contains("related") || name.contains("recommend") ||
+                name.contains("suggest") || name.contains("cover") ||
+                name.contains("image") || name.contains("photo") ||
+                name.contains("share") || name.contains("author") ||
+                name.contains("profile") || name.contains("music") ||
+                name.contains("sound") || name.contains("comment")) continue;
+            JSONObject direct = item.optJSONObject(key);
+            if (direct == null || videoCandidates(direct).isEmpty()) continue;
+            String branchId = direct.optString("id", "");
+            if (!branchId.isEmpty() && !branchId.equals(item.optString("id", ""))) continue;
+            if (name.contains("video") || name.contains("playback")) return direct;
+            // A future field name can be opaque. Require media dimensions before
+            // treating an otherwise unnamed direct branch as this post's video.
+            if (unnamedMedia == null && direct.optInt("width", 0) > 0 &&
+                direct.optInt("height", 0) > 0) unnamedMedia = direct;
+        }
+        return unnamedMedia == null ? known : unnamedMedia;
+    }
+
+    private static List<Candidate> videoCandidates(JSONObject video) {
         List<Candidate> candidates = new ArrayList<>();
         JSONArray bitrates = video.optJSONArray("bitrateInfo");
         if (bitrates != null) for (int i = 0; i < bitrates.length(); i++) {
@@ -336,22 +530,17 @@ public final class StreamResolver {
         addPlayback(candidates, video.opt("playAddr"), defaultWidth, defaultHeight, "default");
         addPlayback(candidates, video.opt("playAddrH264"), defaultWidth, defaultHeight, "h264");
         addPlayback(candidates, video.opt("playAddrBytevc1"), defaultWidth, defaultHeight, "bytevc1");
-        if (candidates.isEmpty()) throw new Exception("No downloadable playback stream was listed");
-        Collections.sort(candidates, (a, b) -> {
-            boolean wideA = a.width > a.height;
-            boolean wideB = b.width > b.height;
-            if (wideA != wideB) return wideA ? -1 : 1;
-            long pixelsA = (long) a.width * a.height;
-            long pixelsB = (long) b.width * b.height;
-            int resolution = Long.compare(pixelsB, pixelsA);
-            if (resolution != 0) return resolution;
-            boolean defaultA = a.variant.equals("default");
-            boolean defaultB = b.variant.equals("default");
-            if (defaultA != defaultB) return defaultA ? -1 : 1;
-            return Integer.compare(b.bitrate, a.bitrate);
-        });
-        return new Result(profileName, accountId, videoId, coverUrl, pageUrl, postText,
-            publishTimeSeconds, candidates, Collections.emptyList(), cookies);
+        Set<String> known = new HashSet<>();
+        for (Candidate candidate : candidates) known.add(candidate.url);
+        for (String url : PublicMediaUrls.collect(video, PublicMediaUrls.Kind.VIDEO, 48))
+            if (isMediaUrl(url) && known.add(url))
+                candidates.add(new Candidate(url, defaultWidth, defaultHeight, 0, "discovered"));
+        return candidates;
+    }
+
+    private static String videoQualityKey(Candidate candidate) {
+        return candidate.variant + "|" + candidate.width + "x" + candidate.height +
+            "|" + candidate.bitrate;
     }
 
     private static void addPlayback(List<Candidate> candidates, Object address, int width, int height, String variant) {
@@ -387,6 +576,9 @@ public final class StreamResolver {
                 String url = urlList.optString(j, "");
                 if (isMediaUrl(url) && !urls.contains(url)) urls.add(url);
             }
+            if (image != null) for (String url : PublicMediaUrls.collect(image,
+                    PublicMediaUrls.Kind.PHOTO, 32))
+                if (isMediaUrl(url) && !urls.contains(url)) urls.add(url);
             photos.add(new PhotoCandidate(i + 1, image == null ? 0 : image.optInt("imageWidth", 0),
                 image == null ? 0 : image.optInt("imageHeight", 0), urls, photoSourceId(urls)));
         }
@@ -401,7 +593,10 @@ public final class StreamResolver {
             if (other.urls.isEmpty()) continue;
             if (!current.sourceId.isEmpty() && !other.sourceId.isEmpty() &&
                 !current.sourceId.equals(other.sourceId)) continue;
-            if (!current.urls.isEmpty() && !assetKey(current.urls.get(0)).equals(assetKey(other.urls.get(0))))
+            boolean sameSource = !current.sourceId.isEmpty() &&
+                current.sourceId.equals(other.sourceId);
+            if (!sameSource && !current.urls.isEmpty() &&
+                !assetKey(current.urls.get(0)).equals(assetKey(other.urls.get(0))))
                 continue;
             Set<String> existing = new HashSet<>();
             for (String url : current.urls) existing.add(renditionKey(url));
@@ -436,10 +631,19 @@ public final class StreamResolver {
         for (String url : urls) {
             if (!isMediaUrl(url)) continue;
             String path = assetKey(url);
-            if (!path.contains("-i-photomode") ||
-                !path.matches("/[A-Za-z0-9/._-]{24,300}")) continue;
-            if (!asset.isEmpty() && !asset.equals(path)) return "";
-            asset = path;
+            if (!path.matches("/[A-Za-z0-9/._-]{24,300}") ||
+                path.contains("//") || path.contains("/./") || path.contains("/../")) continue;
+            // Keep IDs already written for the current TikTok namespace stable.
+            // New namespaces use the opaque asset token, which survives a CDN or
+            // parent-path change while still distinguishing album items.
+            String identity = path;
+            if (!path.contains("-i-photomode")) {
+                String token = path.substring(path.lastIndexOf('/') + 1);
+                if (!token.matches("[A-Za-z0-9_-]{24,128}(\\.[A-Za-z0-9]{1,8})?")) continue;
+                identity = "asset:" + token;
+            }
+            if (!asset.isEmpty() && !asset.equals(identity)) return "";
+            asset = identity;
         }
         if (asset.isEmpty()) return "";
         try {
@@ -533,15 +737,45 @@ public final class StreamResolver {
         return match.find() ? match.group(1) : null;
     }
 
-    private static JSONObject itemFromPage(String html, String scopeKey, Trace trace) throws Exception {
+    static JSONObject itemFromPage(String html, String scopeKey, Trace trace) throws Exception {
+        return itemFromPage(html, scopeKey, trace, null, false);
+    }
+
+    static JSONObject itemFromPage(String html, String scopeKey, Trace trace,
+                                   String expectedId, boolean photoLink) throws Exception {
         Matcher script = UNIVERSAL.matcher(html);
-        if (!script.find()) throw new MissingPublicDetailException("TikTok did not expose public video data");
-        JSONObject scope = new JSONObject(script.group(1)).optJSONObject("__DEFAULT_SCOPE__");
+        if (!script.find()) {
+            JSONObject exact = exactItemFromScripts(html, scopeKey, expectedId, photoLink);
+            if (exact != null) {
+                trace(trace, "resolver.page_shape", "requested=" + scopeKey + " script_fallback=true");
+                return exact;
+            }
+            throw new MissingPublicDetailException("TikTok did not expose public video data");
+        }
+        JSONObject root;
+        try { root = new JSONObject(script.group(1)); }
+        catch (Exception changedEncoding) {
+            JSONObject exact = exactItemFromScripts(html, scopeKey, expectedId, photoLink);
+            if (exact != null) {
+                trace(trace, "resolver.page_shape", "requested=" + scopeKey + " encoded_fallback=true");
+                return exact;
+            }
+            throw new MissingPublicDetailException("TikTok did not expose public video data");
+        }
+        JSONObject scope = root.optJSONObject("__DEFAULT_SCOPE__");
         JSONObject detail = scope == null ? null : scope.optJSONObject(scopeKey);
         if (detail == null && scope != null) {
             detail = scope.optJSONObject(scopeKey.equals("webapp.video-detail") ? "webapp.reflow.video.detail" : "webapp.video-detail");
         }
         if (detail == null) {
+            JSONObject exact = expectedId == null ? null :
+                findExactPublicItem(root, expectedId, photoLink, 0, new int[]{0});
+            if (exact == null)
+                exact = exactItemFromScripts(html, scopeKey, expectedId, photoLink);
+            if (exact != null) {
+                trace(trace, "resolver.page_shape", "requested=" + scopeKey + " exact_fallback=true");
+                return exact;
+            }
             JSONArray names = scope == null ? null : scope.names();
             StringBuilder shape = new StringBuilder();
             int count = names == null ? 0 : names.length();
@@ -557,11 +791,63 @@ public final class StreamResolver {
             throw new MissingPublicDetailException("TikTok post details were unavailable");
         }
         int status = detail.optInt("statusCode", 0);
-        if (status != 0) throw new Exception("TikTok returned video status " + status);
+        if (status != 0)
+            throw new MissingPublicDetailException("TikTok returned video status " + status);
         JSONObject info = detail.optJSONObject("itemInfo");
         JSONObject item = info == null ? null : info.optJSONObject("itemStruct");
+        if (expectedId != null && (item == null ||
+            !expectedId.equals(item.optString("id", "")) || !hasPostMedia(item, photoLink))) {
+            JSONObject exact = findExactPublicItem(root, expectedId, photoLink, 0, new int[]{0});
+            if (exact == null)
+                exact = exactItemFromScripts(html, scopeKey, expectedId, photoLink);
+            if (exact != null) item = exact;
+        }
         if (item == null) throw new MissingPublicDetailException("Could not read the video details");
         return item;
+    }
+
+    private static JSONObject exactItemFromScripts(String html, String scopeKey,
+            String expectedId, boolean photoLink) throws Exception {
+        if (expectedId == null) return null;
+        List<JSONObject> roots = PublicPageJson.objects(html, 2_000_000);
+        for (JSONObject root : roots) {
+            JSONObject scope = root.optJSONObject("__DEFAULT_SCOPE__");
+            JSONObject detail = scope == null ? null : scope.optJSONObject(scopeKey);
+            if (detail != null && detail.optInt("statusCode", 0) != 0)
+                throw new MissingPublicDetailException("TikTok returned video status " +
+                    detail.optInt("statusCode"));
+        }
+        for (JSONObject root : roots) {
+            JSONObject exact = findExactPublicItem(root, expectedId, photoLink, 0, new int[]{0});
+            if (exact != null) return exact;
+        }
+        return null;
+    }
+
+    private static JSONObject findExactPublicItem(Object node, String expectedId,
+            boolean photoLink, int depth, int[] visited) {
+        if (node == null || depth > 32 || visited[0]++ >= 5000) return null;
+        if (node instanceof JSONObject) {
+            JSONObject object = (JSONObject) node;
+            if (object.optInt("statusCode", 0) != 0 ||
+                object.optInt("status_code", 0) != 0) return null;
+            if (expectedId.equals(object.optString("id", "")) && hasPostMedia(object, photoLink))
+                return object;
+            Iterator<String> keys = object.keys();
+            while (keys.hasNext()) {
+                JSONObject found = findExactPublicItem(object.opt(keys.next()),
+                    expectedId, photoLink, depth + 1, visited);
+                if (found != null) return found;
+            }
+        } else if (node instanceof JSONArray) {
+            JSONArray array = (JSONArray) node;
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject found = findExactPublicItem(array.opt(i),
+                    expectedId, photoLink, depth + 1, visited);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     static String creatorHandleFromPostUrl(String url, String postId) {

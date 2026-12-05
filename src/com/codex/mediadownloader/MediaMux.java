@@ -30,10 +30,24 @@ final class MediaMux {
     }
 
     static Tracks inspectMuxed(File file, boolean sourceSilent) throws Exception {
+        return inspectMuxed(file, sourceSilent, false, 0);
+    }
+
+    static Tracks inspectMuxedCompleteAudio(File file, boolean sourceSilent) throws Exception {
+        return inspectMuxedCompleteAudio(file, sourceSilent, 0);
+    }
+
+    static Tracks inspectMuxedCompleteAudio(File file, boolean sourceSilent,
+            long shortSourceAudioMs) throws Exception {
+        return inspectMuxed(file, sourceSilent, true, shortSourceAudioMs);
+    }
+
+    private static Tracks inspectMuxed(File file, boolean sourceSilent,
+            boolean requireCompleteAudio, long shortSourceAudioMs) throws Exception {
         MediaExtractor extractor = new MediaExtractor();
         try {
             extractor.setDataSource(file.getAbsolutePath());
-            return inspect(extractor, sourceSilent);
+            return inspect(extractor, sourceSilent, requireCompleteAudio, shortSourceAudioMs);
         } finally {
             extractor.release();
         }
@@ -43,13 +57,14 @@ final class MediaMux {
         MediaExtractor extractor = new MediaExtractor();
         try {
             extractor.setDataSource(context, uri, null);
-            return inspect(extractor, false);
+            return inspect(extractor, false, false, 0);
         } finally {
             extractor.release();
         }
     }
 
-    private static Tracks inspect(MediaExtractor extractor, boolean sourceSilent) throws Exception {
+    private static Tracks inspect(MediaExtractor extractor, boolean sourceSilent,
+            boolean requireCompleteAudio, long shortSourceAudioMs) throws Exception {
             int videoIndex = -1;
             int audioIndex = -1;
             for (int i = 0; i < extractor.getTrackCount(); i++) {
@@ -71,6 +86,34 @@ final class MediaMux {
                 extractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC);
                 if (extractor.getSampleTrackIndex() != audioIndex) throw new Exception("MP4 audio track has no samples");
                 audioMime = audio.getString(MediaFormat.KEY_MIME);
+                if (requireCompleteAudio && !sourceSilent && video.containsKey(MediaFormat.KEY_DURATION)) {
+                    long videoDurationUs = video.getLong(MediaFormat.KEY_DURATION);
+                    if (videoDurationUs >= 2_000_000L) {
+                        long firstAudioSampleUs = extractor.getSampleTime();
+                        long lastAudioSampleUs = firstAudioSampleUs;
+                        long largestGapUs = 0;
+                        while (extractor.advance() && extractor.getSampleTrackIndex() == audioIndex) {
+                            long sampleUs = extractor.getSampleTime();
+                            largestGapUs = Math.max(largestGapUs, sampleUs - lastAudioSampleUs);
+                            lastAudioSampleUs = sampleUs;
+                        }
+                        long allowedGapUs = videoDurationUs / 5;
+                        long audioSpanUs = lastAudioSampleUs - firstAudioSampleUs;
+                        boolean declaredShortAudio = shortSourceAudioMs > 0 &&
+                            audioSpanUs <= shortSourceAudioMs * 2000L + 250_000L;
+                        if (declaredShortAudio && audioSpanUs < shortSourceAudioMs * 500L)
+                            throw new Exception("MP4 audio is shorter than the declared source sound");
+                        if (!declaredShortAudio && firstAudioSampleUs > allowedGapUs)
+                            throw new Exception("MP4 audio starts late (first sample " +
+                                firstAudioSampleUs / 1000 + " ms of " + videoDurationUs / 1000 + " ms video)");
+                        if (!declaredShortAudio && lastAudioSampleUs < videoDurationUs - videoDurationUs / 5)
+                            throw new Exception("MP4 audio ends early (last sample " +
+                                lastAudioSampleUs / 1000 + " ms of " + videoDurationUs / 1000 + " ms video)");
+                        if (largestGapUs > allowedGapUs)
+                            throw new Exception("MP4 audio has a long gap (" +
+                                largestGapUs / 1000 + " ms of " + videoDurationUs / 1000 + " ms video)");
+                    }
+                }
             }
             long durationMs = video.containsKey(MediaFormat.KEY_DURATION) ? video.getLong(MediaFormat.KEY_DURATION) / 1000L : 0;
             return new Tracks(video.getInteger(MediaFormat.KEY_WIDTH), video.getInteger(MediaFormat.KEY_HEIGHT),

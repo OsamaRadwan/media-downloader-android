@@ -19,6 +19,9 @@ public final class RedNoteVideoPolicyTest {
         check(!RedNoteVideoPolicy.cleanStream(258, stamped), "Stamped path overrides conflicting declaration");
         check(!RedNoteVideoPolicy.cleanStream(-1, "https://sns-video-hw.xhscdn.com/unknown.mp4"),
             "Unknown playback stream not silently accepted");
+        check(RedNoteVideoPolicy.cleanStream(258,
+            "https://sns-video-hw.xhscdn.com/future_streams/clean.mp4"),
+            "An explicit clean type permits a renamed asset path");
         check(!RedNoteVideoPolicy.cleanScreencast(stamped), "Stamped screencast path rejected");
         check(RedNoteVideoPolicy.cleanScreencast(clean), "Clean screencast allowed");
         check(!RedNoteVideoPolicy.cleanScreencast("https://sns-video-hw.xhscdn.com/unknown.mp4"),

@@ -90,6 +90,34 @@ public final class PhotoRenditionTest {
             "https://p16-sign.tiktokcdn-us.com" + imagePath + "~tplv-photomode-image.jpeg",
             "https://p16-sign.tiktokcdn-us.com/tos-useast5-i-photomode-tx/another-photo-asset-1234567890~tplv-photomode-image.jpeg")).isEmpty(),
             "Conflicting asset paths must not create a durable ID");
+        String renamedToken = "f7cf550d212e450e8db0190589ba292e";
+        String renamedId = StreamResolver.photoSourceId(Arrays.asList(
+            "https://p19-sign.tiktokcdn-us.com/gallery-v2/assets/" + renamedToken +
+                "~tplv-small.jpeg?x-signature=private",
+            "https://p77-sign.tiktokcdn-us.com/new-images/" + renamedToken +
+                "~tplv-large.jpeg?x-signature=renewed"));
+        check(renamedId.startsWith("tt:") && !renamedId.contains(renamedToken) &&
+            renamedId.equals(StreamResolver.photoSourceId(Arrays.asList(
+                "https://p16-sign.tiktokcdn-us.com/renamed/photo/" + renamedToken +
+                    "~tplv-large.jpeg?x-signature=next"))),
+            "A renamed photo namespace must retain an opaque asset identity across mirrors");
+        check(StreamResolver.photoSourceId(Arrays.asList(
+            "https://p19-sign.tiktokcdn-us.com/gallery-v2/assets/" + renamedToken,
+            "https://p19-sign.tiktokcdn-us.com/gallery-v2/assets/another-photo-asset-1234567890")).isEmpty() &&
+            StreamResolver.photoSourceId(Arrays.asList(
+                "https://p19-sign.tiktokcdn-us.com/gallery-v2/assets/short")).isEmpty(),
+            "A renamed namespace must reject conflicting or non-unique asset identities");
+        List<StreamResolver.PhotoCandidate> renamedBase = new ArrayList<>();
+        renamedBase.add(new StreamResolver.PhotoCandidate(1, 1080, 1350, Arrays.asList(
+            "https://p19-sign.tiktokcdn-us.com/gallery-v2/assets/" + renamedToken +
+                "~tplv-small.jpeg"), renamedId));
+        List<StreamResolver.PhotoCandidate> renamedWide = Arrays.asList(
+            new StreamResolver.PhotoCandidate(1, 2160, 2700, Arrays.asList(
+                "https://p77-sign.tiktokcdn-us.com/new-images/" + renamedToken +
+                    "~tplv-large.jpeg"), renamedId));
+        check(StreamResolver.mergePhotoCandidates(renamedBase, renamedWide) == 1 &&
+            renamedBase.get(0).width == 2160 && renamedBase.get(0).urls.size() == 2,
+            "Renamed asset paths with the same validated token must merge larger renditions");
         check(StreamResolver.mergePhotoCandidates(baseline, wide) == 0,
             "Repeated signatures must not create duplicate renditions");
         List<StreamResolver.PhotoCandidate> unrelated = Arrays.asList(

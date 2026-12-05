@@ -21,6 +21,8 @@ $sources = @(
     'src\com\codex\mediadownloader\SourcePostUrl.java',
     'src\com\codex\mediadownloader\RedNoteVideoPolicy.java',
     'src\com\codex\mediadownloader\RedNotePhotoPath.java',
+    'src\com\codex\mediadownloader\PublicMediaUrls.java',
+    'src\com\codex\mediadownloader\PublicPageJson.java',
     'src\com\codex\mediadownloader\PostText.java',
     'src\com\codex\mediadownloader\PublicationMetadata.java',
     'src\com\codex\mediadownloader\DownloadFileNames.java',
@@ -42,10 +44,11 @@ $sources = @(
     'src\com\codex\mediadownloader\HttpDeadline.java',
     'src\com\codex\mediadownloader\StreamResolver.java',
     'src\com\codex\mediadownloader\InstagramResolver.java',
+    'src\com\codex\mediadownloader\InstagramDashManifest.java',
+    'src\com\codex\mediadownloader\InstagramBrowserMedia.java',
     'src\com\codex\mediadownloader\RedNoteResolver.java',
     'src\com\codex\mediadownloader\AlbumItemIdentity.java',
-    'src\com\codex\mediadownloader\TikTokStoryBatch.java',
-    'src\com\codex\mediadownloader\InstagramStoryBatch.java',
+    'src\com\codex\mediadownloader\InstagramStoryCurrent.java',
     'src\com\codex\mediadownloader\SharedPostLink.java',
     'tests\com\codex\mediadownloader\ArchitectureBoundaryTest.java',
     'tests\com\codex\mediadownloader\DownloadHistoryQueryTest.java',
@@ -57,6 +60,8 @@ $sources = @(
     'tests\host\android\util\Log.java',
     'tests\com\codex\mediadownloader\PublicMediaWithoutDetailsTest.java',
     'tests\com\codex\mediadownloader\InstagramSilentAlbumTest.java',
+    'tests\com\codex\mediadownloader\InstagramDashManifestTest.java',
+    'tests\com\codex\mediadownloader\InstagramBrowserMediaTest.java',
     'tests\com\codex\mediadownloader\PhotoRenditionTest.java',
     'tests\com\codex\mediadownloader\PhotoStreamProbeTest.java',
     'src\com\codex\mediadownloader\PhotoSourceMetadata.java',
@@ -75,12 +80,9 @@ $sources = @(
     'tests\com\codex\mediadownloader\NetworkRouteTest.java'
     'tests\com\codex\mediadownloader\HttpDeadlineTest.java'
     'tests\com\codex\mediadownloader\RedNoteVideoPolicyTest.java'
-    'tests\com\codex\mediadownloader\TikTokStoryBatchTest.java',
     'tests\com\codex\mediadownloader\TikTokCreatorProfileTest.java',
-    'tests\com\codex\mediadownloader\InstagramStoryBatchTest.java',
+    'tests\com\codex\mediadownloader\InstagramStoryCurrentTest.java',
     'tests\com\codex\mediadownloader\SharedPostLinkTest.java',
-    'src\com\codex\mediadownloader\StoryProgressBar.java',
-    'tests\com\codex\mediadownloader\StoryProgressBarTest.java'
     'tests\com\codex\mediadownloader\AlbumMediaPlanTest.java'
 ) | ForEach-Object { Join-Path $project $_ }
 $androidJar = 'D:\Random\AndroidSdk\platforms\android-35\android.jar'
@@ -105,6 +107,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Download filename tests failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Public media without details tests failed' }
 & java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.InstagramSilentAlbumTest
 if ($LASTEXITCODE -ne 0) { throw 'Instagram silent album tests failed' }
+& java -cp $target com.codex.mediadownloader.InstagramDashManifestTest
+if ($LASTEXITCODE -ne 0) { throw 'Instagram DASH manifest tests failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.InstagramBrowserMediaTest
+if ($LASTEXITCODE -ne 0) { throw 'Instagram public browser media tests failed' }
 & java -cp "$target;$androidJar" com.codex.mediadownloader.PhotoRenditionTest
 if ($LASTEXITCODE -ne 0) { throw 'Photo rendition tests failed' }
 & java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.PhotoStreamProbeTest
@@ -137,14 +143,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Network route tests failed' }
 if ($LASTEXITCODE -ne 0) { throw 'HTTP deadline tests failed' }
 & java -cp $target com.codex.mediadownloader.RedNoteVideoPolicyTest
 if ($LASTEXITCODE -ne 0) { throw 'RedNote video policy tests failed' }
-& java -cp $target com.codex.mediadownloader.TikTokStoryBatchTest
-if ($LASTEXITCODE -ne 0) { throw 'TikTok Story batch tests failed' }
 & java -cp $target com.codex.mediadownloader.TikTokCreatorProfileTest
 if ($LASTEXITCODE -ne 0) { throw 'TikTok creator profile tests failed' }
-& java -cp $target com.codex.mediadownloader.InstagramStoryBatchTest
-if ($LASTEXITCODE -ne 0) { throw 'Instagram Story batch tests failed' }
-& java -cp $target com.codex.mediadownloader.StoryProgressBarTest
-if ($LASTEXITCODE -ne 0) { throw 'Story progress bar tests failed' }
+& java -cp $target com.codex.mediadownloader.InstagramStoryCurrentTest
+if ($LASTEXITCODE -ne 0) { throw 'Instagram current Story tests failed' }
 & java -cp $target com.codex.mediadownloader.AlbumMediaPlanTest
 if ($LASTEXITCODE -ne 0) { throw 'Album media plan tests failed' }
 & java -cp $target com.codex.mediadownloader.SharedPostLinkTest

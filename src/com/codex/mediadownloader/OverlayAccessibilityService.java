@@ -10,8 +10,6 @@ import android.net.Uri;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.Path;
-import android.graphics.Bitmap;
-import android.hardware.HardwareBuffer;
 import android.os.Handler;
 import android.os.Build;
 import android.os.Looper;
@@ -19,7 +17,6 @@ import android.util.Log;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import android.view.Gravity;
-import android.view.Display;
 import android.view.View;
 import android.view.MotionEvent;
 import android.view.WindowManager;
@@ -30,10 +27,6 @@ import android.view.accessibility.AccessibilityWindowInfo;
 import android.widget.ImageView;
 import android.widget.Toast;
 import java.util.List;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class OverlayAccessibilityService extends AccessibilityService implements View.OnClickListener {
     private static final String TIKTOK = "com.zhiliaoapp.musically";
@@ -63,15 +56,8 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     private boolean redNoteSearchPhotoCapture;
     private boolean visibilityCheckQueued;
     private boolean visibilityCheckImmediate;
-    private TikTokStoryBatch storyBatch;
-    private InstagramStoryBatch instagramStoryBatch;
-    private int instagramDirectionCaptures;
-    private boolean instagramScanningBackward;
-    private int instagramShareRetries;
-    private int storyScanPass;
-    private int storyDirectionCaptures;
-    private boolean storyScanningBackward;
-    private final ExecutorService storyValidation = Executors.newSingleThreadExecutor();
+    private boolean tiktokStoryCapture;
+    private String instagramStoryAccountAtTap;
     private final Runnable visibilityCheck = () -> {
         visibilityCheckQueued = false;
         visibilityCheckImmediate = false;
@@ -99,12 +85,21 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         String eventPackage = String.valueOf(event.getPackageName());
         if (!isSourcePackage(eventPackage) && !getPackageName().equals(eventPackage)) {
             if (!SYSTEM_UI.equals(eventPackage) && type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+                // A source app can briefly raise a foreign window while its Share sheet
+                // copies a Story link. Keep the focused overlay until the active app
+                // itself changes; otherwise Android denies the pending clipboard read.
+                AccessibilityNodeInfo active = getRootInActiveWindow();
+                if (collecting && active != null && active.getPackageName() != null &&
+                    isSourcePackage(String.valueOf(active.getPackageName()))) {
+                    Log.d("MediaDownloader", "Keeping collection during transient window=" + eventPackage);
+                    return;
+                }
                 handler.removeCallbacks(visibilityCheck);
                 visibilityCheckQueued = false;
                 visibilityCheckImmediate = false;
                 if (collecting) {
-                    storyBatch = null;
-                    instagramStoryBatch = null;
+                    instagramStoryAccountAtTap = null;
+                    tiktokStoryCapture = false;
                     releaseOverlayFocus();
                     collecting = false;
                     landscapeCapture = false;
@@ -125,14 +120,12 @@ public class OverlayAccessibilityService extends AccessibilityService implements
 
     @Override public void onInterrupt() { }
     @Override public void onDestroy() {
-        storyBatch = null;
-        instagramStoryBatch = null;
+        instagramStoryAccountAtTap = null;
         handler.removeCallbacks(visibilityCheck);
         visibilityCheckQueued = false;
         visibilityCheckImmediate = false;
         if (settings != null) settings.stopObserving();
         hideOverlay();
-        storyValidation.shutdownNow();
         super.onDestroy();
     }
 
@@ -542,36 +535,30 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         if (TIKTOK.equals(app)) {
             story = findTikTokStoryViewer(root);
             tiktokStory = story != null;
-            share = findTikTokShare(root);
+            if (tiktokStory) {
+                Rect screen = new Rect();
+                root.getBoundsInScreen(screen);
+                share = findTikTokStoryShare(root, screen);
+            } else share = findTikTokShare(root);
         } else if (INSTAGRAM.equals(app)) {
-            instagramStoryAccount = instagramStoryAccount(findInstagramStoryHeader(root));
-            share = instagramStoryAccount == null ? findShare(root) : findInstagramStoryShare(root);
+            AccessibilityNodeInfo storyShare = findInstagramStoryShare(root);
+            instagramStoryAccount = storyShare == null ? null :
+                instagramStoryAccount(findInstagramStoryHeader(root));
+            if (storyShare != null && instagramStoryAccount == null) {
+                Toast.makeText(this, "Story account is unavailable", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            share = instagramStoryAccount == null ? findShare(root) : storyShare;
         } else if (REDNOTE.equals(app)) {
             share = findRedNoteShare(root);
         }
         AccessibilityNodeInfo action = clickableAncestor(share);
         if (action == null) {
+            if (INSTAGRAM.equals(app) && instagramStoryAccount == null &&
+                scrollInstagramFeedForShare(root)) return;
             Log.d("MediaDownloader", "No actionable share control in the active post; found=" + (share != null));
             DiagnosticsStore.record(this, "overlay.share", "Share action unavailable on current post");
             Toast.makeText(this, "Open a post first", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (tiktokStory) {
-            AccessibilityNodeInfo title = findNodeById(root, ":id/title");
-            String account = title == null || title.getText() == null ? "" : title.getText().toString();
-            if (account.trim().isEmpty()) {
-                Toast.makeText(this, "Could not identify the Story account", Toast.LENGTH_LONG).show();
-                return;
-            }
-            collecting = true;
-            Toast.makeText(this, "Collecting this account's Stories", Toast.LENGTH_SHORT).show();
-            readTikTokStorySegments(account);
-            return;
-        }
-        if (instagramStoryAccount != null) {
-            collecting = true;
-            Toast.makeText(this, "Collecting this account's Stories", Toast.LENGTH_SHORT).show();
-            readInstagramStorySegments(instagramStoryAccount);
             return;
         }
         if (!action.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
@@ -579,7 +566,11 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             return;
         }
         collecting = true;
-        DiagnosticsStore.trace(this, "overlay.share", "Share control activated");
+        instagramStoryAccountAtTap = instagramStoryAccount;
+        tiktokStoryCapture = tiktokStory;
+        DiagnosticsStore.trace(this, tiktokStory || instagramStoryAccount != null ?
+            "overlay.story_current" : "overlay.share",
+            "Share control activated");
         handler.postDelayed(() -> clickCopyWhenReady(app, System.currentTimeMillis() + 4000),
             INSTAGRAM.equals(app) ? 1000 : 600);
     }
@@ -594,13 +585,6 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     }
 
     private AccessibilityNodeInfo findTikTokShare(AccessibilityNodeInfo root) {
-        AccessibilityNodeInfo story = findTikTokStoryViewer(root);
-        if (story != null) {
-            Rect screen = new Rect();
-            root.getBoundsInScreen(screen);
-            AccessibilityNodeInfo share = findTikTokStoryShare(root, screen);
-            if (share != null) return share;
-        }
         AccessibilityNodeInfo share = find(root, "Share video");
         if (share == null) share = find(root, "Share photo");
         if (share == null) share = find(root, "Share post");
@@ -792,13 +776,6 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             handler.postDelayed(() -> clickCopyWhenReady(app, deadline), 200);
             return;
         }
-        if (INSTAGRAM.equals(app) && instagramStoryBatch != null && instagramShareRetries < 2) {
-            instagramShareRetries++;
-            Log.w("MediaDownloader", "Instagram Story share retry=" + instagramShareRetries);
-            if (isInstagramShareSheetOpen()) dismissInstagramShareSheet();
-            handler.postDelayed(() -> openNextInstagramStoryShare(System.currentTimeMillis() + 2500), 500);
-            return;
-        }
         DiagnosticsStore.record(this, "overlay.copy_link", "Copy link action unavailable");
         failCollecting(new Exception("Could not find Copy link"));
     }
@@ -867,42 +844,20 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                 REDNOTE.equals(app) ? RedNoteResolver.accepts(shareUrl) :
                 host != null && (host.equals("tiktok.com") || host.endsWith(".tiktok.com"));
             if (!valid) throw new Exception("Copied link is not a post from the current app");
+            if (instagramStoryAccountAtTap != null)
+                shareUrl = InstagramStoryCurrent.canonical(instagramStoryAccountAtTap, shareUrl);
             Log.i("MediaDownloader", "Fresh post link copied at " + copiedAt);
             DiagnosticsStore.trace(this, "overlay.fresh_link", "host=" + host +
                 " clipboardAgeMs=" + Math.max(0, System.currentTimeMillis() - copiedAt));
-            if (storyBatch != null) {
-                releaseOverlayFocus();
-                storyBatch.captured(shareUrl);
-                storyDirectionCaptures++;
-                Log.d("MediaDownloader", "Story batch captured item=" + storyBatch.links().size() +
-                    " direction=" + (storyScanningBackward ? "backward" : "forward"));
-                if (findActionInWindows("Copy link") != null ||
-                    findActionInWindows("Send to") != null)
-                    performGlobalAction(GLOBAL_ACTION_BACK);
-                if (storyDirectionCaptures >= storyBatch.segmentCount()) finishTikTokStoryDirection();
-                else handler.postDelayed(this::navigateTikTokStory, 150);
-                return;
-            }
-            if (instagramStoryBatch != null) {
-                InstagramStoryBatch batch = instagramStoryBatch;
-                batch.captured(shareUrl);
-                instagramDirectionCaptures++;
-                instagramShareRetries = 0;
-                Log.i("MediaDownloader", "Instagram Story captured=" + batch.collectedCount() +
-                    "/" + batch.segmentCount() + " backward=" + instagramScanningBackward);
-                DiagnosticsStore.trace(this, "overlay.instagram_story", "captured=" +
-                    batch.collectedCount() + "/" + batch.segmentCount());
-                releaseOverlayFocus();
-                boolean sheetOpen = isInstagramShareSheetOpen();
-                Log.d("MediaDownloader", "Instagram Story share sheet open after copy=" + sheetOpen);
-                closeInstagramStoryShareThenContinue(0);
-                return;
-            }
             Intent intent = new Intent(this, DownloadService.class);
             intent.putExtra("shareUrl", shareUrl);
+            if (tiktokStoryCapture) intent.putExtra("story", true);
+            if (instagramStoryAccountAtTap != null)
+                DiagnosticsStore.trace(this, "overlay.instagram_story", "queued_current_tab=true");
             startForegroundService(intent);
             boolean shareSheetOpen = INSTAGRAM.equals(app) ? isInstagramShareSheetOpen() :
-                findActionInWindows("Copy link") != null;
+                findActionInWindows("Copy link") != null ||
+                (tiktokStoryCapture && findActionInWindows("Send to") != null);
             boolean returnToSearchPhoto = redNoteSearchPhotoCapture;
             if (INSTAGRAM.equals(app))
                 Log.d("MediaDownloader", "Instagram share sheet open after copy=" + shareSheetOpen);
@@ -920,29 +875,10 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         if (!collecting) return;
         DiagnosticsStore.record(this, "overlay.start_download", error);
         Log.e("MediaDownloader", "Could not start download", error);
-        if (storyBatch != null) {
-            int captured = storyBatch.links().size();
-            storyBatch = null;
-            releaseOverlayFocus();
-            if (findActionInWindows("Copy link") != null || findActionInWindows("Send to") != null)
-                performGlobalAction(GLOBAL_ACTION_BACK);
-            finishCollecting();
-            Toast.makeText(this, "Story collection stopped after " + captured +
-                ". No downloads started: " + error.getMessage(), Toast.LENGTH_LONG).show();
-            return;
-        }
-        if (instagramStoryBatch != null) {
-            int captured = instagramStoryBatch.collectedCount();
-            instagramStoryBatch = null;
-            releaseOverlayFocus();
-            if (isInstagramShareSheetOpen()) dismissInstagramShareSheet();
-            finishCollecting();
-            Toast.makeText(this, "Story collection stopped after " + captured +
-                ". No downloads started: " + error.getMessage(), Toast.LENGTH_LONG).show();
-            return;
-        }
         Toast.makeText(this, "Could not start download: " + error.getMessage(), Toast.LENGTH_LONG).show();
-        boolean closeShareSheet = (landscapeCapture && findActionInWindows("Copy link") != null) ||
+        boolean closeShareSheet = ((landscapeCapture || tiktokStoryCapture) &&
+            (findActionInWindows("Copy link") != null ||
+             findActionInWindows("Send to") != null)) ||
             (INSTAGRAM.equals(sourceApp) && isInstagramShareSheetOpen());
         boolean instagramCapture = INSTAGRAM.equals(sourceApp);
         boolean returnToSearchPhoto = redNoteSearchPhotoCapture;
@@ -959,6 +895,8 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         collecting = false;
         landscapeCapture = false;
         redNoteSearchPhotoCapture = false;
+        tiktokStoryCapture = false;
+        instagramStoryAccountAtTap = null;
         scheduleVisibilityCheck();
     }
 
@@ -1012,459 +950,12 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         return null;
     }
 
-    private void readInstagramStorySegments(String account) {
-        readInstagramStorySegments(account, 0);
-    }
-
-    private void readInstagramStorySegments(String account, int attempt) {
-        takeScreenshot(Display.DEFAULT_DISPLAY, getMainExecutor(), new TakeScreenshotCallback() {
-            @Override public void onSuccess(ScreenshotResult result) {
-                HardwareBuffer buffer = result.getHardwareBuffer();
-                Bitmap pixels = null;
-                try {
-                    if (!collecting || instagramStoryBatch != null) return;
-                    Bitmap hardware = Bitmap.wrapHardwareBuffer(buffer, result.getColorSpace());
-                    if (hardware == null) throw new Exception("Story screenshot is unavailable");
-                    pixels = hardware.copy(Bitmap.Config.ARGB_8888, false);
-                    hardware.recycle();
-                    if (pixels == null) throw new Exception("Story pixels are unavailable");
-                    AccessibilityNodeInfo root = getRootInActiveWindow();
-                    if (!INSTAGRAM.equals(String.valueOf(root == null ? null : root.getPackageName())) ||
-                        !account.equalsIgnoreCase(instagramStoryAccount(findInstagramStoryHeader(root))))
-                        throw new Exception("Instagram Story account changed before capture");
-                    int width = pixels.getWidth(), height = pixels.getHeight();
-                    int[] above = new int[width], row = new int[width], below = new int[width];
-                    List<Integer> best = new ArrayList<>();
-                    // Cover different status-bar and frame positions; spacing rejects
-                    // the frame boundary even when it has horizontal image edges.
-                    int firstY = Math.max(6, height / 25);
-                    int lastY = Math.min(height - 7, height / 8);
-                    int bestY = -1;
-                    for (int y = firstY; y <= lastY; y++) {
-                        pixels.getPixels(above, 0, width, 0, y - 6, width, 1);
-                        pixels.getPixels(row, 0, width, 0, y, width, 1);
-                        pixels.getPixels(below, 0, width, 0, y + 6, width, 1);
-                        List<Integer> centers = StoryProgressBar.centers(above, row, below);
-                        if (centers.size() > best.size() &&
-                            StoryProgressBar.evenlySpaced(centers, width)) {
-                            best = centers;
-                            bestY = y;
-                        }
-                    }
-                    if (best.isEmpty() && attempt < 3) {
-                        Log.d("MediaDownloader", "Instagram Story progress strip retry=" + (attempt + 1));
-                        handler.postDelayed(() -> readInstagramStorySegments(account, attempt + 1), 250);
-                        return;
-                    }
-                    instagramStoryBatch = new InstagramStoryBatch(account, best.size());
-                    instagramDirectionCaptures = 0;
-                    instagramScanningBackward = false;
-                    instagramShareRetries = 0;
-                    Log.i("MediaDownloader", "Instagram Story segments=" + best.size() + " stripY=" + bestY);
-                    DiagnosticsStore.trace(OverlayAccessibilityService.this,
-                        "overlay.instagram_story", "segments=" + best.size());
-                    openNextInstagramStoryShare(System.currentTimeMillis() + 2500);
-                } catch (Exception error) { failCollecting(error); }
-                finally {
-                    if (pixels != null) pixels.recycle();
-                    if (buffer != null) buffer.close();
-                }
-            }
-            @Override public void onFailure(int errorCode) {
-                failCollecting(new Exception("Story screenshot failed (" + errorCode + ")"));
-            }
-        });
-    }
-
-    private void openNextInstagramStoryShare(long deadline) {
-        InstagramStoryBatch batch = instagramStoryBatch;
-        if (batch == null) return;
-        AccessibilityNodeInfo root = getRootInActiveWindow();
-        String account = instagramStoryAccount(findInstagramStoryHeader(root));
-        if (root == null || !INSTAGRAM.equals(String.valueOf(root.getPackageName())) || account == null) {
-            if (System.currentTimeMillis() < deadline) {
-                handler.postDelayed(() -> openNextInstagramStoryShare(deadline), 120);
-                return;
-            }
-            failCollecting(new Exception("Instagram Story player is unavailable"));
-            return;
-        }
-        if (!batch.isSameAccount(account)) {
-            Log.i("MediaDownloader", "Instagram Story account changed during scan");
-            finishInstagramStoryDirection();
-            return;
-        }
-        AccessibilityNodeInfo action = clickableAncestor(findInstagramStoryShare(root));
-        if (action != null && action.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
-            Log.i("MediaDownloader", "Instagram Story share opened backward=" + instagramScanningBackward);
-            handler.postDelayed(() -> clickCopyWhenReady(INSTAGRAM, System.currentTimeMillis() + 4000), 700);
-            return;
-        }
-        if (System.currentTimeMillis() < deadline) {
-            handler.postDelayed(() -> openNextInstagramStoryShare(deadline), 120);
-            return;
-        }
-        failCollecting(new Exception("Could not share the current Instagram Story"));
-    }
-
-    private void navigateInstagramStory() {
-        if (instagramStoryBatch == null) return;
-        AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root == null || !INSTAGRAM.equals(String.valueOf(root.getPackageName()))) {
-            failCollecting(new Exception("Instagram Story player closed during collection"));
-            return;
-        }
-        Rect screen = new Rect();
-        root.getBoundsInScreen(screen);
-        instagramShareRetries = 0;
-        Path path = new Path();
-        path.moveTo(screen.left + screen.width() * (instagramScanningBackward ? 3 : 97) / 100,
-            screen.top + screen.height() / 3);
-        android.accessibilityservice.GestureDescription gesture =
-            new android.accessibilityservice.GestureDescription.Builder()
-                .addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 60))
-                .build();
-        if (!dispatchGesture(gesture, new GestureResultCallback() {
-            @Override public void onCompleted(android.accessibilityservice.GestureDescription ignored) {
-                Log.i("MediaDownloader", "Instagram Story navigation completed backward=" +
-                    instagramScanningBackward);
-                handler.postDelayed(() -> openNextInstagramStoryShare(System.currentTimeMillis() + 2500), 650);
-            }
-            @Override public void onCancelled(android.accessibilityservice.GestureDescription ignored) {
-                failCollecting(new Exception("Could not navigate the Instagram Story player"));
-            }
-        }, handler)) failCollecting(new Exception("Could not navigate the Instagram Story player"));
-    }
-
-    private void closeInstagramStoryShareThenContinue(int dismissAttempts) {
-        InstagramStoryBatch batch = instagramStoryBatch;
-        if (batch == null) return;
-        if (isInstagramShareSheetOpen()) {
-            if (dismissAttempts >= 4) {
-                failCollecting(new Exception("Instagram Story share sheet stayed open"));
-                return;
-            }
-            dismissInstagramShareSheet();
-            handler.postDelayed(() -> closeInstagramStoryShareThenContinue(dismissAttempts + 1), 350);
-            return;
-        }
-        if (batch.isComplete()) handler.postDelayed(this::finishInstagramStoryBatch, 250);
-        else if (instagramDirectionCaptures >= batch.segmentCount())
-            handler.postDelayed(this::finishInstagramStoryDirection, 250);
-        else handler.postDelayed(this::navigateInstagramStory, 250);
-    }
-
-    private void finishInstagramStoryDirection() {
-        InstagramStoryBatch batch = instagramStoryBatch;
-        if (batch == null) return;
-        if (batch.isComplete() || instagramScanningBackward) {
-            finishInstagramStoryBatch();
-            return;
-        }
-        instagramScanningBackward = true;
-        instagramDirectionCaptures = 0;
-        DiagnosticsStore.trace(this, "overlay.instagram_story", "scanning_backwards=true");
-        navigateInstagramStory();
-    }
-
-    private void finishInstagramStoryBatch() {
-        InstagramStoryBatch batch = instagramStoryBatch;
-        if (batch == null) return;
-        if (!batch.isComplete()) {
-            failCollecting(new Exception("Found " + batch.collectedCount() + " of " +
-                batch.segmentCount() + " distinct Stories"));
-            return;
-        }
-        List<String> links = batch.links();
-        instagramStoryBatch = null;
-        finishCollecting();
-        for (String link : links) {
-            Intent intent = new Intent(this, DownloadService.class);
-            intent.putExtra("shareUrl", link);
-            startForegroundService(intent);
-        }
-        DiagnosticsStore.trace(this, "overlay.instagram_story", "queued=" + links.size());
-        Toast.makeText(this, "Queued " + links.size() + " Stories for download", Toast.LENGTH_LONG).show();
-    }
-
-    private void readTikTokStorySegments(String account) {
-        takeScreenshot(Display.DEFAULT_DISPLAY, getMainExecutor(), new TakeScreenshotCallback() {
-            @Override public void onSuccess(ScreenshotResult result) {
-                HardwareBuffer buffer = result.getHardwareBuffer();
-                Bitmap pixels = null;
-                try {
-                    if (!collecting || storyBatch != null) return;
-                    Bitmap hardware = Bitmap.wrapHardwareBuffer(buffer, result.getColorSpace());
-                    if (hardware == null) throw new Exception("Story screenshot is unavailable");
-                    pixels = hardware.copy(Bitmap.Config.ARGB_8888, false);
-                    hardware.recycle();
-                    if (pixels == null) throw new Exception("Story pixels are unavailable");
-                    AccessibilityNodeInfo root = getRootInActiveWindow();
-                    int[] row = new int[pixels.getWidth()];
-                    int[] above = new int[row.length];
-                    int[] below = new int[row.length];
-                    AccessibilityNodeInfo progress = findNodeById(root, ":id/ina");
-                    List<Integer> centers = new ArrayList<>();
-                    int stripY = -1;
-                    if (progress != null) {
-                        Rect bounds = new Rect();
-                        progress.getBoundsInScreen(bounds);
-                        if (bounds.top >= 5 && bounds.bottom + 5 < pixels.getHeight()) {
-                            pixels.getPixels(above, 0, row.length, 0, bounds.top - 5, row.length, 1);
-                            pixels.getPixels(row, 0, row.length, 0, bounds.centerY(), row.length, 1);
-                            pixels.getPixels(below, 0, row.length, 0, bounds.bottom + 5, row.length, 1);
-                            centers = StoryProgressBar.centers(above, row, below);
-                            stripY = bounds.centerY();
-                        }
-                    }
-                    if (centers.isEmpty()) {
-                        int firstY = Math.max(6, pixels.getHeight() / 25);
-                        int lastY = Math.min(pixels.getHeight() - 7, pixels.getHeight() / 8);
-                        for (int y = firstY; y <= lastY; y++) {
-                            pixels.getPixels(above, 0, row.length, 0, y - 6, row.length, 1);
-                            pixels.getPixels(row, 0, row.length, 0, y, row.length, 1);
-                            pixels.getPixels(below, 0, row.length, 0, y + 6, row.length, 1);
-                            List<Integer> scanned = StoryProgressBar.centers(above, row, below);
-                            if (scanned.size() > centers.size() &&
-                                StoryProgressBar.evenlySpaced(scanned, row.length)) {
-                                centers = scanned;
-                                stripY = y;
-                            }
-                        }
-                    }
-                    if (centers.isEmpty()) throw new Exception("Story progress strip is unavailable");
-                    Log.i("MediaDownloader", "Story progress pixels=" + row.length +
-                        " y=" + stripY + " samples=" +
-                        Integer.toHexString(row[row.length / 20]) + "," +
-                        Integer.toHexString(row[row.length / 2]) + "," +
-                        Integer.toHexString(row[row.length * 19 / 20]) +
-                        " segments=" + centers.size());
-                    storyBatch = new TikTokStoryBatch(account, centers);
-                    storyScanPass = 1;
-                    storyDirectionCaptures = 0;
-                    storyScanningBackward = false;
-                    Log.i("MediaDownloader", "Story segments=" + storyBatch.segmentCount());
-                    pauseTikTokStoryThenShare();
-                } catch (Exception error) { failCollecting(error); }
-                finally {
-                    if (pixels != null) pixels.recycle();
-                    if (buffer != null) buffer.close();
-                }
-            }
-            @Override public void onFailure(int errorCode) {
-                failCollecting(new Exception("Story screenshot failed (" + errorCode + ")"));
-            }
-        });
-    }
-
-    private void navigateTikTokStory() {
-        if (storyBatch == null) return;
-        AccessibilityNodeInfo root = getRootInActiveWindow();
-        AccessibilityNodeInfo story = findTikTokStoryViewer(root);
-        AccessibilityNodeInfo title = findNodeById(root, ":id/title");
-        String account = title == null || title.getText() == null ? "" : title.getText().toString();
-        if (root == null || !TIKTOK.equals(String.valueOf(root.getPackageName())) ||
-            story == null || !storyBatch.isSameTitle(account)) {
-            finishTikTokStoryDirection();
-            return;
-        }
-        Rect screen = new Rect();
-        root.getBoundsInScreen(screen);
-        Path path = new Path();
-        path.moveTo(screen.left + screen.width() * (storyScanningBackward ? 12 : 88) / 100,
-            screen.top + screen.height() / 3);
-        android.accessibilityservice.GestureDescription gesture =
-            new android.accessibilityservice.GestureDescription.Builder()
-                .addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 60))
-                .build();
-        if (!dispatchGesture(gesture, new GestureResultCallback() {
-            @Override public void onCompleted(android.accessibilityservice.GestureDescription ignored) {
-                pauseTikTokStoryThenShare();
-            }
-            @Override public void onCancelled(android.accessibilityservice.GestureDescription ignored) {
-                failCollecting(new Exception("Could not navigate the Story player"));
-            }
-        }, handler)) failCollecting(new Exception("Could not navigate the Story player"));
-    }
-
-    private void pauseTikTokStoryThenShare() {
-        if (storyBatch == null) return;
-        AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root == null || findTikTokStoryViewer(root) == null) {
-            finishTikTokStoryDirection();
-            return;
-        }
-        Rect screen = new Rect();
-        root.getBoundsInScreen(screen);
-        Path path = new Path();
-        path.moveTo(screen.centerX(), screen.top + screen.height() / 3);
-        android.accessibilityservice.GestureDescription hold =
-            new android.accessibilityservice.GestureDescription.Builder()
-                .addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 5000))
-                .build();
-        if (!dispatchGesture(hold, null, handler)) {
-            failCollecting(new Exception("Could not pause the Story player"));
-            return;
-        }
-        handler.postDelayed(() -> openNextTikTokStoryShare(System.currentTimeMillis() + 1500), 300);
-    }
-
-    private void openNextTikTokStoryShare(long deadline) {
-        if (storyBatch == null) return;
-        AccessibilityNodeInfo root = getRootInActiveWindow();
-        AccessibilityNodeInfo story = findTikTokStoryViewer(root);
-        AccessibilityNodeInfo title = findNodeById(root, ":id/title");
-        String account = title == null || title.getText() == null ? "" : title.getText().toString();
-        if (root == null || !TIKTOK.equals(String.valueOf(root.getPackageName())) ||
-            story == null || account.isEmpty()) {
-            if (System.currentTimeMillis() < deadline) {
-                handler.postDelayed(() -> openNextTikTokStoryShare(deadline), 150);
-                return;
-            }
-            finishTikTokStoryDirection();
-            return;
-        }
-        if (!storyBatch.isSameTitle(account)) {
-            finishTikTokStoryDirection();
-            return;
-        }
-        Rect screen = new Rect();
-        root.getBoundsInScreen(screen);
-        AccessibilityNodeInfo action = clickableAncestor(findTikTokStoryShare(root, screen));
-        if (action != null && action.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
-            handler.postDelayed(() -> clickCopyWhenReady(TIKTOK, System.currentTimeMillis() + 4000), 600);
-            return;
-        }
-        if (System.currentTimeMillis() < deadline) {
-            handler.postDelayed(() -> openNextTikTokStoryShare(deadline), 150);
-            return;
-        }
-        failCollecting(new Exception("Could not share the next Story"));
-    }
-
-    private void finishTikTokStoryDirection() {
-        if (storyBatch == null) return;
-        if (storyScanningBackward || storyBatch.segmentCount() == 1) {
-            finishTikTokStoryBatch();
-            return;
-        }
-        storyScanningBackward = true;
-        storyDirectionCaptures = 0;
-        Log.i("MediaDownloader", "Story scan switching to backward pass");
-        handler.postDelayed(() -> {
-            if (storyBatch == null) return;
-            AccessibilityNodeInfo root = getRootInActiveWindow();
-            AccessibilityNodeInfo title = findNodeById(root, ":id/title");
-            String account = title == null || title.getText() == null ? "" : title.getText().toString();
-            if (storyBatch != null && storyBatch.isSameTitle(account)) pauseTikTokStoryThenShare();
-            else {
-                performGlobalAction(GLOBAL_ACTION_BACK);
-                handler.postDelayed(() -> reopenTikTokStoryCard(System.currentTimeMillis() + 5000), 400);
-            }
-        }, 350);
-    }
-
-    private void reopenTikTokStoryCard(long deadline) {
-        if (storyBatch == null) return;
-        AccessibilityNodeInfo root = getRootInActiveWindow();
-        AccessibilityNodeInfo storyTitle = findNodeById(root, ":id/title");
-        String storyAccount = storyTitle == null || storyTitle.getText() == null ? "" : storyTitle.getText().toString();
-        if (storyBatch.isSameTitle(storyAccount)) {
-            pauseTikTokStoryThenShare();
-            return;
-        }
-        AccessibilityNodeInfo cardTitle = findNodeById(root, ":id/tv_username");
-        String title = cardTitle == null || cardTitle.getText() == null ? "" : cardTitle.getText().toString();
-        AccessibilityNodeInfo action = clickableAncestor(find(root, "View Stories"));
-        if (storyBatch.isSameTitle(title) && action != null &&
-            action.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
-            handler.postDelayed(this::pauseTikTokStoryThenShare, 350);
-            return;
-        }
-        if (System.currentTimeMillis() < deadline) {
-            handler.postDelayed(() -> reopenTikTokStoryCard(deadline), 150);
-            return;
-        }
-        failCollecting(new Exception("Could not reopen this account's Stories"));
-    }
-
-    private void finishTikTokStoryBatch() {
-        if (storyBatch == null) return;
-        TikTokStoryBatch batch = storyBatch;
-        List<String> links = batch.links();
-        String accountTitle = batch.accountTitle();
-        int pass = storyScanPass;
-        if (links.isEmpty()) {
-            failCollecting(new Exception("No Stories were found for this account"));
-            return;
-        }
-        Toast.makeText(this, "Checking " + links.size() + " Story links", Toast.LENGTH_SHORT).show();
-        storyValidation.execute(() -> {
-            String creatorId = null;
-            LinkedHashMap<String, String> unique = new LinkedHashMap<>();
-            for (int i = 0; i < links.size(); i++) {
-                try {
-                    Log.i("MediaDownloader", "Story validating " + (i + 1) + "/" + links.size());
-                    StreamResolver.Identity result = StreamResolver.identity(links.get(i),
-                        (component, detail) -> DiagnosticsStore.trace(this, component,
-                            "story_batch " + detail));
-                    Log.i("MediaDownloader", "Story identity index=" + (i + 1) +
-                        " post=" + result.postId + " account=" + result.accountId +
-                        " titleMatch=" + accountTitle.equals(result.displayName));
-                    if (accountTitle.equals(result.displayName)) {
-                        if (creatorId == null) creatorId = result.accountId;
-                        if (creatorId.equals(result.accountId))
-                            unique.putIfAbsent(result.postId, links.get(i));
-                    }
-                } catch (Exception error) {
-                    Log.w("MediaDownloader", "Story identity unavailable for item " + (i + 1) +
-                        ": " + error.getMessage());
-                    DiagnosticsStore.record(this, "overlay.story_identity", error.getMessage());
-                }
-            }
-            Log.i("MediaDownloader", "Story unique=" + unique.size() +
-                "/" + batch.segmentCount() + " pass=" + pass);
-            if (unique.size() >= batch.segmentCount()) {
-                List<String> verified = new ArrayList<>(unique.values());
-                handler.post(() -> {
-                    if (storyBatch != batch) return;
-                    storyBatch = null;
-                    finishCollecting();
-                    for (String link : verified) {
-                        Intent intent = new Intent(this, DownloadService.class);
-                        intent.putExtra("shareUrl", link);
-                        startForegroundService(intent);
-                    }
-                    Log.i("MediaDownloader", "Story batch queued=" + verified.size());
-                    DiagnosticsStore.trace(this, "overlay.story_batch", "queued=" + verified.size());
-                    Toast.makeText(this, "Queued " + verified.size() + " Stories for download", Toast.LENGTH_LONG).show();
-                });
-            } else if (pass < 3) {
-                handler.post(() -> {
-                    if (storyBatch != batch) return;
-                    storyScanPass++;
-                    storyScanningBackward = false;
-                    storyDirectionCaptures = 0;
-                    Toast.makeText(this, "Found " + unique.size() + " of " + batch.segmentCount() +
-                        " Stories; scanning again", Toast.LENGTH_LONG).show();
-                    performGlobalAction(GLOBAL_ACTION_BACK);
-                    handler.postDelayed(() -> reopenTikTokStoryCard(System.currentTimeMillis() + 4000), 400);
-                });
-            } else {
-                handler.post(() -> {
-                    if (storyBatch == batch) failCollecting(new Exception("Found " + unique.size() +
-                        " of " + batch.segmentCount() + " distinct Stories"));
-                });
-            }
-        });
-    }
-
     private AccessibilityNodeInfo find(AccessibilityNodeInfo root, String needle) {
         if (root == null || !root.isVisibleToUser()) return null;
         CharSequence description = root.getContentDescription();
-        CharSequence text = root.getText();
+        CharSequence value = root.getText();
         if ((description != null && description.toString().startsWith(needle)) ||
-            (text != null && text.toString().startsWith(needle))) return root;
+            (value != null && value.toString().startsWith(needle))) return root;
         for (int i = 0; i < root.getChildCount(); i++) {
             AccessibilityNodeInfo match = find(root.getChild(i), needle);
             if (match != null) return match;
@@ -1514,6 +1005,101 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             (best == null ? "none" : bestIsReel ? "opened-reel" : "feed") +
             " candidates=" + candidates.size());
         return best;
+    }
+
+    private boolean scrollInstagramFeedForShare(AccessibilityNodeInfo root) {
+        Rect screen = new Rect();
+        root.getBoundsInScreen(screen);
+        java.util.ArrayList<AccessibilityNodeInfo> groups = new java.util.ArrayList<>();
+        collectVisibleNodesById(root, ":id/media_group", groups);
+        collectVisibleNodesById(root, ":id/carousel_media_group", groups);
+        collectVisibleNodesById(root, ":id/carousel_video_media_group", groups);
+        int[] button = new int[2];
+        if (overlay == null) return false;
+        overlay.getLocationOnScreen(button);
+        int buttonX = button[0] + overlay.getWidth() / 2;
+        int buttonY = button[1] + overlay.getHeight() / 2;
+        AccessibilityNodeInfo selected = null;
+        Rect media = new Rect();
+        for (AccessibilityNodeInfo group : groups) {
+            group.getBoundsInScreen(media);
+            if (media.contains(buttonX, buttonY) &&
+                media.height() >= screen.height() / 2) {
+                if (selected != null) return false;
+                selected = group;
+            }
+        }
+        if (selected == null) return false;
+        AccessibilityNodeInfo original = AccessibilityNodeInfo.obtain(selected);
+        int x = screen.centerX();
+        int startY = screen.top + screen.height() * 4 / 5;
+        int endY = startY - screen.height() / 5;
+        Path path = new Path();
+        path.moveTo(x, startY);
+        path.lineTo(x, endY);
+        android.accessibilityservice.GestureDescription gesture =
+            new android.accessibilityservice.GestureDescription.Builder()
+                .addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 450))
+                .build();
+        collecting = true;
+        if (!dispatchGesture(gesture, new GestureResultCallback() {
+            @Override public void onCompleted(android.accessibilityservice.GestureDescription ignored) {
+                handler.postDelayed(() -> openScrolledInstagramShare(original), 600);
+            }
+            @Override public void onCancelled(android.accessibilityservice.GestureDescription ignored) {
+                failCollecting(new Exception("Could not reveal this post's Share control"));
+            }
+        }, handler)) {
+            failCollecting(new Exception("Could not scroll to this post's Share control"));
+        }
+        return true;
+    }
+
+    private void openScrolledInstagramShare(AccessibilityNodeInfo original) {
+        if (!collecting) return;
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null || !INSTAGRAM.contentEquals(root.getPackageName())) {
+            failCollecting(new Exception("Instagram changed before sharing"));
+            return;
+        }
+        java.util.ArrayList<AccessibilityNodeInfo> groups = new java.util.ArrayList<>();
+        collectVisibleNodesById(root, ":id/media_group", groups);
+        collectVisibleNodesById(root, ":id/carousel_media_group", groups);
+        collectVisibleNodesById(root, ":id/carousel_video_media_group", groups);
+        AccessibilityNodeInfo sameMedia = null;
+        for (AccessibilityNodeInfo group : groups) {
+            if (original.equals(group)) {
+                sameMedia = group;
+                break;
+            }
+        }
+        if (sameMedia == null) {
+            failCollecting(new Exception("The feed post changed while revealing Share"));
+            return;
+        }
+        AccessibilityNodeInfo share = findShare(root);
+        String label = share == null || share.getContentDescription() == null ?
+            "" : share.getContentDescription().toString();
+        Rect bounds = new Rect();
+        if (share != null) share.getBoundsInScreen(bounds);
+        int[] button = new int[2];
+        if (overlay != null) overlay.getLocationOnScreen(button);
+        int buttonX = button[0] + (overlay == null ? 0 : overlay.getWidth() / 2);
+        int buttonY = button[1] + (overlay == null ? 0 : overlay.getHeight() / 2);
+        if (!(label.startsWith("Send post.") || label.startsWith("Send reel.")) ||
+            !feedShareMatchesVisibleMedia(bounds,
+                java.util.Collections.singletonList(sameMedia), buttonX, buttonY)) {
+            failCollecting(new Exception("The original post's Share control is unavailable"));
+            return;
+        }
+        AccessibilityNodeInfo action = clickableAncestor(share);
+        if (action == null || !action.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+            failCollecting(new Exception("Could not share the original feed post"));
+            return;
+        }
+        DiagnosticsStore.trace(this, "overlay.share", "Original feed post Share revealed and activated");
+        handler.postDelayed(() -> clickCopyWhenReady(INSTAGRAM, System.currentTimeMillis() + 4000),
+            1000);
     }
 
     private boolean feedShareMatchesVisibleMedia(Rect share,

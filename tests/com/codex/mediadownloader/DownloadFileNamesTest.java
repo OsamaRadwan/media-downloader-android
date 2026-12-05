@@ -21,6 +21,10 @@ public final class DownloadFileNamesTest {
                 published, 2, 2, "heic");
             check(first.equals("creator_profile_123456_PostID_778899_2025-11-28_03-20_photo_001-of-002.heic") &&
                 !first.equals(second), "Album names retain the date, order and distinct identity");
+            check(DownloadFileNames.albumPhoto("creator", "123456", "778899", true,
+                published, 1, 1, "jpg")
+                .equals("creator_profile_123456_StoryID_778899_2025-11-28_03-20_photo_001-of-001.jpg"),
+                "A photo Story retains its Story identity and source date");
             check(DownloadFileNames.albumVideo("creator", "123456", "778899", false,
                 published, 1, 2)
                 .equals("creator_profile_123456_PostID_778899_2025-11-28_03-20_video_001-of-002.mp4"),

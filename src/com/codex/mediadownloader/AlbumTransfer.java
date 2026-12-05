@@ -78,7 +78,7 @@ final class AlbumTransfer {
             try {
                 if (item.video != null) {
                     VideoFile saved = videoDownloader.download(item,
-                        videoFileName(result, item.index), savedBytes(entry));
+                        videoFileName(result, entry, item.index), savedBytes(entry));
                     photo.fileName = saved.name;
                     photo.savedUri = saved.uri.toString();
                     photo.mime = "video/mp4";
@@ -105,7 +105,7 @@ final class AlbumTransfer {
                             "image/webp".equals(image.mime) || "image/heic".equals(image.mime))
                             tagPhoto(context, selected, result, entry.sourceUrl,
                                 image.mime, image.width, image.height);
-                        String name = fileName(result, item.index, image.extension);
+                        String name = fileName(result, entry, item.index, image.extension);
                         Saved saved = save(context, selected, name, image.mime);
                         photo.fileName = saved.name;
                         photo.savedUri = saved.uri.toString();
@@ -497,15 +497,17 @@ final class AlbumTransfer {
         return total;
     }
 
-    private static String fileName(StreamResolver.Result result, int index, String extension) {
+    private static String fileName(StreamResolver.Result result, DownloadStore.Entry entry,
+                                   int index, String extension) {
         return DownloadFileNames.albumPhoto(result.profileName, result.accountId,
-            result.videoId, result.pageUrl.contains("/stories/"), result.publishTimeSeconds, index,
+            result.videoId, entry.isStory(), result.publishTimeSeconds, index,
             result.albumItems.size(), extension);
     }
 
-    private static String videoFileName(StreamResolver.Result result, int index) {
+    private static String videoFileName(StreamResolver.Result result,
+                                        DownloadStore.Entry entry, int index) {
         return DownloadFileNames.albumVideo(result.profileName, result.accountId,
-            result.videoId, result.pageUrl.contains("/stories/"), result.publishTimeSeconds, index,
+            result.videoId, entry.isStory(), result.publishTimeSeconds, index,
             result.albumItems.size());
     }
 
