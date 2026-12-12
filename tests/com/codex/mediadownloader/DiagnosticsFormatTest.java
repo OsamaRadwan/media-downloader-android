@@ -31,6 +31,9 @@ public final class DiagnosticsFormatTest {
         check(DiagnosticsFormat.publicPostUrl("https://xhslink.cn/o/6lqrKemnx7F?track=private")
             .equals("https://xhslink.cn/o/6lqrKemnx7F"),
             "RedNote short links retain the post route without tracking");
+        check(DiagnosticsFormat.publicPostUrl("https://xhslink.com/o/6lqrKemnx7F?track=private")
+            .equals("https://xhslink.com/o/6lqrKemnx7F"),
+            "Current RedNote short links retain the post route without tracking");
         check(DiagnosticsFormat.publicPostUrl("https://evil.example/video/123").equals("unavailable"),
             "Untrusted source links must not enter diagnostic reports");
         System.out.println("DiagnosticsFormatTest passed");

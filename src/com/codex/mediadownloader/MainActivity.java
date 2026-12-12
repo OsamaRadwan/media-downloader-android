@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -42,10 +43,20 @@ public class MainActivity extends Activity {
     static final String EXTRA_JOB_ID = "com.codex.mediadownloader.job_id";
     static final String DOWNLOADS_PAGE = "downloads";
     private static final String SETTINGS_PAGE = "settings";
+    private static final String SETTINGS_MENU = "menu";
+    private static final String SETTINGS_PLACEMENT = "placement";
+    private static final String SETTINGS_APPEARANCE = "appearance";
+    private static final String SETTINGS_BACKGROUND = "background";
+    private static final String SETTINGS_ACCESS = "access";
+    private static final String SETTINGS_NETWORK = "network";
+    private static final String SETTINGS_VPN = "vpn";
+    private static final String SETTINGS_DIAGNOSTICS = "diagnostics";
+    private static final String SETTINGS_RESET = "reset";
     private static final int PICK_ICON_REQUEST = 42;
     private static final int EXPORT_DIAGNOSTICS_REQUEST = 43;
     private static final int VPN_PROVISION_REQUEST = 44;
     private static final int VPN_CA_REQUEST = 45;
+    private static final int CALIBRATION_INTRO_REQUEST = 46;
     private static final int PAGE = AppPalette.PAGE;
     private static final int CARD = AppPalette.CARD;
     private static final int TEXT = AppPalette.TEXT;
@@ -54,7 +65,10 @@ public class MainActivity extends Activity {
     private OverlayPreferences prefs;
     private CustomIconStore customIcons;
     private String currentPage = DOWNLOADS_PAGE;
+    private String settingsSection = SETTINGS_MENU;
     private int focusJobId;
+    private boolean introOutstanding;
+    private boolean notificationPromptDeferred;
     private DownloadsPage downloadsPage;
     private DownloadRepository downloadRepository;
     private DiagnosticsRepository diagnosticsRepository;
@@ -93,19 +107,42 @@ public class MainActivity extends Activity {
         downloadRepository = new PreferencesDownloadRepository(this);
         diagnosticsRepository = new FileDiagnosticsRepository(this);
         downloadRepository.importExistingAsync();
-        if (state != null) currentPage = state.getString("page", DOWNLOADS_PAGE);
+        if (state != null) {
+            currentPage = state.getString("page", DOWNLOADS_PAGE);
+            settingsSection = state.getString("settingsSection", SETTINGS_MENU);
+            introOutstanding = state.getBoolean("introOutstanding", false);
+            notificationPromptDeferred = state.getBoolean("notificationPromptDeferred", false);
+        }
         if (getIntent() != null && DOWNLOADS_PAGE.equals(getIntent().getStringExtra(EXTRA_PAGE))) {
             currentPage = DOWNLOADS_PAGE;
             focusJobId = getIntent().getIntExtra(EXTRA_JOB_ID, 0);
         }
+        if (introOutstanding || showIntroIfFirstLauncher(getIntent())) return;
         buildScreen();
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+        requestNotificationsIfNeeded();
+    }
+
+    private boolean showIntroIfFirstLauncher(Intent intent) {
+        if (intent == null || !Intent.ACTION_MAIN.equals(intent.getAction()) ||
+            !intent.hasCategory(Intent.CATEGORY_LAUNCHER) ||
+            !new CalibrationIntroStore(this).shouldShow(new ControlScanStore(this))) return false;
+        introOutstanding = true;
+        startActivityForResult(new Intent(this, CalibrationIntroActivity.class), CALIBRATION_INTRO_REQUEST);
+        return true;
+    }
+
+    private void requestNotificationsIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
-        }
     }
 
     @Override protected void onResume() {
         super.onResume();
+        if (notificationPromptDeferred && !introOutstanding) {
+            notificationPromptDeferred = false;
+            requestNotificationsIfNeeded();
+        }
         prefs.startObserving(() -> runOnUiThread(this::refreshPreview));
         refreshStatus();
         refreshPreview();
@@ -122,6 +159,7 @@ public class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (!introOutstanding && showIntroIfFirstLauncher(intent)) return;
         if (DOWNLOADS_PAGE.equals(intent.getStringExtra(EXTRA_PAGE))) {
             currentPage = DOWNLOADS_PAGE;
             focusJobId = intent.getIntExtra(EXTRA_JOB_ID, 0);
@@ -133,7 +171,23 @@ public class MainActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle state) {
         state.putString("page", currentPage);
+        state.putString("settingsSection", settingsSection);
+        state.putBoolean("introOutstanding", introOutstanding);
+        state.putBoolean("notificationPromptDeferred", notificationPromptDeferred);
         super.onSaveInstanceState(state);
+    }
+
+    @Override public void onBackPressed() {
+        if (SETTINGS_PAGE.equals(currentPage)) {
+            if (!SETTINGS_MENU.equals(settingsSection)) {
+                settingsSection = settingsSection.startsWith("placement:") ?
+                    SETTINGS_PLACEMENT : SETTINGS_MENU;
+            } else currentPage = DOWNLOADS_PAGE;
+            buildScreen();
+            if (downloadsPage != null) handler.post(refreshDownloads);
+            return;
+        }
+        super.onBackPressed();
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
@@ -145,6 +199,13 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == CALIBRATION_INTRO_REQUEST) {
+            introOutstanding = false;
+            buildScreen();
+            if (resultCode == RESULT_OK) notificationPromptDeferred = true;
+            else requestNotificationsIfNeeded();
+            return;
+        }
         if (requestCode == DownloadsPage.RESTORED_FILE_REQUEST) {
             if (downloadsPage != null) downloadsPage.onFilePicked(resultCode, data);
             return;
@@ -229,7 +290,7 @@ public class MainActivity extends Activity {
             root.addView(buildSettingsView(), new LinearLayout.LayoutParams(-1, 0, 1));
         }
         host.addView(root, new FrameLayout.LayoutParams(-1, -1));
-        if (SETTINGS_PAGE.equals(currentPage)) {
+        if (SETTINGS_PAGE.equals(currentPage) && showsButtonPreview()) {
             liveButtonHost = host;
             liveButton = new ImageView(this);
             liveButton.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -261,10 +322,22 @@ public class MainActivity extends Activity {
             if (page.equals(currentPage)) return;
             handler.removeCallbacks(refreshDownloads);
             currentPage = page;
+            if (SETTINGS_PAGE.equals(page)) settingsSection = SETTINGS_MENU;
             focusJobId = 0;
             buildScreen();
             if (downloadsPage != null) handler.post(refreshDownloads);
         });
+    }
+
+    private boolean showsButtonPreview() {
+        return settingsSection.startsWith("placement:") ||
+            SETTINGS_APPEARANCE.equals(settingsSection) ||
+            SETTINGS_BACKGROUND.equals(settingsSection);
+    }
+
+    private void openSettingsSection(String section) {
+        settingsSection = section;
+        buildScreen();
     }
 
     private View buildSettingsView() {
@@ -277,8 +350,56 @@ public class MainActivity extends Activity {
         page.setPadding(dp(20), dp(24), dp(20), dp(32));
         scroll.addView(page);
 
-        addText(page, "Media Downloader", 27, TEXT, true, 0);
-        addText(page, "The button at the screen border shows its live position and appearance. Tap it over a post to download, or hold it to open this app. Changes save automatically.", 14, MUTED, false, 8);
+        if (SETTINGS_MENU.equals(settingsSection)) {
+            addText(page, "Settings", 27, TEXT, true, 0);
+            addText(page, "Choose a category. Only that category loads when opened.",
+                14, MUTED, false, 8);
+            settingsMenuItem(page, "ic_settings_placement", "Button placement", () -> openSettingsSection(SETTINGS_PLACEMENT));
+            settingsMenuItem(page, "ic_settings_appearance", "Button appearance", () -> openSettingsSection(SETTINGS_APPEARANCE));
+            settingsMenuItem(page, "ic_settings_background", "Background", () -> openSettingsSection(SETTINGS_BACKGROUND));
+            settingsMenuItem(page, "ic_settings_access", "App access", () -> openSettingsSection(SETTINGS_ACCESS));
+            settingsMenuItem(page, "ic_settings_detection", "Detection", () -> startActivity(new Intent(this, ControlScanActivity.class)));
+            settingsMenuItem(page, "ic_settings_network", "Download network", () -> openSettingsSection(SETTINGS_NETWORK));
+            settingsMenuItem(page, "ic_settings_vpn", "In-app VPN", () -> openSettingsSection(SETTINGS_VPN));
+            settingsMenuItem(page, "ic_settings_diagnostics", "Diagnostics", () -> openSettingsSection(SETTINGS_DIAGNOSTICS));
+            settingsMenuItem(page, "ic_settings_reset", "Reset appearance", () -> openSettingsSection(SETTINGS_RESET));
+            return scroll;
+        }
+        if (SETTINGS_PLACEMENT.equals(settingsSection)) {
+            addText(page, "Button placement", 27, TEXT, true, 0);
+            button(page, "Back to settings", () -> openSettingsSection(SETTINGS_MENU));
+            String[] names = {"TikTok", "TikTok full-screen landscape", "Instagram feed posts",
+                "Instagram Reels", "RedNote photo posts", "RedNote videos",
+                "RedNote full-screen landscape"};
+            String[] icons = {"ic_settings_placement", "ic_settings_rotate",
+                "ic_settings_feed", "ic_settings_video",
+                "ic_settings_photo", "ic_settings_video",
+                "ic_settings_rotate"};
+            OverlayPlacement[] placements = OverlayPlacement.values();
+            for (int i = 0; i < names.length; i++) {
+                final int index = i;
+                settingsMenuItem(page, icons[i], names[i], () -> {
+                    previewPlacement = placements[index];
+                    openSettingsSection("placement:" + index);
+                });
+            }
+            return scroll;
+        }
+        boolean placementDetail = settingsSection.startsWith("placement:");
+        if (placementDetail) {
+            int index;
+            try { index = Integer.parseInt(settingsSection.substring("placement:".length())); }
+            catch (NumberFormatException error) { index = 0; }
+            OverlayPlacement[] placements = OverlayPlacement.values();
+            if (index < 0 || index >= placements.length) index = 0;
+            previewPlacement = placements[index];
+        }
+        addText(page, settingsTitle(), 27, TEXT, true, 0);
+        button(page, placementDetail ? "Back to placements" : "Back to settings", () ->
+            openSettingsSection(placementDetail ? SETTINGS_PLACEMENT : SETTINGS_MENU));
+        if (showsButtonPreview()) {
+            addText(page, "The button at the screen border shows its live position and appearance. Changes save automatically.",
+                14, MUTED, false, 8);
 
         FrameLayout previewCard = new FrameLayout(this);
         GradientDrawable previewBackground = new GradientDrawable();
@@ -293,75 +414,58 @@ public class MainActivity extends Activity {
         preview.setContentDescription("Download arrow preview");
         previewCard.addView(preview, new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER));
         addText(page, "Preview", 12, MUTED, false, 7);
-
-        section(page, "Live placement preview");
-        RadioGroup placementPreview = new RadioGroup(this);
-        placementPreview.setOrientation(RadioGroup.VERTICAL);
-        String[] placementNames = {"TikTok", "TikTok full-screen landscape", "Instagram feed posts", "Instagram Reels",
-            "RedNote photo posts", "RedNote videos", "RedNote full-screen landscape"};
-        OverlayPlacement[] placements = OverlayPlacement.values();
-        for (int i = 0; i < placementNames.length; i++) {
-            RadioButton radio = new RadioButton(this);
-            radio.setId(View.generateViewId());
-            radio.setText(placementNames[i]);
-            radio.setTextColor(TEXT);
-            radio.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));
-            placementPreview.addView(radio);
-            if (previewPlacement == placements[i]) placementPreview.check(radio.getId());
         }
-        placementPreview.setOnCheckedChangeListener((group, checked) -> {
-            for (int i = 0; i < group.getChildCount(); i++)
-                if (group.getChildAt(i).getId() == checked) {
-                    previewPlacement = placements[i];
-                    refreshLiveButton();
-                    break;
-                }
-        });
-        page.addView(placementPreview);
 
-        section(page, "TikTok placement");
+        if ("placement:0".equals(settingsSection)) {
         addText(page, "Screen side", 15, TEXT, true, 12);
         radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.SIDE);
         slider(page, "Vertical position", OverlayOption.HEIGHT, "%");
         slider(page, "Distance from border", OverlayOption.SIDE_GAP, " dp");
+        }
 
-        section(page, "TikTok full-screen landscape placement");
+        if ("placement:1".equals(settingsSection)) {
         addText(page, "Screen side", 15, TEXT, true, 12);
         radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.TIKTOK_LANDSCAPE_SIDE);
         slider(page, "Vertical position", OverlayOption.TIKTOK_LANDSCAPE_HEIGHT, "%");
         slider(page, "Distance from border", OverlayOption.TIKTOK_LANDSCAPE_GAP, " dp");
+        }
 
-        section(page, "Instagram feed placement");
+        if ("placement:2".equals(settingsSection)) {
         addText(page, "Screen side", 15, TEXT, true, 12);
         radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.INSTAGRAM_FEED_SIDE);
         slider(page, "Vertical position", OverlayOption.INSTAGRAM_FEED_HEIGHT, "%");
         slider(page, "Distance from border", OverlayOption.INSTAGRAM_FEED_GAP, " dp");
+        }
 
-        section(page, "Instagram Reels placement");
+        if ("placement:3".equals(settingsSection)) {
         addText(page, "Screen side", 15, TEXT, true, 12);
         radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.INSTAGRAM_REEL_SIDE);
         slider(page, "Vertical position", OverlayOption.INSTAGRAM_REEL_HEIGHT, "%");
         slider(page, "Distance from border", OverlayOption.INSTAGRAM_REEL_GAP, " dp");
+        }
 
-        section(page, "RedNote photo placement");
+        if ("placement:4".equals(settingsSection)) {
         addText(page, "Screen side", 15, TEXT, true, 12);
         radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.REDNOTE_PHOTO_SIDE);
         slider(page, "Vertical position", OverlayOption.REDNOTE_PHOTO_HEIGHT, "%");
         slider(page, "Distance from border", OverlayOption.REDNOTE_PHOTO_GAP, " dp");
+        }
 
-        section(page, "RedNote video placement");
+        if ("placement:5".equals(settingsSection)) {
         addText(page, "Screen side", 15, TEXT, true, 12);
         radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.REDNOTE_VIDEO_SIDE);
         slider(page, "Vertical position", OverlayOption.REDNOTE_VIDEO_HEIGHT, "%");
         slider(page, "Distance from border", OverlayOption.REDNOTE_VIDEO_GAP, " dp");
+        }
 
-        section(page, "RedNote full-screen landscape placement");
+        if ("placement:6".equals(settingsSection)) {
         addText(page, "Screen side", 15, TEXT, true, 12);
         radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.REDNOTE_LANDSCAPE_SIDE);
         slider(page, "Vertical position", OverlayOption.REDNOTE_LANDSCAPE_HEIGHT, "%");
         slider(page, "Distance from border", OverlayOption.REDNOTE_LANDSCAPE_GAP, " dp");
+        }
 
-        section(page, "Arrow and touch area");
+        if (SETTINGS_APPEARANCE.equals(settingsSection)) {
         addText(page, "Icon style (transparent image)", 15, TEXT, true, 12);
         radioGroup(page, new String[]{"Solid", "Outline", "Simple", "Tray"}, OverlayOption.ICON_STYLE);
         addText(page, "Custom images", 15, TEXT, true, 14);
@@ -372,14 +476,16 @@ public class MainActivity extends Activity {
         slider(page, "Padding around arrow", OverlayOption.PADDING, " dp");
         slider(page, "Arrow opacity", OverlayOption.ARROW_OPACITY, "%");
         arrowColorButton = button(page, "Arrow color", () -> colorDialog(OverlayOption.ARROW_COLOR));
+        }
 
-        section(page, "Background");
+        if (SETTINGS_BACKGROUND.equals(settingsSection)) {
         addText(page, "Style", 15, TEXT, true, 12);
         radioGroup(page, new String[]{"None", "Circle", "Rounded"}, OverlayOption.BACKGROUND_STYLE);
         backgroundColorButton = button(page, "Background color", () -> colorDialog(OverlayOption.BACKGROUND_COLOR));
         slider(page, "Background opacity", OverlayOption.BACKGROUND_OPACITY, "%");
+        }
 
-        section(page, "App access");
+        if (SETTINGS_ACCESS.equals(settingsSection)) {
         addText(page, "The arrow appears over TikTok, Instagram, and RedNote posts. Allow these permissions for downloads and progress notifications.", 13, MUTED, false, 7);
         overlayStatus = addText(page, "", 13, MUTED, false, 12);
         button(page, "Display over other apps", () -> startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -392,14 +498,16 @@ public class MainActivity extends Activity {
             intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
             startActivity(intent);
         });
+        }
 
-        section(page, "Download network");
+        if (SETTINGS_NETWORK.equals(settingsSection)) {
         addText(page, "Use Android's current network and VPN, or route this app's HTTPS requests through your own HTTP or SOCKS proxy. A proxy also travels through an active system VPN. New requests use saved changes immediately.", 13, MUTED, false, 7);
         networkRouteStatus = addText(page, "", 14, TEXT, false, 10);
         button(page, "Choose connection route", this::chooseNetworkRoute);
         button(page, "Test connection route", this::testNetworkRoute);
+        }
 
-        section(page, "In-app VPN");
+        if (SETTINGS_VPN.equals(settingsSection)) {
         addText(page, "Configure an IKEv2 server with a pre-shared key or username and password. Import a provider CA certificate when required. Android manages the tunnel and asks for VPN consent. Connecting replaces the phone's current VPN until you disconnect or switch it back.", 13, MUTED, false, 7);
         vpnStatus = addText(page, "", 14, TEXT, false, 10);
         button(page, "Configure IKEv2 VPN", this::configureVpn);
@@ -410,20 +518,43 @@ public class MainActivity extends Activity {
         });
         button(page, "Connect VPN", () -> vpnAction(true));
         button(page, "Disconnect VPN", () -> vpnAction(false));
+        }
 
-        section(page, "Diagnostics");
+        if (SETTINGS_DIAGNOSTICS.equals(settingsSection)) {
         addText(page, "Keeps dated logs for the current UTC day and six prior days, with a size limit for each day. Export device details, failed jobs, and operation traces when a feature fails. Reports can include public post links with tracking details removed.", 13, MUTED, false, 7);
         diagnosticsStatus = addText(page, "", 13, MUTED, false, 10);
         button(page, "Export diagnostic report", this::pickDiagnosticsDestination);
+        }
 
-        section(page, "Reset");
+        if (SETTINGS_RESET.equals(settingsSection)) {
         button(page, "Restore default appearance", () -> {
             prefs.reset();
             recreate();
         });
+        }
         refreshPreview();
         refreshStatus();
         return scroll;
+    }
+
+    private String settingsTitle() {
+        switch (settingsSection) {
+            case "placement:0": return "TikTok placement";
+            case "placement:1": return "TikTok landscape";
+            case "placement:2": return "Instagram feed";
+            case "placement:3": return "Instagram Reels";
+            case "placement:4": return "RedNote photos";
+            case "placement:5": return "RedNote videos";
+            case "placement:6": return "RedNote landscape";
+            case SETTINGS_APPEARANCE: return "Button appearance";
+            case SETTINGS_BACKGROUND: return "Background";
+            case SETTINGS_ACCESS: return "App access";
+            case SETTINGS_NETWORK: return "Download network";
+            case SETTINGS_VPN: return "In-app VPN";
+            case SETTINGS_DIAGNOSTICS: return "Diagnostics";
+            case SETTINGS_RESET: return "Reset appearance";
+            default: return "Settings";
+        }
     }
 
     private TextView addText(LinearLayout parent, String value, int size, int color, boolean bold, int topMargin) {
@@ -436,10 +567,6 @@ public class MainActivity extends Activity {
         params.topMargin = dp(topMargin);
         parent.addView(text, params);
         return text;
-    }
-
-    private void section(LinearLayout page, String title) {
-        addText(page, title, 20, ACCENT, true, 27);
     }
 
     private void pickCustomIcon() {
@@ -768,6 +895,49 @@ public class MainActivity extends Activity {
         return button;
     }
 
+    private void settingsMenuItem(LinearLayout page, String iconName, String title, Runnable action) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), 0, dp(16), 0);
+        GradientDrawable card = new GradientDrawable();
+        card.setColor(CARD);
+        card.setStroke(dp(1), AppPalette.BORDER);
+        card.setCornerRadius(dp(14));
+        row.setBackground(new RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x3391baff), card, null));
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setContentDescription(title);
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(-1, dp(56));
+        rowParams.topMargin = dp(8);
+        page.addView(row, rowParams);
+
+        ImageView icon = new ImageView(this);
+        int iconRes = getResources().getIdentifier(iconName, "drawable", getPackageName());
+        if (iconRes != 0) icon.setImageResource(iconRes);
+        icon.setImageTintList(android.content.res.ColorStateList.valueOf(ACCENT));
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+
+        TextView label = new TextView(this);
+        label.setText(title);
+        label.setTextSize(16);
+        label.setTextColor(TEXT);
+        label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(0, -2, 1);
+        labelParams.leftMargin = dp(14);
+        row.addView(label, labelParams);
+
+        TextView chevron = new TextView(this);
+        chevron.setText("›");
+        chevron.setTextSize(24);
+        chevron.setTextColor(MUTED);
+        chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(chevron, new LinearLayout.LayoutParams(-2, -2));
+        row.setOnClickListener(view -> action.run());
+    }
+
     private void colorDialog(OverlayOption option) {
         String[] names = {"White", "Black", "Yellow", "Cyan", "Green", "Red", "Custom hex color…"};
         int[] colors = {Color.WHITE, Color.BLACK, Color.YELLOW, Color.CYAN, 0xff0bb99a, Color.RED};
@@ -835,13 +1005,26 @@ public class MainActivity extends Activity {
     }
 
     private void refreshStatus() {
-        if (overlayStatus == null) return;
-        overlayStatus.setText("Display over other apps: " + (Settings.canDrawOverlays(this) ? "Allowed" : "Off"));
-        String services = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        boolean enabled = services != null && services.contains(getPackageName() + "/" + getPackageName() + ".OverlayAccessibilityService");
-        accessibilityStatus.setText("Accessibility service: " + (enabled ? "On" : "Off"));
-        boolean notifications = Build.VERSION.SDK_INT < 33 || checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED;
-        notificationStatus.setText("Notifications: " + (notifications ? "Allowed" : "Off"));
+        if (overlayStatus != null) {
+            overlayStatus.setText("Display over other apps: " +
+                (Settings.canDrawOverlays(this) ? "Allowed" : "Off"));
+            String services = Settings.Secure.getString(getContentResolver(),
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            boolean enabled = false;
+            android.content.ComponentName wanted = new android.content.ComponentName(
+                this, OverlayAccessibilityService.class);
+            if (services != null) for (String service : services.split(":")) {
+                if (wanted.equals(android.content.ComponentName.unflattenFromString(service))) {
+                    enabled = true;
+                    break;
+                }
+            }
+            accessibilityStatus.setText("Accessibility service: " + (enabled ? "On" : "Off"));
+            boolean notifications = Build.VERSION.SDK_INT < 33 ||
+                checkSelfPermission("android.permission.POST_NOTIFICATIONS") ==
+                    PackageManager.PERMISSION_GRANTED;
+            notificationStatus.setText("Notifications: " + (notifications ? "Allowed" : "Off"));
+        }
         if (diagnosticsStatus != null)
             diagnosticsStatus.setText("Saved failure events: " + diagnosticsRepository.eventCount());
         if (networkRouteStatus != null) networkRouteStatus.setText("Current route: " + NetworkRouteStore.load(this).label());

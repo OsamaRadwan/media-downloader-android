@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.codex.postcheck"
+    android:versionCode="1">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <application android:label="Post window test" android:testOnly="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name="com.codex.mediadownloader.PostTestActivity"
+            android:screenOrientation="portrait" android:exported="false"/>
+    </application>
+    <instrumentation android:name="com.codex.mediadownloader.PostWindowTest"
+        android:targetPackage="com.codex.postcheck"/>
+</manifest>

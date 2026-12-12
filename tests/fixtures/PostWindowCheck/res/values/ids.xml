@@ -1,0 +1,17 @@
+<resources>
+    <item type="id" name="sticky_header_list"/>
+    <item type="id" name="viewpager"/>
+    <item type="id" name="view_rootview"/>
+    <item type="id" name="tv_live_tips"/>
+    <item type="id" name="long_press_layout"/>
+    <item type="id" name="noteDetailRoot"/>
+    <item type="id" name="nickNameTV"/>
+    <item type="id" name="noteTitleTV"/>
+    <item type="id" name="shareTitle"/>
+    <item type="id" name="cancel"/>
+    <item type="id" name="matrix_video_feed_note_detail_list"/>
+    <item type="id" name="navBarShareBtn"/>
+    <item type="id" name="row_feed_profile_header"/>
+    <item type="id" name="media_group"/>
+    <item type="id" name="row_feed_button_share"/>
+</resources>

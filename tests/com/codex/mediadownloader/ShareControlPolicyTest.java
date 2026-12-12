@@ -1,0 +1,185 @@
+package com.codex.mediadownloader;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Set;
+
+public final class ShareControlPolicyTest {
+    private static final int RIGHT = 1080;
+    private static final int BOTTOM = 2400;
+
+    public static void main(String[] args) throws Exception {
+        check(args.length == 2, "Pass the Android manifest and feature catalog paths");
+        String manifest = new String(Files.readAllBytes(Paths.get(args[0])),
+            StandardCharsets.UTF_8);
+        String features = new String(Files.readAllBytes(Paths.get(args[1])),
+            StandardCharsets.UTF_8);
+        check(features.contains("| Each future source and new view |"),
+            "Feature catalog must retain the rule for future source views");
+        Set<String> packages = new HashSet<>();
+        EnumSet<ShareControlPolicy.Screen> coveredScreens = EnumSet.of(
+            ShareControlPolicy.Screen.TIKTOK_POST, ShareControlPolicy.Screen.TIKTOK_STORY,
+            ShareControlPolicy.Screen.INSTAGRAM_FEED, ShareControlPolicy.Screen.INSTAGRAM_REEL,
+            ShareControlPolicy.Screen.INSTAGRAM_STORY, ShareControlPolicy.Screen.REDNOTE_POST);
+        for (SourceControlCatalog.Source source : SourceControlCatalog.sources()) {
+            check(packages.add(source.packageName), "Duplicate source registration");
+            String featureName = featureName(source.packageName);
+            check(!featureName.isEmpty(), "Register the feature catalog name for " +
+                source.packageName);
+            check(hasFeatureTableRow(features, featureName),
+                "Document Share lookup for " + featureName + " in FEATURES.md");
+            check(features.contains("## " + featureName + " integration"),
+                "Document the " + featureName + " integration in FEATURES.md");
+            check(!source.screens.isEmpty(), "Supported source needs detection screens");
+            check(SourceControlCatalog.screens(source.packageName).equals(source.screens),
+                "Registered detection screens must be available at runtime");
+            check(SocialControlCatalog.eligible(source.packageName, -1, ""),
+                "Supported source must appear in Detection regardless of category");
+            check(manifest.contains("android:name=\"" + source.packageName + "\""),
+                "Supported source needs Android package visibility");
+            for (ShareControlPolicy.Screen screen : source.screens) {
+                check(coveredScreens.contains(screen),
+                    "Add a Share-control detection policy test for " + screen);
+                String featureRow = featureRow(screen);
+                check(!featureRow.isEmpty() && features.contains(featureRow),
+                    "Document " + screen + " Share lookup in FEATURES.md");
+            }
+        }
+        check(!SocialControlCatalog.eligible("com.whatsapp", 0, "Social Messenger"),
+            "Unrelated private messenger remains excluded");
+        check(SocialControlCatalog.eligible("link.socialai.app", -1, "SocialAI"),
+            "a launchable social app without Android's category remains discoverable");
+        check(SocialControlCatalog.eligible("link.socialai.app", -1, ""),
+            "a social package name can identify an app without a readable label");
+        check(SocialControlCatalog.eligible("com.example.publicfeed", -1, "Public Social Feed"),
+            "a social app label can identify an app without a matching package name");
+        check(!SocialControlCatalog.eligible("com.example.timer", -1, "Interval Timer"),
+            "an unrelated app remains outside automatic social discovery");
+        check(SourceControlCatalog.screens("com.example.other").isEmpty(),
+            "Unknown app has no detection screens");
+        check(SourceControlCatalog.supports(SourceControlCatalog.TIKTOK), "TikTok registered");
+        check(SourceControlCatalog.supports(SourceControlCatalog.INSTAGRAM,
+            ShareControlPolicy.Screen.INSTAGRAM_STORY), "Instagram Story registered");
+        check(!SourceControlCatalog.supports("com.example.other"), "unknown app excluded");
+        check(!ShareControlPolicy.hasFixedSharePosition(ShareControlPolicy.Screen.TIKTOK_POST) &&
+            !ShareControlPolicy.hasFixedSharePosition(ShareControlPolicy.Screen.INSTAGRAM_FEED),
+            "scrolling feeds must use live Share discovery");
+        check(ShareControlPolicy.hasFixedSharePosition(ShareControlPolicy.Screen.TIKTOK_STORY) &&
+            ShareControlPolicy.hasFixedSharePosition(ShareControlPolicy.Screen.INSTAGRAM_STORY) &&
+            ShareControlPolicy.hasFixedSharePosition(ShareControlPolicy.Screen.INSTAGRAM_REEL) &&
+            ShareControlPolicy.hasFixedSharePosition(ShareControlPolicy.Screen.REDNOTE_POST),
+            "fixed post views may use a screen-specific hint");
+
+        check(score(ShareControlPolicy.Screen.TIKTOK_POST,
+            candidate("Share video", "", "", 970, 1350, 1040, 1440)) > 0,
+            "TikTok post Share accepted");
+        check(score(ShareControlPolicy.Screen.TIKTOK_POST,
+            candidate("Share", "", "", 30, 90, 110, 170)) == 0,
+            "unrelated top-left Share rejected");
+        check(score(ShareControlPolicy.Screen.TIKTOK_STORY,
+            candidate("Share", "", "", 965, 2150, 1040, 2240)) > 0,
+            "current Story Share accepted");
+        check(score(ShareControlPolicy.Screen.TIKTOK_STORY,
+            candidate("Share", "", "", 965, 1250, 1040, 1340)) == 0,
+            "post rail cannot masquerade as Story Share");
+        check(score(ShareControlPolicy.Screen.INSTAGRAM_STORY,
+            candidate("Share", "", "", 965, 2150, 1040, 2240)) > 0,
+            "Instagram Story Share accepted");
+        check(score(ShareControlPolicy.Screen.INSTAGRAM_REEL,
+            candidate("Share", "", "", 970, 1650, 1040, 1730)) > 0,
+            "Reel rail Share accepted");
+        check(score(ShareControlPolicy.Screen.INSTAGRAM_FEED,
+            candidate("Send post.", "", "", 70, 1880, 150, 1960)) > 0,
+            "feed Send post accepted");
+        check(score(ShareControlPolicy.Screen.INSTAGRAM_FEED,
+            candidate("Share", "", "", 970, 1650, 1040, 1730)) == 0,
+            "Reel rail excluded from feed route");
+        check(score(ShareControlPolicy.Screen.REDNOTE_POST,
+            candidate("分享", "", "", 925, 100, 1010, 185)) > 0,
+            "RedNote semantic Share accepted");
+        check(score(ShareControlPolicy.Screen.REDNOTE_POST,
+            candidate("", "", "", 925, 100, 1010, 185)) == 0,
+            "unlabeled RedNote top-right icon is not assumed to be Share");
+        check(ShareControlPolicy.score(ShareControlPolicy.Screen.REDNOTE_POST,
+            new ShareControlPolicy.Candidate("", "", "com.xingin.xhs:id/navBarShareBtn",
+                "android.widget.ImageView", 925, 100, 1010, 185, true, true),
+            0, 0, RIGHT, BOTTOM, "") > 0,
+            "RedNote clickable Share resource ID is accepted");
+        check(ShareControlPolicy.score(ShareControlPolicy.Screen.REDNOTE_POST,
+            new ShareControlPolicy.Candidate("", "", "com.xingin.xhs:id/moreOperateIV",
+                "android.widget.ImageView", 975, 107, 1040, 172, true, true),
+            0, 0, RIGHT, BOTTOM, "") > 0,
+            "RedNote photo-post Share control is accepted");
+        check(score(ShareControlPolicy.Screen.COPY_LINK,
+            candidate("", "نسخ الرابط", "", 50, 1800, 250, 1900)) > 0,
+            "Arabic Copy link accepted");
+        check(score(ShareControlPolicy.Screen.COPY_LINK,
+            candidate("", "复制链接", "", 50, 1800, 250, 1900)) > 0,
+            "Chinese Copy link accepted");
+        check(ShareControlPolicy.score(ShareControlPolicy.Screen.COPY_LINK,
+            new ShareControlPolicy.Candidate("Copy link", "", "button", "android.widget.ImageView",
+                47, 2076, 177, 2206, true, true), 0, 0, RIGHT, BOTTOM, "") >
+            score(ShareControlPolicy.Screen.COPY_LINK,
+                candidate("Copy link", "Copy link", "label", 51, 2226, 173, 2300)),
+            "clickable Copy link icon wins over its separate label");
+        check(ShareControlPolicy.score(ShareControlPolicy.Screen.INSTAGRAM_STORY,
+            candidate("Share", "", "com.instagram.android:id/share", 965, 2150, 1040, 2240),
+            0, 0, RIGHT, BOTTOM, "com.instagram.android:id/share") >
+            score(ShareControlPolicy.Screen.INSTAGRAM_STORY,
+                candidate("Share", "", "com.instagram.android:id/share", 965, 2150, 1040, 2240)),
+            "verified semantic hint has priority");
+        check(ShareControlPolicy.score(ShareControlPolicy.Screen.INSTAGRAM_STORY,
+            candidate("", "", "com.instagram.android:id/share", 965, 2150, 1040, 2240),
+            0, 0, RIGHT, BOTTOM, "com.instagram.android:id/share") == 0,
+            "a saved Share ID cannot turn an unlabeled control into a Story Share");
+        check(ShareControlPolicy.score(ShareControlPolicy.Screen.INSTAGRAM_STORY,
+            candidate("Share", "", "com.instagram.android:id/share", 965, 1300, 1040, 1390),
+            0, 0, RIGHT, BOTTOM, "com.instagram.android:id/share") == 0,
+            "a saved Share ID cannot bypass current-screen position rules");
+        System.out.println("ShareControlPolicyTest passed");
+    }
+
+    private static ShareControlPolicy.Candidate candidate(String description, String text,
+            String id, int left, int top, int right, int bottom) {
+        return new ShareControlPolicy.Candidate(description, text, id, "android.widget.ImageView",
+            left, top, right, bottom, true, false);
+    }
+
+    private static int score(ShareControlPolicy.Screen screen,
+            ShareControlPolicy.Candidate candidate) {
+        return ShareControlPolicy.score(screen, candidate, 0, 0, RIGHT, BOTTOM, "");
+    }
+
+    private static void check(boolean condition, String reason) {
+        if (!condition) throw new AssertionError(reason);
+    }
+
+    private static String featureName(String packageName) {
+        if (SourceControlCatalog.TIKTOK.equals(packageName)) return "TikTok";
+        if (SourceControlCatalog.INSTAGRAM.equals(packageName)) return "Instagram";
+        if (SourceControlCatalog.REDNOTE.equals(packageName)) return "RedNote";
+        return "";
+    }
+
+    private static boolean hasFeatureTableRow(String features, String name) {
+        for (String line : features.split("\\R"))
+            if (line.startsWith("| " + name + " ")) return true;
+        return false;
+    }
+
+    private static String featureRow(ShareControlPolicy.Screen screen) {
+        switch (screen) {
+            case TIKTOK_POST: return "| TikTok For You and playlist feed |";
+            case TIKTOK_STORY: return "| TikTok current Story tab |";
+            case INSTAGRAM_FEED: return "| Instagram scrolling Home feed |";
+            case INSTAGRAM_REEL:
+            case INSTAGRAM_STORY:
+                return "| Instagram opened Reel and current Story tab |";
+            case REDNOTE_POST: return "| RedNote opened photo or video post |";
+            default: return "";
+        }
+    }
+}

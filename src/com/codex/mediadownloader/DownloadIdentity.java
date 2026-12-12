@@ -34,12 +34,11 @@ final class DownloadIdentity {
                 match = INSTAGRAM_STORY.matcher(path);
                 if (match.matches()) return "instagram:story:" + match.group(1);
             }
-            if (host.equals("rednote.com") || host.equals("www.rednote.com") ||
-                host.equals("xiaohongshu.com") || host.equals("www.xiaohongshu.com")) {
+            if (RedNoteLinks.isPostHost(host)) {
                 match = REDNOTE.matcher(path);
                 if (match.matches()) return "rednote:id:" + match.group(1).toLowerCase(Locale.ROOT);
             }
-            if (host.equals("xhslink.cn") || host.equals("www.xhslink.cn"))
+            if (RedNoteLinks.isShortLink(value))
                 return "rednote:link:" + path.replaceAll("/$", "");
         } catch (Exception ignored) { }
         return "";

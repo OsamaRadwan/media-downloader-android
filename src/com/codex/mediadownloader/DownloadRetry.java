@@ -1,7 +1,5 @@
 package com.codex.mediadownloader;
 
-import java.net.URI;
-import java.util.Locale;
 
 /** Rules shared by the Downloads screen and the background retry entry point. */
 final class DownloadRetry {
@@ -14,16 +12,7 @@ final class DownloadRetry {
     }
 
     private static boolean redNoteShortLink(String link) {
-        if (link == null) return false;
-        try {
-            URI uri = new URI(link);
-            String host = uri.getHost();
-            if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null ||
-                uri.getPort() != -1 || uri.getUserInfo() != null) return false;
-            host = host.toLowerCase(Locale.ROOT);
-            return ("xhslink.cn".equals(host) || "www.xhslink.cn".equals(host)) &&
-                uri.getPath().matches("^/o/[A-Za-z0-9]{6,32}$");
-        } catch (Exception ignored) { return false; }
+        return RedNoteLinks.isShortLink(link);
     }
 
     static String url(String shareUrl, String sourceUrl, String videoId) {

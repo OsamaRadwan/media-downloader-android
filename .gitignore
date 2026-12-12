@@ -1,4 +1,5 @@
 /build/
+/tests/fixtures/**/build/
 /*.png
 /*.mp4
 *.keystore

@@ -558,15 +558,12 @@ final class InstagramResolver {
             JSONObject media = json.optJSONObject("xig_polaris_media");
             JSONObject product = media == null ? null : media.optJSONObject("if_not_gated_logged_out");
             if (product != null && code.equals(product.optString("code")) &&
-                postId.equals(product.optString("pk"))) return product;
+                postId.equals(product.optString("pk")) && hasModernMedia(product)) return product;
             // The public page may rename its wrapper. An exact post object with
             // media remains usable even when the enclosing field name changes.
             if (code.equals(json.optString("code")) && postId.equals(json.optString("pk")) &&
                 json.optJSONObject("gating_ruling") == null &&
-                (json.optJSONArray("carousel_media") != null ||
-                 !json.optString("video_dash_manifest", "").isEmpty() ||
-                 !PublicMediaUrls.collect(json, PublicMediaUrls.Kind.VIDEO, 1).isEmpty() ||
-                 !PublicMediaUrls.collect(json, PublicMediaUrls.Kind.PHOTO, 1).isEmpty()))
+                hasModernMedia(json))
                 return json;
             Iterator<String> keys = json.keys();
             while (keys.hasNext()) {
@@ -583,6 +580,17 @@ final class InstagramResolver {
             }
         }
         return null;
+    }
+
+    private static boolean hasModernMedia(JSONObject post) {
+        if (!post.optString("video_dash_manifest", "").isEmpty()) return true;
+        int type = post.optInt("media_type", 0);
+        // Keep the existing missing-items error for an exact declared album.
+        if (type == 8) return true;
+        if (type != 1 && !PublicMediaUrls.collect(post,
+                PublicMediaUrls.Kind.VIDEO, 1).isEmpty()) return true;
+        return type != 2 && !PublicMediaUrls.collect(post,
+            PublicMediaUrls.Kind.PHOTO, 1).isEmpty();
     }
 
     private static boolean findExactAgeGate(Object node, String code, String postId,

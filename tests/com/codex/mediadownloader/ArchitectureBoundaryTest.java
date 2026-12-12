@@ -59,6 +59,14 @@ public final class ArchitectureBoundaryTest {
         DownloadItem rednote = item(8, "failed", "", "https://xhslink.cn/o/6lqrKemnx7F");
         check(rednote.fromRedNote() && rednote.postUrl().equals("https://xhslink.cn/o/6lqrKemnx7F"),
             "Failed RedNote jobs retain their validated source link");
+        String rednoteCom = "https://xhslink.com/o/6lqrKemnx7F";
+        check(RedNoteResolver.accepts(rednoteCom) && item(14, "failed", "", rednoteCom).fromRedNote(),
+            "RedNote's current short-link host is accepted throughout capture and history");
+        check(DownloadIdentity.fromUrl(rednoteCom).equals(
+            DownloadIdentity.fromUrl("https://xhslink.cn/o/6lqrKemnx7F")),
+            "Both RedNote short hosts identify the same shared post");
+        check(!RedNoteResolver.accepts("https://xhslink.com.evil.example/o/6lqrKemnx7F"),
+            "RedNote lookalike short-link host is rejected");
         check(item(11, "failed", "", "https://vt.tiktok.com/ZShort123/?share_token=private")
             .postUrl().equals("https://vt.tiktok.com/ZShort123/"),
             "Failed TikTok cards open a link without its share token");

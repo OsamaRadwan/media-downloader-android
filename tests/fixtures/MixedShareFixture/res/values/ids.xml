@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="first_share_button" />
+    <item type="id" name="second_share_button" />
+    <item type="id" name="third_share_button" />
+    <item type="id" name="fourth_share_button" />
+    <item type="id" name="fifth_share_button" />
+    <item type="id" name="sixth_share_button" />
+</resources>

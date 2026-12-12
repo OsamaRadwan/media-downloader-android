@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="media_group" />
+    <item type="id" name="row_feed_profile_header" />
+    <item type="id" name="row_feed_button_share" />
+    <item type="id" name="reel_viewer_root" />
+    <item type="id" name="reel_viewer_text_container" />
+    <item type="id" name="toolbar_reshare_button" />
+</resources>

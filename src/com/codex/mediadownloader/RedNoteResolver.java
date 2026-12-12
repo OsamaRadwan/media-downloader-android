@@ -28,16 +28,7 @@ final class RedNoteResolver {
     private RedNoteResolver() { }
 
     static boolean accepts(String link) {
-        try {
-            URI uri = new URI(link);
-            String host = uri.getHost();
-            if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null || uri.getPort() != -1) return false;
-            host = host.toLowerCase(java.util.Locale.ROOT);
-            if ("xhslink.cn".equals(host) || "www.xhslink.cn".equals(host))
-                return uri.getPath().matches("^/o/[A-Za-z0-9]{6,32}$");
-            return ("www.rednote.com".equals(host) || "www.xiaohongshu.com".equals(host)) &&
-                NOTE_PATH.matcher(uri.getPath()).matches();
-        } catch (Exception ignored) { return false; }
+        return RedNoteLinks.accepts(link);
     }
 
     static StreamResolver.Result resolve(String link, StreamResolver.Trace trace) throws Exception {

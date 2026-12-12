@@ -34,8 +34,7 @@ final class SharedPostLink {
             String host = uri.getHost().toLowerCase(Locale.ROOT);
             return host.equals("tiktok.com") || host.endsWith(".tiktok.com") ||
                 host.equals("instagram.com") || host.equals("www.instagram.com") ||
-                host.equals("xhslink.cn") || host.equals("www.xhslink.cn") ||
-                host.equals("www.rednote.com") || host.equals("www.xiaohongshu.com");
+                RedNoteLinks.accepts(value);
         } catch (Exception ignored) { return false; }
     }
 }

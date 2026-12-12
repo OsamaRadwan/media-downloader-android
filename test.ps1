@@ -17,6 +17,26 @@ $sources = @(
     'src\com\codex\mediadownloader\DownloadsController.java',
     'src\com\codex\mediadownloader\OverlayOption.java',
     'src\com\codex\mediadownloader\OverlayGeometry.java',
+    'src\com\codex\mediadownloader\BoundedTreeWalker.java',
+    'src\com\codex\mediadownloader\TikTokFeedMotionGuard.java',
+    'src\com\codex\mediadownloader\InstagramPostMotionGuard.java',
+    'src\com\codex\mediadownloader\InstagramReelView.java',
+    'src\com\codex\mediadownloader\RedNotePostMotionGuard.java',
+    'src\com\codex\mediadownloader\ShareControlPolicy.java',
+    'src\com\codex\mediadownloader\ShareControlProfileValue.java',
+    'src\com\codex\mediadownloader\CrashDialogAppMatcher.java',
+    'src\com\codex\mediadownloader\ShareScanTargets.java',
+    'src\com\codex\mediadownloader\ShareActionChooser.java',
+    'src\com\codex\mediadownloader\ShareActionHierarchyPolicy.java',
+    'src\com\codex\mediadownloader\LandscapeShareTarget.java',
+    'src\com\codex\mediadownloader\VisiblePostSelection.java',
+    'src\com\codex\mediadownloader\GenericSharePolicy.java',
+    'src\com\codex\mediadownloader\RepresentativeVideoCardPolicy.java',
+    'src\com\codex\mediadownloader\PromptObstructionPolicy.java',
+    'src\com\codex\mediadownloader\InstagramFeedSharePolicy.java',
+    'src\com\codex\mediadownloader\CalibrationIntroPolicy.java',
+    'src\com\codex\mediadownloader\SourceControlCatalog.java',
+    'src\com\codex\mediadownloader\SocialControlCatalog.java',
     'src\com\codex\mediadownloader\Mp4SourceMetadata.java',
     'src\com\codex\mediadownloader\SourcePostUrl.java',
     'src\com\codex\mediadownloader\RedNoteVideoPolicy.java',
@@ -33,6 +53,7 @@ $sources = @(
     'src\com\codex\mediadownloader\Mp4HeaderProbe.java',
     'src\com\codex\mediadownloader\VideoStreamProbe.java',
     'src\com\codex\mediadownloader\InstagramAlbumPage.java',
+    'src\com\codex\mediadownloader\InstagramVisibleAlbum.java',
     'src\com\codex\mediadownloader\DiagnosticsFormat.java',
     'src\com\codex\mediadownloader\DiagnosticsRetention.java',
     'src\com\codex\mediadownloader\DiagnosticsFilePruner.java',
@@ -47,10 +68,25 @@ $sources = @(
     'src\com\codex\mediadownloader\InstagramDashManifest.java',
     'src\com\codex\mediadownloader\InstagramBrowserMedia.java',
     'src\com\codex\mediadownloader\RedNoteResolver.java',
+    'src\com\codex\mediadownloader\RedNoteLinks.java',
     'src\com\codex\mediadownloader\AlbumItemIdentity.java',
     'src\com\codex\mediadownloader\InstagramStoryCurrent.java',
     'src\com\codex\mediadownloader\SharedPostLink.java',
     'tests\com\codex\mediadownloader\ArchitectureBoundaryTest.java',
+    'tests\com\codex\mediadownloader\TikTokFeedMotionGuardTest.java',
+    'tests\com\codex\mediadownloader\InstagramPostMotionGuardTest.java',
+    'tests\com\codex\mediadownloader\RedNotePostMotionGuardTest.java',
+    'tests\com\codex\mediadownloader\GenericSharePolicyTest.java',
+    'tests\com\codex\mediadownloader\RepresentativeVideoCardPolicyTest.java',
+    'tests\com\codex\mediadownloader\PromptObstructionPolicyTest.java',
+    'tests\com\codex\mediadownloader\ShareScanTargetsTest.java',
+    'tests\com\codex\mediadownloader\InstagramFeedSharePolicyTest.java',
+    'tests\com\codex\mediadownloader\ShareControlProfileValueTest.java',
+    'tests\com\codex\mediadownloader\CrashDialogAppMatcherTest.java',
+    'tests\com\codex\mediadownloader\CalibrationIntroPolicyTest.java',
+    'tests\com\codex\mediadownloader\LandscapeShareTargetTest.java',
+    'tests\com\codex\mediadownloader\VisiblePostSelectionTest.java',
+    'tests\com\codex\mediadownloader\BoundedTreeWalkerTest.java',
     'tests\com\codex\mediadownloader\DownloadHistoryQueryTest.java',
     'tests\com\codex\mediadownloader\DownloadRetryTest.java',
     'tests\com\codex\mediadownloader\DownloadIdentityTest.java',
@@ -84,6 +120,9 @@ $sources = @(
     'tests\com\codex\mediadownloader\InstagramStoryCurrentTest.java',
     'tests\com\codex\mediadownloader\SharedPostLinkTest.java',
     'tests\com\codex\mediadownloader\AlbumMediaPlanTest.java'
+    'tests\com\codex\mediadownloader\ShareControlPolicyTest.java'
+    'tests\com\codex\mediadownloader\ShareActionChooserTest.java'
+    'tests\com\codex\mediadownloader\ShareActionHierarchyPolicyTest.java'
 ) | ForEach-Object { Join-Path $project $_ }
 $androidJar = 'D:\Random\AndroidSdk\platforms\android-35\android.jar'
 $jsonJar = Join-Path $project 'tests\lib\json-20260814.jar'
@@ -91,6 +130,37 @@ $jsonJar = Join-Path $project 'tests\lib\json-20260814.jar'
 if ($LASTEXITCODE -ne 0) { throw 'Architecture test compilation failed' }
 & java -cp $target com.codex.mediadownloader.ArchitectureBoundaryTest
 if ($LASTEXITCODE -ne 0) { throw 'Architecture tests failed' }
+& java -cp $target com.codex.mediadownloader.TikTokFeedMotionGuardTest
+if ($LASTEXITCODE -ne 0) { throw 'TikTok feed motion test failed' }
+& java -cp $target com.codex.mediadownloader.InstagramPostMotionGuardTest
+& java -cp $target com.codex.mediadownloader.RedNotePostMotionGuardTest
+if ($LASTEXITCODE -ne 0) { throw 'TikTok feed motion test failed' }
+& java -cp "$target;$androidJar" com.codex.mediadownloader.ShareControlPolicyTest (Join-Path $project 'AndroidManifest.xml') (Join-Path $project 'FEATURES.md')
+if ($LASTEXITCODE -ne 0) { throw 'Share control policy test failed' }
+& java -cp $target com.codex.mediadownloader.ShareActionChooserTest
+if ($LASTEXITCODE -ne 0) { throw 'Share action chooser test failed' }
+& java -cp $target com.codex.mediadownloader.ShareActionHierarchyPolicyTest
+if ($LASTEXITCODE -ne 0) { throw 'Share action hierarchy test failed' }
+& java -cp $target com.codex.mediadownloader.LandscapeShareTargetTest
+if ($LASTEXITCODE -ne 0) { throw 'Landscape share target test failed' }
+& java -cp $target com.codex.mediadownloader.VisiblePostSelectionTest
+if ($LASTEXITCODE -ne 0) { throw 'Visible post selection test failed' }
+& java -cp $target com.codex.mediadownloader.GenericSharePolicyTest
+& java -cp $target com.codex.mediadownloader.RepresentativeVideoCardPolicyTest
+& java -cp $target com.codex.mediadownloader.PromptObstructionPolicyTest
+if ($LASTEXITCODE -ne 0) { throw 'Share control policy tests failed' }
+& java -cp $target com.codex.mediadownloader.ShareScanTargetsTest
+if ($LASTEXITCODE -ne 0) { throw 'Share scan targets tests failed' }
+& java -cp $target com.codex.mediadownloader.InstagramFeedSharePolicyTest
+if ($LASTEXITCODE -ne 0) { throw 'Instagram feed Share policy tests failed' }
+& java -cp $target com.codex.mediadownloader.ShareControlProfileValueTest
+if ($LASTEXITCODE -ne 0) { throw 'Share-control profile value tests failed' }
+& java -cp $target com.codex.mediadownloader.CrashDialogAppMatcherTest
+if ($LASTEXITCODE -ne 0) { throw 'Crash-dialog app matcher tests failed' }
+& java -cp $target com.codex.mediadownloader.CalibrationIntroPolicyTest
+if ($LASTEXITCODE -ne 0) { throw 'Calibration intro policy tests failed' }
+& java -cp $target com.codex.mediadownloader.BoundedTreeWalkerTest
+if ($LASTEXITCODE -ne 0) { throw 'Share control traversal tests failed' }
 & java -cp $target com.codex.mediadownloader.DownloadHistoryQueryTest
 if ($LASTEXITCODE -ne 0) { throw 'Download history query tests failed' }
 & java -cp $target com.codex.mediadownloader.DownloadRetryTest

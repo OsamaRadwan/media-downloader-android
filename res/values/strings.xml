@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_description">Shows a download button over TikTok. When tapped, it uses TikTok’s Share and Copy link controls to identify the current video, then downloads a stream independently.</string>
+    <string name="service_description">Shows a download button over supported social apps. It checks visible Share and Copy link controls to identify the current post. Calibration briefly opens those apps to check their Share controls.</string>
 </resources>

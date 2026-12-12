@@ -85,12 +85,13 @@ final class DownloadThumbnail {
     }
 
     static void fromVideo(Context context, int jobId, File video) {
-        if (DownloadStore.hasThumbnail(context, jobId)) return;
         MediaMetadataRetriever retriever = new MediaMetadataRetriever();
         try {
             retriever.setDataSource(video.getAbsolutePath());
             Bitmap frame = retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
-            if (frame != null) save(context, jobId, frame);
+            // A page cover can belong to a neighboring recommendation. Once the
+            // actual stream is verified, its own frame is the authoritative preview.
+            if (frame != null) save(context, jobId, frame, true);
         } catch (Exception error) {
             DiagnosticsStore.record(context, "thumbnail.video job=" + jobId, error);
             Log.d("TikTokStream", "Could not make video thumbnail for download " + jobId, error);
@@ -178,7 +179,15 @@ final class DownloadThumbnail {
     }
 
     private static void save(Context context, int jobId, Bitmap image) throws Exception {
-        if (DownloadStore.hasThumbnail(context, jobId)) return;
+        save(context, jobId, image, false);
+    }
+
+    private static synchronized void save(Context context, int jobId, Bitmap image,
+                             boolean replaceExisting) throws Exception {
+        if (!replaceExisting && DownloadStore.hasThumbnail(context, jobId)) {
+            image.recycle();
+            return;
+        }
         int longest = Math.max(image.getWidth(), image.getHeight());
         Bitmap small = longest > 400 ? Bitmap.createScaledBitmap(image,
             Math.max(1, image.getWidth() * 400 / longest), Math.max(1, image.getHeight() * 400 / longest), true) : image;

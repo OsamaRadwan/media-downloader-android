@@ -8,6 +8,8 @@ public final class SharedPostLinkTest {
             "https://www.instagram.com/reel/ABC123xyz/?igsh=example")), "Instagram Reel share");
         check("https://xhslink.cn/o/ABC123def456".equals(SharedPostLink.fromText(
             "RedNote: https://xhslink.cn/o/ABC123def456.")), "RedNote share");
+        check("https://xhslink.com/o/ABC123def456".equals(SharedPostLink.fromText(
+            "RedNote: https://xhslink.com/o/ABC123def456.")), "Current RedNote share");
         check(SharedPostLink.fromText("https://tiktok.com.evil.example/post") == null,
             "lookalike host rejected");
         check(SharedPostLink.fromText("http://www.tiktok.com/@a/video/123") == null,

@@ -94,6 +94,7 @@ final class DownloadStore {
         int width;
         int height;
         int streamOption;
+        int expectedMediaCount;
         String mediaType = "video", sourceUrl = "", postTitle = "", caption = "", hashtags = "";
         boolean story;
         final List<Photo> photos = new ArrayList<>();
@@ -138,6 +139,7 @@ final class DownloadStore {
             data.put("width", width);
             data.put("height", height);
             data.put("streamOption", streamOption);
+            if (expectedMediaCount > 1) data.put("expectedMediaCount", expectedMediaCount);
             data.put("mediaType", mediaType);
             data.put("sourceUrl", sourceUrl);
             data.put("postTitle", postTitle);
@@ -176,6 +178,8 @@ final class DownloadStore {
             entry.width = data.optInt("width", 0);
             entry.height = data.optInt("height", 0);
             entry.streamOption = data.optInt("streamOption", 0);
+            entry.expectedMediaCount = Math.max(0, Math.min(100,
+                data.optInt("expectedMediaCount", 0)));
             entry.mediaType = data.optString("mediaType", "video");
             entry.sourceUrl = data.optString("sourceUrl", "");
             entry.postTitle = data.optString("postTitle", "");

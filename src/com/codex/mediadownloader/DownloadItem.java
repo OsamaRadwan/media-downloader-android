@@ -162,17 +162,7 @@ final class DownloadItem {
     }
 
     private static boolean isRedNoteUrl(String value) {
-        try {
-            URI uri = new URI(value);
-            String host = uri.getHost();
-            if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null || uri.getPort() != -1) return false;
-            host = host.toLowerCase(java.util.Locale.ROOT);
-            if (host.equals("xhslink.cn") || host.equals("www.xhslink.cn"))
-                return uri.getPath().matches("/o/[A-Za-z0-9]{6,32}");
-            return (host.equals("rednote.com") || host.equals("www.rednote.com") ||
-                host.equals("xiaohongshu.com") || host.equals("www.xiaohongshu.com")) &&
-                uri.getPath().matches("/(discovery/item|explore)/[a-fA-F0-9]{24}/?");
-        } catch (Exception ignored) { return false; }
+        return RedNoteLinks.accepts(value);
     }
 
     private static boolean isInstagramUrl(String value) {

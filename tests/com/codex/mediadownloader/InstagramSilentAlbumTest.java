@@ -20,6 +20,26 @@ public final class InstagramSilentAlbumTest {
     public static void main(String[] args) throws Exception {
         JSONObject product = product();
         StreamResolver.Result modern = parseModern(product);
+        JSONObject stale = new JSONObject().put("code", CODE).put("pk", ID)
+            .put("media_type", 2).put("video_versions", new JSONArray());
+        JSONObject current = new JSONObject().put("code", CODE).put("pk", ID)
+            .put("media_type", 2).put("futurePlayback", new JSONObject()
+                .put("opaqueUrl", "https://cdn.test/renamed-stream.mp4"));
+        JSONObject stalePage = new JSONObject().put("xig_polaris_media",
+            new JSONObject().put("if_not_gated_logged_out", stale))
+            .put("futureMedia", current);
+        StreamResolver.Result recoveredVideo = parseModernRoot(stalePage);
+        check(recoveredVideo.candidates.size() == 1 && recoveredVideo.candidates.get(0).url
+            .equals("https://cdn.test/renamed-stream.mp4"),
+            "empty legacy wrapper does not hide an exact post's renamed video URL");
+        current.put("pk", "4027504812815789039");
+        try {
+            parseModernRoot(stalePage);
+            throw new AssertionError("Foreign renamed video was accepted");
+        } catch (Exception expected) {
+            check(expected.getMessage().contains("no usable public media"),
+                "a foreign post cannot replace an empty exact wrapper");
+        }
         JSONObject renamedAlbum = product();
         renamedAlbum.put("media_type", 8);
         JSONArray renamedChildren = renamedAlbum.getJSONArray("carousel_media");
@@ -202,6 +222,10 @@ public final class InstagramSilentAlbumTest {
     private static StreamResolver.Result parseModern(JSONObject product) throws Exception {
         JSONObject data = new JSONObject().put("xig_polaris_media",
             new JSONObject().put("if_not_gated_logged_out", product));
+        return parseModernRoot(data);
+    }
+
+    private static StreamResolver.Result parseModernRoot(JSONObject data) throws Exception {
         Method method = InstagramResolver.class.getDeclaredMethod("parseModern", String.class,
             String.class, String.class, StreamResolver.Trace.class);
         method.setAccessible(true);

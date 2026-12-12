@@ -8,7 +8,21 @@ public final class InstagramAlbumPageTest {
         rejects(3, 3, true, "pagination still has another page");
         rejects(0, -1, false, "empty carousel");
         rejects(101, -1, false, "oversized carousel");
+        check(InstagramVisibleAlbum.count("1/10") == 10, "visible index total");
+        check(InstagramVisibleAlbum.count("Photo 2 of 10 by Cart") == 10,
+            "visible image description total");
+        check(InstagramVisibleAlbum.count("100/100") == 100, "bounded future total");
+        check(InstagramVisibleAlbum.count("11/10") == 0, "impossible index");
+        check(InstagramVisibleAlbum.count("1/101") == 0, "oversized total");
+        check(InstagramVisibleAlbum.count("Liked by 1/10") == 0, "unrelated text");
+        check(!InstagramVisibleAlbum.matchesResolved(10, 1), "public single is incomplete");
+        check(InstagramVisibleAlbum.matchesResolved(10, 10), "complete public carousel");
+        check(InstagramVisibleAlbum.matchesResolved(0, 1), "unobserved total");
         System.out.println("Instagram album page tests passed");
+    }
+
+    private static void check(boolean success, String caseName) {
+        if (!success) throw new AssertionError(caseName);
     }
 
     private static void rejects(int received, int reported, boolean more, String caseName) {

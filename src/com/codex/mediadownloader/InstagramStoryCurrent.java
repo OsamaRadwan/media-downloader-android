@@ -18,4 +18,14 @@ final class InstagramStoryCurrent {
             throw new IOException("Copied link is not the visible account's Story");
         return clean;
     }
+
+    static boolean sameStory(String first, String second) {
+        try {
+            String[] one = URI.create(first).getPath().split("/");
+            String[] two = URI.create(second).getPath().split("/");
+            return one.length == 4 && two.length == 4 &&
+                "stories".equals(one[1]) && "stories".equals(two[1]) &&
+                one[2].equalsIgnoreCase(two[2]) && one[3].equals(two[3]);
+        } catch (Exception ignored) { return false; }
+    }
 }

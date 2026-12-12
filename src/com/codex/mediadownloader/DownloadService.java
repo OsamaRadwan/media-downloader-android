@@ -86,11 +86,13 @@ public class DownloadService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         String requested = intent == null ? null : intent.getStringExtra("shareUrl");
+        int requestedMediaCount = intent == null ? 0 :
+            Math.max(0, Math.min(100, intent.getIntExtra("expectedMediaCount", 0)));
         boolean requestedStory = intent != null && intent.getBooleanExtra("story", false);
         int retryJobId = intent == null ? 0 : intent.getIntExtra("retryJobId", 0);
         DownloadStore.Entry retry = retryJobId != 0 ? DownloadStore.find(this, retryJobId) : null;
         if (retryJobId == 0) {
-            Duplicate duplicate = findDuplicate(requested, "", 0);
+            Duplicate duplicate = findDuplicate(requested, "", 0, requestedMediaCount);
             if (duplicate != null) {
                 if (duplicate.active || duplicate.present) {
                     feedback(duplicate.active ? "Already downloading" : "Already downloaded");
@@ -107,7 +109,8 @@ public class DownloadService extends Service {
                 return START_NOT_STICKY;
             }
             Duplicate other = findDuplicate(DownloadRetry.url(retry.shareUrl, retry.sourceUrl, retry.videoId),
-                DownloadIdentity.fromEntry(retry.sourceUrl, retry.shareUrl, retry.videoId), retry.id);
+                DownloadIdentity.fromEntry(retry.sourceUrl, retry.shareUrl, retry.videoId), retry.id,
+                retry.expectedMediaCount);
             if (other != null && DownloadRetry.blockedByOther(other.active, other.present,
                 restoringRecordedFile(retry))) {
                 feedback(other.active ? "Already downloading" : "Already downloaded");
@@ -142,6 +145,7 @@ public class DownloadService extends Service {
         boolean isRetry = retry != null;
         RetryBaseline baseline = new RetryBaseline(retry);
         entry.shareUrl = shareUrl;
+        if (requestedMediaCount > 1) entry.expectedMediaCount = requestedMediaCount;
         entry.story = entry.story || requestedStory || shareUrl.contains("/stories/");
         if (retry != null && !retry.photos.isEmpty()) {
             long retainedBytes = 0;
@@ -196,6 +200,15 @@ public class DownloadService extends Service {
             StreamResolver.Trace trace = (component, detail) ->
                 DiagnosticsStore.trace(this, component, "job=" + jobId + " " + detail);
             StreamResolver.Result result = resolveWhenConnected(shareUrl, jobId, entry, trace);
+            if ("instagram".equals(result.platform) &&
+                !InstagramVisibleAlbum.matchesResolved(entry.expectedMediaCount,
+                    result.albumItems.size())) {
+                DiagnosticsStore.trace(this, "instagram.visible_album_mismatch", "job=" + jobId +
+                    " visible=" + entry.expectedMediaCount + " public=" + result.albumItems.size());
+                throw new Exception("Instagram shows " + entry.expectedMediaCount +
+                    " items, but its public link returned " + result.albumItems.size() +
+                    "; no file was saved");
+            }
             if (retry && !entry.videoId.isEmpty() &&
                 (!result.videoId.equals(entry.videoId) ||
                  result.isAlbum() != "album".equals(entry.mediaType)))
@@ -204,7 +217,8 @@ public class DownloadService extends Service {
                 String resolvedKey = DownloadIdentity.fromResolved(result.platform, result.videoId);
                 Duplicate duplicate;
                 synchronized (serviceLock) {
-                    duplicate = findDuplicate(shareUrl, resolvedKey, jobId);
+                    duplicate = findDuplicate(shareUrl, resolvedKey, jobId,
+                        entry.expectedMediaCount);
                     if (duplicate == null) {
                         entry.videoId = result.videoId;
                         entry.sourceUrl = SourcePostUrl.forResolved(result.platform,
@@ -526,7 +540,8 @@ public class DownloadService extends Service {
             !SavedMedia.matches(this, entry.savedUri, entry.fileName, bytes);
     }
 
-    private Duplicate findDuplicate(String link, String resolvedKey, int excludedId) {
+    private Duplicate findDuplicate(String link, String resolvedKey, int excludedId,
+                                    int expectedMediaCount) {
         String urlKey = DownloadIdentity.fromUrl(link);
         if (urlKey.isEmpty() && (resolvedKey == null || resolvedKey.isEmpty())) return null;
         Set<Integer> activeJobs;
@@ -540,6 +555,10 @@ public class DownloadService extends Service {
                 resolvedKey == null ? "" : resolvedKey, existing.sourceUrl, existing.shareUrl,
                 existing.videoId)) continue;
             if (activeJobs.contains(existing.id)) return new Duplicate(existing, true, false);
+            if (expectedMediaCount > 1 &&
+                (existing.expectedMediaCount > 1 &&
+                    existing.expectedMediaCount != expectedMediaCount ||
+                 existing.photos.size() != expectedMediaCount)) continue;
             boolean present = SavedMedia.complete(this, existing);
             if (present && complete == null) complete = new Duplicate(existing, false, true);
             else if (!present && retryable == null && canRetry(existing))

@@ -34,6 +34,9 @@ public final class DownloadRetryTest {
         String redNotePost = "https://www.rednote.com/discovery/item/6b08eded00000000260129da";
         check(DownloadRetry.url(redNoteShort, redNotePost).equals(redNoteShort),
             "RedNote retries use the working short link");
+        check(DownloadRetry.url("https://xhslink.com/o/AbC123456", redNotePost)
+            .equals("https://xhslink.com/o/AbC123456"),
+            "RedNote retries retain the current short-link host");
         check(DownloadRetry.url("https://xhslink.cn.evil.example/o/AbC123456", redNotePost)
             .equals(redNotePost), "untrusted short-link host rejected");
         check(DownloadRetry.url("https://www.instagram.com/p/Abc123/extra", redNotePost)

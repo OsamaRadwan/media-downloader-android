@@ -1,0 +1,4 @@
+<resources>
+    <item type="id" name="first_share_button" />
+    <item type="id" name="second_share_button" />
+</resources>

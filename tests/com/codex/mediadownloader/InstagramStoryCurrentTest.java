@@ -8,6 +8,12 @@ public final class InstagramStoryCurrentTest {
             "https://www.instagram.com/stories/creator.name/4039520695896226266/?igsh=private_token");
         check(clean.equals("https://www.instagram.com/stories/creator.name/4039520695896226266/"),
             "one exact Story link is sanitized");
+        check(InstagramStoryCurrent.sameStory(clean,
+            "https://www.instagram.com/stories/Creator.Name/4039520695896226266/"),
+            "the same Story ID survives account-case differences");
+        check(!InstagramStoryCurrent.sameStory(clean,
+            "https://www.instagram.com/stories/creator.name/4039520695896226267/"),
+            "another tab from the same account is rejected");
         reject("Creator.Name", "https://www.instagram.com/stories/other/4039520695896226266/",
             "another account is rejected");
         reject("Creator.Name", "https://www.instagram.com/reel/Dd4vv7AxlzN/",

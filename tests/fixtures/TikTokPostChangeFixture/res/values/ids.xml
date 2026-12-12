@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="viewpager" />
+    <item type="id" name="view_rootview" />
+    <item type="id" name="title" />
+    <item type="id" name="desc" />
+    <item type="id" name="share_video" />
+    <item type="id" name="player_view" />
+    <item type="id" name="vp_story_immersive_feed" />
+    <item type="id" name="vp_story_collection" />
+</resources>

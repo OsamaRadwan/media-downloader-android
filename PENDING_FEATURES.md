@@ -1,0 +1,3 @@
+# Pending features
+
+- [x] **First-launch calibration slideshow (CR-012):** Before starting calibration on a fresh install, show a short, illustrated walkthrough. Explain why Media Downloader checks the Share button in each supported app on this phone, what users will see as it opens those apps and checks the Share menu, and what setup it saves for future downloads. Explain any Android permission prompts that may appear. End with a **Start calibration** button so the scan only runs when the user is ready. Keep the walkthrough lightweight and do not show it on normal launches after setup. Completed and phone-tested on 2026-12-07; see `CHANGELOG.md`.

@@ -1,0 +1,9 @@
+# TikTok current-post change fixture
+
+This test-only APK uses TikTok's package name and a small accessible feed with one Share action. Install it only on a disposable emulator without TikTok. It supplies a synthetic post-shaped URL; media retrieval is outside this control test.
+
+Launch normally to check that an unchanged post can copy its link. Force-stop the fixture, then launch with `--ez move_after_share true` to replace the visible creator and caption 200 ms after Share opens. The Share sheet still copies the first post's link. Media Downloader must reject that stale link before starting `DownloadService`, even if Android delivers no feed pager scroll event.
+
+`LandscapeActivity` is a separate rotated-player fixture. Its visible Share target is positioned where the app's live-player geometry points. With `--ez move_after_share true`, it emits a horizontal pager scroll event 200 ms after Share opens while Copy link still returns the first post. The downloader must reject that link. Without the extra, a fresh copy may proceed to the resolver (the synthetic media URL is intentionally unavailable). Run this only on a disposable emulator without TikTok installed.
+
+`StoryActivity` is a portrait two-tab Story fixture. Both tabs retain the same account title. With `--ez move_after_share true`, its Story collection emits a horizontal scroll event after Share and before the sheet opens; Copy link returns the first tab. With `--ez move_behind_sheet true`, the tab moves while the sheet covers the source. The current TikTok Story behavior copies one link and queues at most one job without rejecting either movement or comparing a second ID. Use this fixture to observe that behavior, not to assert that the queued link identifies the tab visible at the button tap. The synthetic Story media is intentionally unavailable.
