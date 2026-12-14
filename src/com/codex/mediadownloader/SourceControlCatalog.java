@@ -48,6 +48,21 @@ final class SourceControlCatalog {
         return source == null ? Collections.emptyList() : source.screens;
     }
 
+    static String label(String pkg) {
+        if (TIKTOK.equals(pkg)) return "TikTok";
+        if (INSTAGRAM.equals(pkg)) return "Instagram";
+        if (REDNOTE.equals(pkg)) return "RedNote";
+        return pkg;
+    }
+
+    static List<String> workflows(String pkg) {
+        if (TIKTOK.equals(pkg)) return Arrays.asList("TIKTOK_POST", "TIKTOK_PLAYER", "TIKTOK_STORY");
+        if (INSTAGRAM.equals(pkg)) return Arrays.asList("INSTAGRAM_FEED", "INSTAGRAM_REEL", "INSTAGRAM_STORY");
+        if (REDNOTE.equals(pkg)) return Arrays.asList("REDNOTE_POST", "REDNOTE_PHOTO",
+            "REDNOTE_VIDEO", "REDNOTE_PLAYER");
+        return Collections.emptyList();
+    }
+
     private static Source source(String packageName) {
         for (Source source : SOURCES)
             if (source.packageName.equals(packageName)) return source;

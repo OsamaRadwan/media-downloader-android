@@ -2,6 +2,7 @@ package com.codex.mediadownloader;
 
 /** Each source view owns independent border placement while sharing the arrow style. */
 enum OverlayPlacement {
+    REGISTERED(OverlayOption.SIDE, OverlayOption.HEIGHT, OverlayOption.SIDE_GAP),
     TIKTOK(OverlayOption.SIDE, OverlayOption.HEIGHT, OverlayOption.SIDE_GAP),
     TIKTOK_LANDSCAPE(OverlayOption.TIKTOK_LANDSCAPE_SIDE,
         OverlayOption.TIKTOK_LANDSCAPE_HEIGHT, OverlayOption.TIKTOK_LANDSCAPE_GAP),

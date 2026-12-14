@@ -1,0 +1,3 @@
+# Profile fixtures are hashed as received by each device. Preserve both the
+# older Windows-serialized test inputs and the direct Android export verbatim.
+*-v1.json -text whitespace=cr-at-eol

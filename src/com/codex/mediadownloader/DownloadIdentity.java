@@ -16,6 +16,10 @@ final class DownloadIdentity {
 
     static String fromUrl(String value) {
         if (value == null || value.isEmpty()) return "";
+        if (value.startsWith("content://")) {
+            String image = MediaLinks.sharedImageKey(value);
+            return image == null ? "" : image;
+        }
         try {
             URI uri = new URI(value);
             if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getRawUserInfo() != null ||

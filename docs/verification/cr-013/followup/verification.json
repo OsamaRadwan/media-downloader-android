@@ -1,0 +1,409 @@
+{
+  "initial": "b3d7bbe2b2ae5e2b08f58f47ad0f38bbb593a7aa5dc5f8422f151405b1b0099d",
+  "signed": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae",
+  "sourceCheckpoint": "7ea2b54d6e5ab36d3ccd2708681141b3645749fd",
+  "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953",
+  "host": [
+    "ControlTargetingTest",
+    "ControlRequestTest",
+    "ControlNamesTest",
+    "ApplicationProfileTest",
+    "ProfileHistoryTest",
+    "SetupStatusTest",
+    "TransferPoolTest",
+    "ArchitectureBoundaryTest",
+    "TikTokFeedMotionGuardTest",
+    "InstagramPostMotionGuardTest",
+    "RedNotePostMotionGuardTest",
+    "ShareControlPolicyTest",
+    "ShareActionChooserTest",
+    "ShareActionHierarchyPolicyTest",
+    "LandscapeShareTargetTest",
+    "VisiblePostSelectionTest",
+    "GenericSharePolicyTest",
+    "RepresentativeVideoCardPolicyTest",
+    "PromptObstructionPolicyTest",
+    "ShareScanTargetsTest",
+    "InstagramFeedSharePolicyTest",
+    "ShareControlProfileValueTest",
+    "CrashDialogAppMatcherTest",
+    "CalibrationIntroPolicyTest",
+    "BoundedTreeWalkerTest",
+    "Download history query tests",
+    "Download retry policy",
+    "Download identity tests",
+    "Media file identity tests",
+    "Mp4SourceMetadataTest",
+    "DownloadFileNamesTest",
+    "PublicMediaWithoutDetailsTest",
+    "InstagramSilentAlbumTest",
+    "InstagramDashManifestTest",
+    "Instagram public browser media tests",
+    "PhotoRenditionTest",
+    "PhotoStreamProbeTest",
+    "PhotoSourceMetadataTest",
+    "HeicXmpMetadataTest",
+    "VideoQualityTest",
+    "VideoStreamProbeTest",
+    "Instagram album page tests",
+    "DiagnosticsFormatTest",
+    "DiagnosticsRetentionTest",
+    "DiagnosticsFilePrunerTest",
+    "DiagnosticsDailyLogTest",
+    "MediaRequestCookiesTest",
+    "MediaResponseLengthTest",
+    "RedNoteVideoPolicyTest",
+    "TikTokCreatorProfileTest",
+    "InstagramStoryCurrentTest",
+    "AlbumMediaPlanTest",
+    "SharedPostLinkTest"
+  ],
+  "phone": {
+    "firstInstallTime": "2026-11-19 00:50:01",
+    "lastUpdateTime": "2026-12-13 23:17:43",
+    "versionCode": "83 minSdk=29 targetSdk=35",
+    "versionName": "2.1.0-dev",
+    "sha256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae"
+  },
+  "phoneRemovalChecked": true,
+  "phoneRestartChecked": true,
+  "portableSHA256": "b2fbdb6000d819cffab7bc8940070a205fd53916b2ad8732c4a23e669ab382fe",
+  "galleryAPKs": {
+    "org.birch.collection": "629c5b207dde1a3e8e2e375b3db6611648168fe99ef374dc0345f89f8903534c",
+    "org.linden.frames": "e68ed5484ebef2dd4eed7c7a58321ed01b75b4476d79c89fcda290faf6d89659"
+  },
+  "emulators": {
+    "fix-accept29": {
+      "device": {
+        "getprop ro.product.manufacturer": "unknown",
+        "getprop ro.product.model": "Android SDK built for x86",
+        "getprop ro.build.version.sdk": "29",
+        "getprop ro.product.cpu.abi": "x86",
+        "wm size": "Physical size: 720x1280",
+        "wm density": "Physical density: 320",
+        "settings get system font_scale": "null",
+        "settings get secure navigation_mode": "0",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw360dp-w360dp-h568dp-normal-notlong-notround-nowidecg-lowdr-port-notnight-xhdpi-finger-keysexposed-qwerty-navhidden-nonav-1184x720-v29\r\nabi: x86"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-13 22:06:23",
+        "lastUpdateTime": "2026-12-13 22:14:40",
+        "sha256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true
+    },
+    "fix-accept35": {
+      "device": {
+        "getprop ro.product.manufacturer": "Google",
+        "getprop ro.product.model": "sdk_gphone64_x86_64",
+        "getprop ro.build.version.sdk": "35",
+        "getprop ro.product.cpu.abi": "x86_64",
+        "wm size": "Physical size: 1080x2400",
+        "wm density": "Physical density: 420",
+        "settings get system font_scale": "1.0",
+        "settings get secure navigation_mode": "2",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h914dp-normal-long-notround-nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navhidden-nonav-2400x1080-v35\r\nabi: x86_64,arm64-v8a"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-12 03:37:59",
+        "lastUpdateTime": "2026-12-14 00:09:01",
+        "sha256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true
+    },
+    "fix-import29": {
+      "device": {
+        "getprop ro.product.manufacturer": "unknown",
+        "getprop ro.product.model": "Android SDK built for x86",
+        "getprop ro.build.version.sdk": "29",
+        "getprop ro.product.cpu.abi": "x86",
+        "wm size": "Physical size: 720x1280",
+        "wm density": "Physical density: 320",
+        "settings get system font_scale": "null",
+        "settings get secure navigation_mode": "0",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw360dp-w360dp-h568dp-normal-notlong-notround-nowidecg-lowdr-port-notnight-xhdpi-finger-keysexposed-qwerty-navhidden-nonav-1184x720-v29\r\nabi: x86"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-13 22:06:23",
+        "lastUpdateTime": "2026-12-13 22:14:40",
+        "sha256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true,
+      "restart": {
+        "bootChanged": true,
+        "packageUnchanged": true,
+        "seconds": 19.9,
+        "serviceEnabled": true
+      },
+      "verification": {
+        "rereadImages": {
+          "fix-accept29": 5,
+          "fix-anchor29": 32,
+          "fix-both29": 14,
+          "fix-display29": 6,
+          "fix-feed29": 4,
+          "fix-import29": 5,
+          "fix-matched29": 32,
+          "fix-repeat29": 32,
+          "fix-rotate29": 2,
+          "fix-tiles29": 6,
+          "fix-variants29": 9
+        },
+        "afterSHA256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae"
+      }
+    },
+    "fix-import35": {
+      "device": {
+        "getprop ro.product.manufacturer": "Google",
+        "getprop ro.product.model": "sdk_gphone64_x86_64",
+        "getprop ro.build.version.sdk": "35",
+        "getprop ro.product.cpu.abi": "x86_64",
+        "wm size": "Physical size: 1080x2400",
+        "wm density": "Physical density: 420",
+        "settings get system font_scale": "1.0",
+        "settings get secure navigation_mode": "2",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h914dp-normal-long-notround-nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navhidden-nonav-2400x1080-v35\r\nabi: x86_64,arm64-v8a"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-12 03:37:59",
+        "lastUpdateTime": "2026-12-14 00:09:01",
+        "sha256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true,
+      "restart": {
+        "bootChanged": true,
+        "packageUnchanged": true,
+        "seconds": 35.6,
+        "serviceEnabled": true
+      },
+      "verification": {
+        "rereadImages": {
+          "fix-accept35": 5,
+          "fix-import35": 5
+        },
+        "afterSHA256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae"
+      }
+    }
+  },
+  "apkBytes": 2075013,
+  "dex": "f88a87ccd6807396167085ac2f2bfbd21f9ab3c1e2160f60669893bfd8a944ad",
+  "native": 0,
+  "reconstructedSHA256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae",
+  "renderers": {
+    "software": {
+      "cores": 2,
+      "offline": true,
+      "readOnly": true,
+      "downloaderSHA256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae",
+      "fixtureSHA256": "25489aad45c9d959d7a80715b981c3011abf605fa7c3bd22702fbbca077792e0",
+      "gles": "Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)",
+      "density": "420",
+      "resolution": "1080x2400",
+      "navigation": "2",
+      "font": "1.0",
+      "appLastProcess": [
+        "Total frames rendered: 32",
+        "Janky frames: 20 (62.50%)",
+        "95th percentile: 1700ms"
+      ],
+      "fixtureLastProcess": [
+        "Total frames rendered: 1216",
+        "Janky frames: 737 (60.61%)",
+        "95th percentile: 117ms"
+      ]
+    },
+    "hardware": {
+      "cores": 2,
+      "offline": true,
+      "readOnly": true,
+      "downloaderSHA256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae",
+      "fixtureSHA256": "25489aad45c9d959d7a80715b981c3011abf605fa7c3bd22702fbbca077792e0",
+      "gles": "Google (Intel), Android Emulator OpenGL ES Translator (Intel(R) Iris(R) Xe Graphics), OpenGL ES 3.0 (4.5.0 - Build 32.0.101.7088)",
+      "density": "420",
+      "resolution": "1080x2400",
+      "navigation": "2",
+      "font": "1.0",
+      "appLastProcess": [
+        "Total frames rendered: 43",
+        "Janky frames: 22 (51.16%)",
+        "95th percentile: 93ms"
+      ],
+      "fixtureLastProcess": [
+        "Total frames rendered: 1445",
+        "Janky frames: 470 (32.53%)",
+        "95th percentile: 61ms"
+      ]
+    },
+    "direct": {
+      "cores": 2,
+      "offline": true,
+      "readOnly": true,
+      "downloaderSHA256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae",
+      "fixtureSHA256": "25489aad45c9d959d7a80715b981c3011abf605fa7c3bd22702fbbca077792e0",
+      "gles": "Google (Intel), Android Emulator OpenGL ES Translator (Intel(R) Iris(R) Xe Graphics), OpenGL ES 3.0 (4.5.0 - Build 32.0.101.7088)",
+      "density": "420",
+      "resolution": "1080x2400",
+      "navigation": "2",
+      "font": "1.0",
+      "appLastProcess": [
+        "Total frames rendered: 45",
+        "Janky frames: 19 (42.22%)",
+        "95th percentile: 89ms"
+      ],
+      "fixtureLastProcess": [
+        "Total frames rendered: 1093",
+        "Janky frames: 371 (33.94%)",
+        "95th percentile: 57ms"
+      ]
+    }
+  },
+  "physicalFollowup": {
+    "beforeCleanup": true,
+    "fixtureAPKs": {
+      "org.birch.collection": "629c5b207dde1a3e8e2e375b3db6611648168fe99ef374dc0345f89f8903534c",
+      "org.meadow.frames": "fd90537970c760552b756bee96cb9430168917a6afc692b23fb1d2b80486e243",
+      "org.meadow.checkcontrols": "ad03358e42d1569cd32ca53f8b5bd32d274ffe5ffa44cf1aca9f5bdbb01bfae8"
+    },
+    "beforeFiles": [
+      30001,
+      30002,
+      30003,
+      30004,
+      30005,
+      31000,
+      31001,
+      31002,
+      31003,
+      31004,
+      31005,
+      31006,
+      31007
+    ],
+    "observerRemoved": true,
+    "testDocumentsRemoved": 6,
+    "birchIntegrationRemoved": true,
+    "birchRemovedIdentity": true,
+    "afterRemovalFiles": [
+      30001,
+      30002,
+      30003,
+      30004,
+      30005,
+      31000,
+      31001,
+      31002,
+      31003,
+      31004,
+      31005,
+      31006,
+      31007
+    ],
+    "birchAPKRemoved": true,
+    "meadowAfterRemoval": true,
+    "bootChanged": true,
+    "bootSeenAfterSeconds": 51.7,
+    "afterRestartIdentity": true,
+    "serviceBoundAfterReboot": true,
+    "manualServiceChange": false,
+    "prePressReadTimeout": true,
+    "meadowAfterReboot": true,
+    "afterRestartFiles": [
+      30001,
+      30002,
+      30003,
+      30004,
+      30005,
+      31000,
+      31001,
+      31002,
+      31003,
+      31004,
+      31005,
+      31006,
+      31007,
+      30006,
+      30007
+    ],
+    "meadowIntegrationRemoved": true,
+    "meadowAPKRemoved": true,
+    "afterCleanupFiles": [
+      30001,
+      30002,
+      30003,
+      30004,
+      30005,
+      31000,
+      31001,
+      31002,
+      31003,
+      31004,
+      31005,
+      31006,
+      31007,
+      30006,
+      30007
+    ],
+    "afterCleanup": {
+      "firstInstallTime": "2026-11-19 00:50:01",
+      "lastUpdateTime": "2026-12-13 23:17:43",
+      "versionCode": "83 minSdk=29 targetSdk=35",
+      "versionName": "2.1.0-dev",
+      "sha256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae"
+    },
+    "historyAfterRemoval": {
+      "org.birch.collection": 8,
+      "org.meadow.frames": 12
+    },
+    "home": true,
+    "earlierFilesRechecked": [
+      2900,
+      2901,
+      2902,
+      2903,
+      2904
+    ]
+  },
+  "totals": {
+    "initial": {
+      "requests": 23,
+      "targets": 42,
+      "results": {
+        "accepted": 11,
+        "active": 3,
+        "ambiguous_target": 7,
+        "missing_control": 1,
+        "saved": 1
+      },
+      "wrong": 0
+    },
+    "fixed": {
+      "requests": 688,
+      "targets": 1565,
+      "results": {
+        "accepted": 353,
+        "active": 150,
+        "ambiguous_payload": 1,
+        "ambiguous_target": 28,
+        "media_changed": 33,
+        "missing_control": 25,
+        "missing_menu_control": 3,
+        "saved": 91,
+        "timeout": 1,
+        "unexpected_window": 3
+      },
+      "wrong": 0
+    }
+  }
+}

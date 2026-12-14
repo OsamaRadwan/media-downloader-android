@@ -1,0 +1,530 @@
+{
+  "fix-tt-story-a": {
+    "job": 4404,
+    "state": "complete",
+    "ms": 22699,
+    "fileBytes": 1719888,
+    "jobBytes": 1719888,
+    "distinct": 1,
+    "distinctIDs": 1,
+    "files": [
+      {
+        "job": 4404,
+        "index": 1,
+        "kind": "StoryID",
+        "bytes": 1719888,
+        "pixels": [
+          1080,
+          1920
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "video": "hevc",
+        "audio": "aac",
+        "duration": "00:00:11.45",
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false
+      }
+    ]
+  },
+  "tt-album-original": {
+    "job": 4396,
+    "state": "complete",
+    "ms": 70711,
+    "fileBytes": 3271218,
+    "jobBytes": 3271218,
+    "distinct": 15,
+    "distinctIDs": 1,
+    "files": [
+      {
+        "job": 4396,
+        "index": 1,
+        "kind": "PostID",
+        "bytes": 133159,
+        "pixels": [
+          1080,
+          1636
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1636
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.984
+      },
+      {
+        "job": 4396,
+        "index": 2,
+        "kind": "PostID",
+        "bytes": 166378,
+        "pixels": [
+          1620,
+          1080
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1620,
+          1080
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9979
+      },
+      {
+        "job": 4396,
+        "index": 3,
+        "kind": "PostID",
+        "bytes": 180761,
+        "pixels": [
+          1080,
+          1620
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1620
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9872
+      },
+      {
+        "job": 4396,
+        "index": 4,
+        "kind": "PostID",
+        "bytes": 336113,
+        "pixels": [
+          1080,
+          1900
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1900
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9487
+      },
+      {
+        "job": 4396,
+        "index": 5,
+        "kind": "PostID",
+        "bytes": 156044,
+        "pixels": [
+          1080,
+          1620
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1620
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9715
+      },
+      {
+        "job": 4396,
+        "index": 6,
+        "kind": "PostID",
+        "bytes": 128783,
+        "pixels": [
+          1080,
+          1592
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1592
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9735
+      },
+      {
+        "job": 4396,
+        "index": 7,
+        "kind": "PostID",
+        "bytes": 107962,
+        "pixels": [
+          1080,
+          1628
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1628
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9922
+      },
+      {
+        "job": 4396,
+        "index": 8,
+        "kind": "PostID",
+        "bytes": 135661,
+        "pixels": [
+          1080,
+          1608
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1608
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9696
+      },
+      {
+        "job": 4396,
+        "index": 9,
+        "kind": "PostID",
+        "bytes": 278869,
+        "pixels": [
+          1080,
+          1900
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1900
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9749
+      },
+      {
+        "job": 4396,
+        "index": 10,
+        "kind": "PostID",
+        "bytes": 113319,
+        "pixels": [
+          1080,
+          1628
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1628
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9899
+      },
+      {
+        "job": 4396,
+        "index": 11,
+        "kind": "PostID",
+        "bytes": 289511,
+        "pixels": [
+          1080,
+          1900
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1900
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9519
+      },
+      {
+        "job": 4396,
+        "index": 12,
+        "kind": "PostID",
+        "bytes": 115737,
+        "pixels": [
+          1080,
+          1620
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1620
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9805
+      },
+      {
+        "job": 4396,
+        "index": 13,
+        "kind": "PostID",
+        "bytes": 355656,
+        "pixels": [
+          1080,
+          1896
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1896
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9411
+      },
+      {
+        "job": 4396,
+        "index": 14,
+        "kind": "PostID",
+        "bytes": 157948,
+        "pixels": [
+          1080,
+          1620
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1620
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9919
+      },
+      {
+        "job": 4396,
+        "index": 15,
+        "kind": "PostID",
+        "bytes": 336448,
+        "pixels": [
+          1080,
+          1896
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1896
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9293
+      },
+      {
+        "job": 4396,
+        "index": 16,
+        "kind": "PostID",
+        "bytes": 278869,
+        "pixels": [
+          1080,
+          1900
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1900
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false,
+        "match": 0.9749
+      }
+    ],
+    "matchingBytePairs": [
+      [
+        9,
+        16
+      ]
+    ]
+  },
+  "tt-rotated-known": {
+    "job": 4399,
+    "state": "complete",
+    "ms": 129336,
+    "fileBytes": 44141763,
+    "jobBytes": 44141763,
+    "distinct": 1,
+    "distinctIDs": 1,
+    "files": [
+      {
+        "job": 4399,
+        "index": 1,
+        "kind": "VideoID",
+        "bytes": 44141763,
+        "pixels": [
+          1024,
+          576
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "video": "h264",
+        "audio": "aac",
+        "duration": "00:08:56.23",
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false
+      }
+    ]
+  },
+  "tt-story-public-b": {
+    "job": 4402,
+    "state": "complete",
+    "ms": 9419,
+    "fileBytes": 149725,
+    "jobBytes": 149725,
+    "distinct": 1,
+    "distinctIDs": 1,
+    "files": [
+      {
+        "job": 4402,
+        "index": 1,
+        "kind": "StoryID",
+        "bytes": 149725,
+        "pixels": [
+          1080,
+          1920
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "image": "JPEG",
+        "listed": [
+          1080,
+          1920
+        ],
+        "listedMatch": true,
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false
+      }
+    ]
+  },
+  "tt-story-settled": {
+    "job": 4401,
+    "state": "complete",
+    "ms": 16260,
+    "fileBytes": 345048,
+    "jobBytes": 345048,
+    "distinct": 1,
+    "distinctIDs": 1,
+    "files": [
+      {
+        "job": 4401,
+        "index": 1,
+        "kind": "StoryID",
+        "bytes": 345048,
+        "pixels": [
+          576,
+          1024
+        ],
+        "newName": true,
+        "matchesHash": true,
+        "video": "h264",
+        "audio": "aac",
+        "duration": "00:00:09.78",
+        "fullDecode": true,
+        "linkCount": 1,
+        "linkHasQuery": false,
+        "fileMatchesID": true,
+        "shareParameters": false
+      }
+    ]
+  }
+}

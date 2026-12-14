@@ -28,7 +28,7 @@ final class SocialControlCatalog {
 
     private SocialControlCatalog() { }
 
-    static List<App> installed(Context context) {
+    static List<App> installed(Context context, Set<String> registered, Set<String> disabled) {
         PackageManager manager = context.getPackageManager();
         Intent launcher = new Intent(Intent.ACTION_MAIN);
         launcher.addCategory(Intent.CATEGORY_LAUNCHER);
@@ -42,14 +42,13 @@ final class SocialControlCatalog {
             if (pkg.equals(context.getPackageName()) || !seen.add(pkg)) continue;
             CharSequence label = info.loadLabel(manager);
             String name = label == null ? pkg : label.toString();
-            if (!eligible(pkg, info.category, name)) continue;
-            apps.add(new App(pkg, name,
-                SourceControlCatalog.supports(pkg)));
+            if (disabled.contains(pkg) || !registered.contains(pkg) && !eligible(pkg, info.category, name)) continue;
+            apps.add(new App(pkg, name, registered.contains(pkg)));
         }
         // A supported package still gets a Detection row if Android omits its launcher
         // from the general query. Its row will report not launchable if no launch intent exists.
         for (SourceControlCatalog.Source source : SourceControlCatalog.sources()) {
-            if (seen.contains(source.packageName)) continue;
+            if (seen.contains(source.packageName) || disabled.contains(source.packageName)) continue;
             try {
                 ApplicationInfo info = manager.getApplicationInfo(source.packageName, 0);
                 CharSequence label = info.loadLabel(manager);

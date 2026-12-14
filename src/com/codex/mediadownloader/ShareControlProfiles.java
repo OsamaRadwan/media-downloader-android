@@ -31,6 +31,10 @@ final class ShareControlProfiles {
         preferences.edit().putString(key(sourcePackage, screen), value).apply();
     }
 
+    void forget(String sourcePackage, ShareControlPolicy.Screen screen) {
+        preferences.edit().remove(key(sourcePackage, screen)).apply();
+    }
+
     void forget(String sourcePackage) {
         SharedPreferences.Editor edit = preferences.edit();
         for (String key : preferences.getAll().keySet())

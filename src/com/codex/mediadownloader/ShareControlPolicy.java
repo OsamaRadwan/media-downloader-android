@@ -43,6 +43,28 @@ final class ShareControlPolicy {
 
     private ShareControlPolicy() { }
 
+    /** A retained feed action can still be clickable behind a full-screen
+     * viewer. Never let it become the viewer's fallback or a learned hint. */
+    static boolean viewerShare(Screen screen, String id, String description, String text) {
+        if (screen != Screen.INSTAGRAM_REEL && screen != Screen.INSTAGRAM_STORY) return true;
+        if (!viewerOwner(screen, id)) return false;
+        String label = description.trim().isEmpty() ? text.trim() : description.trim();
+        if ("Share".equalsIgnoreCase(label) || equalsAny(label, "مشاركة", "分享")) return true;
+        if (screen == Screen.INSTAGRAM_REEL && id.contains(":id/clips_"))
+            return label.isEmpty() ? GenericSharePolicy.idScore(id) > 0 :
+                equalsAny(label, "Share reel", "Share video", "مشاركة الفيديو", "分享视频");
+        return screen == Screen.INSTAGRAM_STORY && id.endsWith(":id/toolbar_reshare_button") &&
+            "Share story".equalsIgnoreCase(label);
+    }
+
+    static boolean viewerOwner(Screen screen, String id) {
+        if (id.contains(":id/row_feed_") || id.endsWith(":id/sticky_header_list") ||
+            id.endsWith(":id/cta_container") || id.endsWith(":id/reels_tray_container")) return false;
+        if (screen == Screen.INSTAGRAM_REEL)
+            return !id.endsWith(":id/toolbar_reshare_button") && !id.endsWith(":id/reel_viewer_root");
+        return !id.contains(":id/clips_");
+    }
+
     static int score(Screen screen, Candidate candidate, int screenLeft, int screenTop,
                      int screenRight, int screenBottom, String preferredId) {
         if (!candidate.visible || candidate.right <= candidate.left ||
@@ -56,6 +78,7 @@ final class ShareControlPolicy {
             return 0;
         String description = candidate.description;
         String text = candidate.text;
+        if (!viewerShare(screen, candidate.viewId, description, text)) return 0;
         boolean plainShare = equalsAny(description, "Share", "مشاركة", "分享") ||
             equalsAny(text, "Share", "مشاركة", "分享");
         int base = 0;

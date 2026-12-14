@@ -65,6 +65,15 @@ final class GenericShareDetector {
             this.requiresPostKey = requiresPostKey;
         }
 
+        Result evidence() {
+            Result snapshot = new Result(status, count, selectorKind, selector, new Rect(sampleBounds),
+                new ArrayList<>(candidateBounds), new ArrayList<>(), new ArrayList<>(postKeys),
+                new ArrayList<>(selectorKeys), requiresPostKey);
+            snapshot.unverifiedCount = unverifiedCount;
+            snapshot.allActionsLabeled = allActionsLabeled;
+            return snapshot;
+        }
+
         boolean missingRequiredPostKey() {
             return requiresPostKey &&
                 !ShareScanTargets.completePostKeys(postKeys, count);
@@ -184,6 +193,15 @@ final class GenericShareDetector {
     private boolean redNoteVideoFeed;
 
     Result scan(AccessibilityNodeInfo root) {
+        try { return inspect(root); }
+        finally {
+            candidates.clear();
+            seenActions.clear();
+            labeledActions.clear();
+        }
+    }
+
+    private Result inspect(AccessibilityNodeInfo root) {
         if (root == null) return new Result("unavailable", 0, "", "", new Rect());
         Rect window = new Rect();
         root.getBoundsInScreen(window);
@@ -222,7 +240,7 @@ final class GenericShareDetector {
                 candidate.postKey = InstagramFeedPostIdentity.visiblePostKey(
                     root, candidate.actionNode);
         if (instagramReel) {
-            String postKey = InstagramReelPostIdentity.visibleCreatorCaption(root);
+            String postKey = InstagramReelPostIdentity.read(root).clue();
             for (Candidate candidate : candidates)
                 if ("com.instagram.android".equals(
                         string(candidate.actionNode.getPackageName())) &&

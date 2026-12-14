@@ -1,6 +1,7 @@
 package com.codex.mediadownloader;
 
 import android.content.Context;
+import android.content.ContentValues;
 import android.database.Cursor;
 import android.graphics.BitmapFactory;
 import android.media.ExifInterface;
@@ -93,6 +94,80 @@ final class SavedMedia {
         return "";
     }
 
+    /** A file manager can unlink a file before Android removes its index
+     * entry. Some Android 10 providers then return null on an exact-name
+     * insert. Reconcile only our own missing path on the transfer thread.
+     * Never overwrite a file or delete an existing MediaStore row. */
+    static Uri reserve(Context context, String name, String mime) throws java.io.IOException {
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+        values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/");
+        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        Uri uri = insert(context, values);
+        if (uri != null) return uri;
+        if (name != null && new File(name).getName().equals(name) && !name.contains("\\") &&
+            !name.equals(".") && !name.equals("..") && !name.isEmpty() &&
+            Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) {
+            File file = new File(Environment.getExternalStoragePublicDirectory(
+                Environment.DIRECTORY_DOWNLOADS), name);
+            if (!file.exists() && ownsIndexedName(context, name)) {
+                boolean scanned = scan(context, file);
+                if (scanned) uri = insert(context, values);
+                if (uri == null && !file.exists() && ownsIndexedName(context, name)) {
+                    // A stale index can outlive a scan. Let MediaStore allocate
+                    // a disambiguated name, just as it would for an existing file.
+                    values.put(MediaStore.MediaColumns.DISPLAY_NAME, alternative(context, name));
+                    uri = insert(context, values);
+                }
+                DiagnosticsStore.trace(context, "download.stale_index",
+                    "scan=" + scanned + " reserved=" + (uri != null));
+            }
+        }
+        if (uri == null) throw new java.io.IOException("Could not create file in Downloads");
+        return uri;
+    }
+
+    private static Uri insert(Context context, ContentValues values) {
+        try {
+            return context.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+        } catch (android.database.sqlite.SQLiteConstraintException conflict) {
+            return null;
+        }
+    }
+
+    private static String alternative(Context context, String name) {
+        int dot = name.lastIndexOf('.');
+        if (dot < 1) dot = name.length();
+        String stem = name.substring(0, dot), suffix = name.substring(dot);
+        // Older providers may retain more than one missing name. Read the
+        // matching names once, including rows left by a previous redownload.
+        java.util.Set<String> indexed = new java.util.HashSet<>();
+        try (Cursor cursor = context.getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                new String[]{MediaStore.MediaColumns.DISPLAY_NAME},
+                MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " +
+                MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?",
+                new String[]{Environment.DIRECTORY_DOWNLOADS + "/", stem + " (%)" + suffix}, null)) {
+            if (cursor != null) while (cursor.moveToNext()) indexed.add(cursor.getString(0));
+        } catch (RuntimeException unavailable) { /* Let MediaStore resolve a conflict. */ }
+        int number = 1;
+        String candidate;
+        do { candidate = stem + " (" + number++ + ")" + suffix; } while (indexed.contains(candidate));
+        return candidate;
+    }
+
+    private static boolean ownsIndexedName(Context context, String name) {
+        try (Cursor cursor = context.getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                new String[]{MediaStore.MediaColumns.OWNER_PACKAGE_NAME},
+                MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " +
+                MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " +
+                MediaStore.MediaColumns.IS_PENDING + "=0",
+                new String[]{name, Environment.DIRECTORY_DOWNLOADS + "/"}, null)) {
+            return cursor != null && cursor.getCount() == 1 && cursor.moveToFirst() &&
+                context.getPackageName().equals(cursor.getString(0));
+        } catch (RuntimeException unavailable) { return false; }
+    }
+
     private static boolean scanRestoredFile(Context context, String name) {
         if (name.contains("/") || name.contains("\\") || name.equals(".") || name.equals("..")) return false;
         File path = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), name);
@@ -100,6 +175,10 @@ final class SavedMedia {
         long now = SystemClock.elapsedRealtime();
         Long prior = lastScan.put(name, now);
         if (prior != null && now - prior < 60_000) return false;
+        return scan(context, path);
+    }
+
+    private static boolean scan(Context context, File path) {
         CountDownLatch scanned = new CountDownLatch(1);
         MediaScannerConnection.scanFile(context, new String[]{path.getAbsolutePath()}, null,
             (scannedPath, uri) -> scanned.countDown());

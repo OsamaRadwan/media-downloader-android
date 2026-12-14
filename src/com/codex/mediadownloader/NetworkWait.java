@@ -31,11 +31,13 @@ final class NetworkWait {
             } catch (RuntimeException unavailable) {
                 // Periodic checks still recover when callback registration is unavailable.
             }
-            while (!connected(manager)) {
-                synchronized (signal) {
-                    if (!connected(manager)) signal.wait(5000);
+            TransferPool.waitForNetwork(() -> {
+                while (!connected(manager)) {
+                    synchronized (signal) {
+                        if (!connected(manager)) signal.wait(5000);
+                    }
                 }
-            }
+            });
             return true;
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();

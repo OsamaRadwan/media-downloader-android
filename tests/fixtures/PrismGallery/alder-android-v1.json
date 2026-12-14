@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "profileId": "media.org.alder.photobook",
+  "revision": 1,
+  "package": "org.alder.photobook",
+  "name": "Alder Photos",
+  "minVersion": 0,
+  "maxVersion": 0,
+  "capabilities": [
+    "ACCESSIBLE_CONTROLS",
+    "COPY_LINK",
+    "READ_GRANT"
+  ],
+  "screens": [
+    {
+      "screen": "VIEWER",
+      "mediaType": "PHOTO",
+      "route": "SHARE_COPY",
+      "layout": "FIXED_VIEWER",
+      "media": "org.alder.photobook:id\/media",
+      "container": "",
+      "controls": [
+        {
+          "role": "SHARE",
+          "resource": "org.alder.photobook:id\/share",
+          "parent": "org.alder.photobook:id\/tools",
+          "method": "STATIC",
+          "fallback": "DYNAMIC",
+          "expect": "COPY"
+        },
+        {
+          "role": "COPY",
+          "resource": "org.alder.photobook:id\/copy_link",
+          "parent": "",
+          "method": "DYNAMIC",
+          "fallback": "DYNAMIC",
+          "expect": "PAYLOAD"
+        }
+      ],
+      "resolver": "SHARED_IMAGE",
+      "payload": "GRANTED_IMAGE",
+      "validation": "CURRENT_ITEM",
+      "recovery": "LIVE_OR_REPAIR"
+    }
+  ]
+}

@@ -1,0 +1,1161 @@
+{
+  "previous": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae",
+  "current": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+  "panel": "153c97c53fa18b23b02d112646b3d0b6ff5574addb989c715731dd89082bfbde",
+  "single": "1cfa7abeb2cbfe5600adc3049997ea5b1ec7e398064704af8c5ef0286e07bcdb",
+  "returnGuard": "a8981c3494a8bc2fd9fa9fc5fbbf349a0ac95f7c5072ff8401a0a236deadc45c",
+  "instrumented": "31a7760adc969273cdf885e515d5c70c0fa921d8e7a87a9217ee5f02b96567ec",
+  "rootCheck": "d92e78c88b841af11f87097f6f363d8221c68586b8f920392cce8ec56f9e1864",
+  "candidate": "e4fb87fb5481e67aafd71defc8976641a2858d287530902ca11a3900a6beb024",
+  "identity": "f6a73fb3668910d351fffed451e2454337eff275a751b84960d0505a476a213c",
+  "sourceCheckpoint": "4719e8b7ba94a807dad4aae3eaed79a9eaca611a",
+  "panelSource": "32cd60895e34a2198636e3facd6e93d1df7a765c",
+  "singleSource": "623def80eeddc0a8313eb90ab8f074e51420a1e2",
+  "identitySource": "c365af9e9e764161e5b8a0d1de0e43486d9131ac",
+  "candidateSource": "a8ee252d7d1689b3b930a2eac609c0b21acc54ef",
+  "apkBytes": 2075013,
+  "dex": "95b7265848f7b2f8573bc81d9c2dc974e23d6c44ad1ec169ee43a8241f340350",
+  "host": [
+    "ControlTargetingTest",
+    "ControlRequestTest",
+    "ControlNamesTest",
+    "ApplicationProfileTest",
+    "ProfileHistoryTest",
+    "SetupStatusTest",
+    "TransferPoolTest",
+    "ArchitectureBoundaryTest",
+    "TikTokFeedMotionGuardTest",
+    "InstagramPostMotionGuardTest",
+    "RedNotePostMotionGuardTest",
+    "ShareControlPolicyTest",
+    "ShareActionChooserTest",
+    "ShareActionHierarchyPolicyTest",
+    "LandscapeShareTargetTest",
+    "VisiblePostSelectionTest",
+    "GenericSharePolicyTest",
+    "RepresentativeVideoCardPolicyTest",
+    "PromptObstructionPolicyTest",
+    "ShareScanTargetsTest",
+    "InstagramFeedSharePolicyTest",
+    "ShareControlProfileValueTest",
+    "CrashDialogAppMatcherTest",
+    "CalibrationIntroPolicyTest",
+    "BoundedTreeWalkerTest",
+    "Download history query tests",
+    "Download retry policy",
+    "Download identity tests",
+    "Media file identity tests",
+    "Mp4SourceMetadataTest",
+    "DownloadFileNamesTest",
+    "PublicMediaWithoutDetailsTest",
+    "InstagramSilentAlbumTest",
+    "InstagramDashManifestTest",
+    "Instagram public browser media tests",
+    "PhotoRenditionTest",
+    "PhotoStreamProbeTest",
+    "PhotoSourceMetadataTest",
+    "HeicXmpMetadataTest",
+    "VideoQualityTest",
+    "VideoStreamProbeTest",
+    "Instagram album page tests",
+    "DiagnosticsFormatTest",
+    "DiagnosticsRetentionTest",
+    "DiagnosticsFilePrunerTest",
+    "DiagnosticsDailyLogTest",
+    "MediaRequestCookiesTest",
+    "MediaResponseLengthTest",
+    "RedNoteVideoPolicyTest",
+    "TikTokCreatorProfileTest",
+    "InstagramStoryCurrentTest",
+    "AlbumMediaPlanTest",
+    "SharedPostLinkTest"
+  ],
+  "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953",
+  "fixtureInitial": "a3b57e8a4000cab481cadd0f1a0437ed94d5deee18dc3fe78184b968d732ff3e",
+  "fixtureExpanded": "e5b0c3f39cc02e06b0df03855038439bb270f75f9226988c8a72fe3fc1fc4655",
+  "lindenSHA256": "e68ed5484ebef2dd4eed7c7a58321ed01b75b4476d79c89fcda290faf6d89659",
+  "phone": {
+    "unregistered": true,
+    "newFile": 35100,
+    "stoppedDuplicate": true,
+    "integrationRemoved": true,
+    "apkRemoved": true,
+    "checked": [
+      35100,
+      35101,
+      35102,
+      35103,
+      35105
+    ],
+    "after": {
+      "firstInstallTime": "2026-11-19 00:50:01",
+      "lastUpdateTime": "2026-12-14 01:03:44",
+      "versionCode": "83 minSdk=29 targetSdk=35",
+      "versionName": "2.1.0-dev",
+      "sha256": "e4fb87fb5481e67aafd71defc8976641a2858d287530902ca11a3900a6beb024"
+    },
+    "home": true,
+    "serviceBound": true,
+    "images": [
+      {
+        "case": "linden-A",
+        "job": 4415,
+        "opens": 1,
+        "method": "DYNAMIC",
+        "probes": 0,
+        "cold": true,
+        "item": 35100,
+        "width": 725,
+        "height": 706,
+        "bytes": 19286,
+        "sha256": "75c7492c9c4fe5a5c79c7f14e429e3862b362e538a0580606320a41e5e064caa"
+      },
+      {
+        "case": "linden-arabic",
+        "job": 4416,
+        "opens": 1,
+        "method": "DYNAMIC",
+        "probes": 0,
+        "cold": false,
+        "item": 35101,
+        "width": 726,
+        "height": 707,
+        "bytes": 19114,
+        "sha256": "988643f4ca8745bde88c6fe4f907f809d68e0c4b47b97d2ad27ff5da3085aeb8"
+      },
+      {
+        "case": "linden-growing",
+        "job": 4417,
+        "opens": 1,
+        "method": "DYNAMIC",
+        "probes": 0,
+        "cold": false,
+        "item": 35102,
+        "width": 727,
+        "height": 708,
+        "bytes": 20270,
+        "sha256": "9e67dcbe66cd18759480a1658cae1ccc217aa786fe3cb68ac3e83eea2c5096e4"
+      },
+      {
+        "case": "linden-arabic-growth",
+        "job": 4418,
+        "opens": 1,
+        "method": "DYNAMIC",
+        "probes": 1,
+        "cold": false,
+        "item": 35103,
+        "width": 728,
+        "height": 709,
+        "bytes": 19202,
+        "sha256": "61c40029d6af510b78822d56b6b37200e7524342f843b0125ed86f3585218d6c"
+      },
+      {
+        "case": "linden-recovered",
+        "job": 4419,
+        "opens": 1,
+        "method": "STATIC",
+        "probes": 2,
+        "cold": false,
+        "item": 35105,
+        "width": 730,
+        "height": 711,
+        "bytes": 19919,
+        "sha256": "6b762645bbae1596e5abed1b6f8c5ef5400aa2732a066be25cf59f597d5d34a1"
+      }
+    ]
+  },
+  "emulators": {
+    "menu-gallery35": {
+      "device": {
+        "getprop ro.product.manufacturer": "Google",
+        "getprop ro.product.model": "sdk_gphone64_x86_64",
+        "getprop ro.build.version.sdk": "35",
+        "getprop ro.product.cpu.abi": "x86_64",
+        "wm size": "Physical size: 1080x2400",
+        "wm density": "Physical density: 420",
+        "settings get system font_scale": "1.0",
+        "settings get secure navigation_mode": "2",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h914dp-normal-long-notround-nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navhidden-nonav-2400x1080-v35\r\nabi: x86_64,arm64-v8a"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-12 03:37:59",
+        "lastUpdateTime": "2026-12-14 00:55:09",
+        "sha256": "e4fb87fb5481e67aafd71defc8976641a2858d287530902ca11a3900a6beb024",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true
+    },
+    "menu-import35": {
+      "device": {
+        "getprop ro.product.manufacturer": "Google",
+        "getprop ro.product.model": "sdk_gphone64_x86_64",
+        "getprop ro.build.version.sdk": "35",
+        "getprop ro.product.cpu.abi": "x86_64",
+        "wm size": "Physical size: 1080x2400",
+        "wm density": "Physical density: 420",
+        "settings get system font_scale": "1.0",
+        "settings get secure navigation_mode": "2",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h914dp-normal-long-notround-nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navhidden-nonav-2400x1080-v35\r\nabi: x86_64,arm64-v8a"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-12 03:37:59",
+        "lastUpdateTime": "2026-12-14 00:55:09",
+        "sha256": "e4fb87fb5481e67aafd71defc8976641a2858d287530902ca11a3900a6beb024",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true,
+      "restart": {
+        "bootChanged": true,
+        "packageUnchanged": true,
+        "seconds": 23.8
+      },
+      "reread": {
+        "rereadImages": {
+          "menu-gallery35": 5,
+          "menu-import35": 5
+        },
+        "afterSHA256": "e4fb87fb5481e67aafd71defc8976641a2858d287530902ca11a3900a6beb024"
+      }
+    },
+    "check-gallery35": {
+      "device": {
+        "getprop ro.product.manufacturer": "Google",
+        "getprop ro.product.model": "sdk_gphone64_x86_64",
+        "getprop ro.build.version.sdk": "35",
+        "getprop ro.product.cpu.abi": "x86_64",
+        "wm size": "Physical size: 1080x2400",
+        "wm density": "Physical density: 420",
+        "settings get system font_scale": "1.0",
+        "settings get secure navigation_mode": "2",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h914dp-normal-long-notround-nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navhidden-nonav-2400x1080-v35\r\nabi: x86_64,arm64-v8a"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-12 03:37:59",
+        "lastUpdateTime": "2026-12-14 01:24:25",
+        "sha256": "f6a73fb3668910d351fffed451e2454337eff275a751b84960d0505a476a213c",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true,
+      "reread": {
+        "rereadImages": {
+          "check-gallery35": 5
+        },
+        "afterSHA256": "f6a73fb3668910d351fffed451e2454337eff275a751b84960d0505a476a213c"
+      }
+    },
+    "same-gallery35": {
+      "device": {
+        "getprop ro.product.manufacturer": "Google",
+        "getprop ro.product.model": "sdk_gphone64_x86_64",
+        "getprop ro.build.version.sdk": "35",
+        "getprop ro.product.cpu.abi": "x86_64",
+        "wm size": "Physical size: 1080x2400",
+        "wm density": "Physical density: 420",
+        "settings get system font_scale": "1.0",
+        "settings get secure navigation_mode": "2",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h914dp-normal-long-notround-nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navhidden-nonav-2400x1080-v35\r\nabi: x86_64,arm64-v8a"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-12 03:37:59",
+        "lastUpdateTime": "2026-12-14 01:33:32",
+        "sha256": "1cfa7abeb2cbfe5600adc3049997ea5b1ec7e398064704af8c5ef0286e07bcdb",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true
+    },
+    "finalcheck-gallery35": {
+      "device": {
+        "getprop ro.product.manufacturer": "Google",
+        "getprop ro.product.model": "sdk_gphone64_x86_64",
+        "getprop ro.build.version.sdk": "35",
+        "getprop ro.product.cpu.abi": "x86_64",
+        "wm size": "Physical size: 1080x2400",
+        "wm density": "Physical density: 420",
+        "settings get system font_scale": "1.0",
+        "settings get secure navigation_mode": "2",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h914dp-normal-long-notround-nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navhidden-nonav-2400x1080-v35\r\nabi: x86_64,arm64-v8a"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-12 03:37:59",
+        "lastUpdateTime": "2026-12-14 02:05:32",
+        "sha256": "153c97c53fa18b23b02d112646b3d0b6ff5574addb989c715731dd89082bfbde",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true,
+      "reread": {
+        "rereadImages": {
+          "finalcheck-gallery35": 5
+        },
+        "afterSHA256": "153c97c53fa18b23b02d112646b3d0b6ff5574addb989c715731dd89082bfbde"
+      }
+    },
+    "delivery-gallery35": {
+      "device": {
+        "getprop ro.product.manufacturer": "Google",
+        "getprop ro.product.model": "sdk_gphone64_x86_64",
+        "getprop ro.build.version.sdk": "35",
+        "getprop ro.product.cpu.abi": "x86_64",
+        "wm size": "Physical size: 1080x2400",
+        "wm density": "Physical density: 420",
+        "settings get system font_scale": "1.0",
+        "settings get secure navigation_mode": "2",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h914dp-normal-long-notround-nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navhidden-nonav-2400x1080-v35\r\nabi: x86_64,arm64-v8a"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-12 03:37:59",
+        "lastUpdateTime": "2026-12-14 02:36:40",
+        "sha256": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true
+    },
+    "delivery-import35": {
+      "device": {
+        "getprop ro.product.manufacturer": "Google",
+        "getprop ro.product.model": "sdk_gphone64_x86_64",
+        "getprop ro.build.version.sdk": "35",
+        "getprop ro.product.cpu.abi": "x86_64",
+        "wm size": "Physical size: 1080x2400",
+        "wm density": "Physical density: 420",
+        "settings get system font_scale": "1.0",
+        "settings get secure navigation_mode": "2",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h914dp-normal-long-notround-nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navhidden-nonav-2400x1080-v35\r\nabi: x86_64,arm64-v8a"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-12 03:37:59",
+        "lastUpdateTime": "2026-12-14 02:36:40",
+        "sha256": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true,
+      "restart": {
+        "bootChanged": true,
+        "packageUnchanged": true,
+        "seconds": 26.42
+      },
+      "reread": {
+        "rereadImages": {
+          "delivery-gallery35": 5,
+          "delivery-import35": 5,
+          "delivery-scale35": 99,
+          "delivery-settled35": 33
+        },
+        "afterSHA256": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464"
+      }
+    },
+    "delivery-import29": {
+      "device": {
+        "getprop ro.product.manufacturer": "unknown",
+        "getprop ro.product.model": "Android SDK built for x86",
+        "getprop ro.build.version.sdk": "29",
+        "getprop ro.product.cpu.abi": "x86",
+        "wm size": "Physical size: 720x1280",
+        "wm density": "Physical density: 320",
+        "settings get system font_scale": "null",
+        "settings get secure navigation_mode": "0",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw360dp-w360dp-h568dp-normal-notlong-notround-nowidecg-lowdr-port-notnight-xhdpi-finger-keysexposed-qwerty-navhidden-nonav-1184x720-v29\r\nabi: x86"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-13 22:06:23",
+        "lastUpdateTime": "2026-12-14 02:27:32",
+        "sha256": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true,
+      "restart": {
+        "bootChanged": true,
+        "packageUnchanged": true,
+        "seconds": 17.92
+      },
+      "reread": {
+        "rereadImages": {
+          "delivery-import29": 5,
+          "delivery-scale29": 99,
+          "delivery-settled29": 33,
+          "delivery-anchor29": 32,
+          "delivery-dynamic29": 32,
+          "delivery-mixed29": 36,
+          "delivery-recovery29": 35,
+          "delivery-toolbar29": 64,
+          "delivery-toolbarsettled29": 64,
+          "delivery-coldanchor29": 30,
+          "delivery-colddynamic29": 30,
+          "delivery-coldstatic29": 30,
+          "delivery-barfade29": 64,
+          "delivery-barearly29": 64
+        },
+        "afterSHA256": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+        "contentSHA256": "20749f2b7f341ebbb26171d6810ff9932c0b1769cd0087cf4c93e44056c7860d"
+      }
+    },
+    "roundtrip-gallery35": {
+      "device": {
+        "getprop ro.product.manufacturer": "Google",
+        "getprop ro.product.model": "sdk_gphone64_x86_64",
+        "getprop ro.build.version.sdk": "35",
+        "getprop ro.product.cpu.abi": "x86_64",
+        "wm size": "Physical size: 1080x2400",
+        "wm density": "Physical density: 420",
+        "settings get system font_scale": "1.0",
+        "settings get secure navigation_mode": "2",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h914dp-normal-long-notround-nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navhidden-nonav-2400x1080-v35\r\nabi: x86_64,arm64-v8a"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-12 03:37:59",
+        "lastUpdateTime": "2026-12-14 04:55:10",
+        "sha256": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true,
+      "reread": {
+        "rereadImages": {
+          "roundtrip-gallery35": 5
+        },
+        "afterSHA256": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+        "contentSHA256": "8940d8cf22a737361882fddc5d3ec906b111a0963ea3308cf3354248caaee4a9",
+        "onDeviceProfile": "2e1a96272e7a970e2dd46577aeddacd0faeffeb948d7db9754aca0aa1dfb9d18"
+      }
+    },
+    "roundtrip-import29": {
+      "device": {
+        "getprop ro.product.manufacturer": "unknown",
+        "getprop ro.product.model": "Android SDK built for x86",
+        "getprop ro.build.version.sdk": "29",
+        "getprop ro.product.cpu.abi": "x86",
+        "wm size": "Physical size: 720x1280",
+        "wm density": "Physical density: 320",
+        "settings get system font_scale": "null",
+        "settings get secure navigation_mode": "0",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw360dp-w360dp-h568dp-normal-notlong-notround-nowidecg-lowdr-port-notnight-xhdpi-finger-keysexposed-qwerty-navhidden-nonav-1184x720-v29\r\nabi: x86"
+      },
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-13 22:06:23",
+        "lastUpdateTime": "2026-12-14 04:00:17",
+        "sha256": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "afterMatches": true,
+      "restart": {
+        "bootChanged": true,
+        "packageUnchanged": true,
+        "seconds": 20.41
+      },
+      "reread": {
+        "rereadImages": {
+          "roundtrip-import29": 5
+        },
+        "afterSHA256": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+        "contentSHA256": "0285f8d05371df7df1c01091cf43f6002602681eea9a64006f205650ece3c3d0",
+        "onDeviceProfile": "2e1a96272e7a970e2dd46577aeddacd0faeffeb948d7db9754aca0aa1dfb9d18"
+      }
+    }
+  },
+  "totals": {
+    "previous": {
+      "captures": 37,
+      "targets": 81,
+      "results": {
+        "active": 26,
+        "ambiguous_target": 7,
+        "target_obscured": 4
+      },
+      "wrong": 0
+    },
+    "candidate": {
+      "captures": 124,
+      "targets": 230,
+      "results": {
+        "accepted": 24,
+        "active": 29,
+        "ambiguous_target": 19,
+        "media_changed": 10,
+        "missing_control": 10,
+        "target_obscured": 32
+      },
+      "wrong": 0
+    },
+    "identity": {
+      "captures": 33,
+      "targets": 62,
+      "results": {
+        "accepted": 11,
+        "active": 3,
+        "ambiguous_target": 8,
+        "media_changed": 8,
+        "missing_control": 2,
+        "target_obscured": 1
+      },
+      "wrong": 0
+    },
+    "single": {
+      "captures": 128,
+      "targets": 275,
+      "results": {
+        "accepted": 36,
+        "active": 32,
+        "ambiguous_target": 24,
+        "media_changed": 21,
+        "missing_control": 11,
+        "target_obscured": 1,
+        "unexpected_window": 3
+      },
+      "wrong": 0
+    },
+    "returnGuard": {
+      "captures": 5,
+      "targets": 11,
+      "results": {
+        "accepted": 2,
+        "media_changed": 3
+      },
+      "wrong": 0
+    },
+    "instrumented": {
+      "captures": 7,
+      "targets": 16,
+      "results": {
+        "accepted": 5,
+        "media_changed": 2
+      },
+      "wrong": 0
+    },
+    "rootCheck": {
+      "captures": 12,
+      "targets": 29,
+      "results": {
+        "accepted": 6,
+        "ambiguous_target": 2,
+        "media_changed": 4
+      },
+      "wrong": 0
+    },
+    "panel": {
+      "captures": 143,
+      "targets": 332,
+      "results": {
+        "accepted": 41,
+        "active": 32,
+        "ambiguous_target": 30,
+        "media_changed": 29,
+        "missing_control": 11
+      },
+      "wrong": 0
+    },
+    "current": {
+      "captures": 1337,
+      "targets": 2957,
+      "results": {
+        "accepted": 895,
+        "active": 309,
+        "ambiguous_target": 60,
+        "media_changed": 50,
+        "missing_control": 22,
+        "resolver_required": 1
+      },
+      "wrong": 0
+    }
+  },
+  "applications": {
+    "InstagramColumnsFixture.apk": "79e4ec05d335a53fcff490c9b707a33a9fe6362189666651f930326247d54b80",
+    "org.birch.collection.apk": "629c5b207dde1a3e8e2e375b3db6611648168fe99ef374dc0345f89f8903534c",
+    "org.linden.frames.apk": "e68ed5484ebef2dd4eed7c7a58321ed01b75b4476d79c89fcda290faf6d89659",
+    "RedNoteWindowFixture.apk": "930ddad0470a9864ae53b2106594c6d64ef974b549867ca46ca6cc9323e9766f",
+    "reelReturn": "c9c1cdd54e1c6bc4d68f80d76465cee1000fe1a02b4fc158f3be366f7841a602",
+    "reelIdentity": "0c95ae96f1969d93e22393c9fbf0a2b2933bc60b94297bc24f4cfc94d6b075b4",
+    "noteInsets": "65bfdcfb14ac7f95c9f9fd876578616d50275f3da13092aa98101ef46dfc221f",
+    "alder": "26e877e82b27a7933c2cd9eba6926dc090ab8e48808858803455d95ae2c42932",
+    "cedar": "b33d55594a526dfd249bf566a3aaebdb6ca68e4b3afb843707f15254deced017",
+    "river": "f8ff97bfdd00ac092a02a49059c0c8b0473e39aa73002193751411ac36b8580a",
+    "panelMenu": "cfd8063409c1669f81d01922d5d70dfd38c37f0a8a53f64b4ca7637d4e3829a6",
+    "singleMenu": "3d390478f0d3d115a246ae6f77d6a51b0a98c1f1cb13e890f2bd6d527850f06f"
+  },
+  "portable": {
+    "linden": "8df006dbda0fa6bc39eeced968d6deb22bf7a7f4fa152e4d8a0d0d19605283f9",
+    "birch": "b2fbdb6000d819cffab7bc8940070a205fd53916b2ad8732c4a23e669ab382fe",
+    "river": "664a63d5e1986bb1615f8aed4805dea5b6db636493f6be30f431b679a905365a",
+    "cedar": "1d8bcc263e9bb5953a81f9679d7d8f940cc121d5605915df11fb04ca2dea4d6d",
+    "alder": "5f2e5cb5f9fc18535176fb2cf550fc04bb8c55898345cc39186530852538fb0e",
+    "alder-android": "2e1a96272e7a970e2dd46577aeddacd0faeffeb948d7db9754aca0aa1dfb9d18"
+  },
+  "earlyRejection": {
+    "reelReturnChanged": {
+      "closeToRejectionMs": 131,
+      "closeToReturnMs": 566
+    },
+    "reelReturning": {
+      "closeToRejectionMs": 165,
+      "closeToReturnMs": 555
+    },
+    "reelReturnWrong": {
+      "closeToRejectionMs": 202,
+      "closeToReturnMs": 565
+    },
+    "reelUnavailable": {
+      "closeToRejectionMs": 70,
+      "closeToReturnMs": null
+    }
+  },
+  "reelReturn": {
+    "API35": {
+      "reelReturnChanged": {
+        "closeToDecisionMs": 771,
+        "closeToReturnMs": 554
+      },
+      "reelReturning": {
+        "closeToDecisionMs": 676,
+        "closeToReturnMs": 566
+      },
+      "reelReturnWrong": {
+        "closeToDecisionMs": 793,
+        "closeToReturnMs": 567
+      },
+      "reelUnavailable": {
+        "closeToDecisionMs": 1486,
+        "closeToReturnMs": null
+      }
+    },
+    "API29": {
+      "reelReturnChanged": {
+        "closeToDecisionMs": 761,
+        "closeToReturnMs": 552
+      },
+      "reelReturning": {
+        "closeToDecisionMs": 684,
+        "closeToReturnMs": 552
+      },
+      "reelReturnWrong": {
+        "closeToDecisionMs": 663,
+        "closeToReturnMs": 553
+      },
+      "reelUnavailable": {
+        "closeToDecisionMs": 1499,
+        "closeToReturnMs": null
+      }
+    }
+  },
+  "priorTestOnlyResults": {
+    "api35": {
+      "v1": [
+        "calibration",
+        "columns",
+        "feed",
+        "labels",
+        "noClueReturn",
+        "portrait",
+        "recommendation",
+        "scope",
+        "sheet"
+      ],
+      "v2": [
+        "calibration",
+        "columns",
+        "feed",
+        "labels",
+        "noClueReturn",
+        "portrait",
+        "recommendation",
+        "scope",
+        "sheet",
+        "upgrade"
+      ],
+      "acrossUpdate": [
+        "boundary=before_commit",
+        "boundary=after_commit_before_ack",
+        "boundary=partial_profile",
+        "boundary=profile_commit",
+        "result=passed job=6700 replays=3 extraTransfers=0",
+        "result=passed active=1 staged=2 lazyReads=1 removed=true"
+      ],
+      "sameVersion": [
+        "boundary=before_commit",
+        "boundary=after_commit_before_ack",
+        "result=passed job=6700 replays=3 extraTransfers=0",
+        "boundary=partial_profile",
+        "boundary=profile_commit",
+        "result=passed active=1 staged=2 lazyReads=1 removed=true"
+      ],
+      "media": [
+        "movie2=128x96 video/avc audio/mp4a-latm",
+        "movie3=192x144 video/avc source-silent",
+        "result=passed PNG + muxed + source-silent, retry=2, changed child rejected"
+      ]
+    }
+  },
+  "priorTestApks": {
+    "MixedShareFixture": "d981ed8d278cbd6e55c0e47f20ea48e338c5342351a3cd1015e81eca42179080",
+    "PostWindowCheck": "7ae13dbcda72b647eeeeacf081e516277f2c831c34030ba8c24a2260d282c6a1",
+    "RegistryBench": "cf91456e3789e540dadea35ac8ac1f4fd7780501d1d3071148ca974f91b8d2fd",
+    "Upgrade": "0a7f3423065dc21161ecb0259ecf3942ab7b9b6ab1be6ccca98b0b9065a89172"
+  },
+  "testApks": {
+    "MixedShareFixture": "d981ed8d278cbd6e55c0e47f20ea48e338c5342351a3cd1015e81eca42179080",
+    "PostWindowCheck": "6d2c76170780e9c18ef4f3a8e32c7d33129a9323721de8fb0f49722d1c2867ba",
+    "RegistryBench": "cf91456e3789e540dadea35ac8ac1f4fd7780501d1d3071148ca974f91b8d2fd",
+    "Upgrade": "a70926c089bcca8e207d93dee325fa954a47ce892fecf617e2759895ee18abac"
+  },
+  "testOnlyResults": {
+    "api35": {
+      "v1": [
+        "calibration",
+        "columns",
+        "feed",
+        "labels",
+        "noClueReturn",
+        "portrait",
+        "recommendation",
+        "scope",
+        "sheet"
+      ],
+      "v2": [
+        "calibration",
+        "columns",
+        "feed",
+        "labels",
+        "noClueReturn",
+        "portrait",
+        "recommendation",
+        "scope",
+        "sheet",
+        "upgrade"
+      ],
+      "acrossUpdate": [
+        "boundary=before_commit",
+        "boundary=after_commit_before_ack",
+        "boundary=partial_profile",
+        "boundary=profile_commit",
+        "result=passed job=6700 replays=3 extraTransfers=0",
+        "result=passed active=1 staged=2 lazyReads=1 removed=true"
+      ],
+      "sameVersion": [
+        "boundary=before_commit",
+        "boundary=after_commit_before_ack",
+        "result=passed job=6700 replays=3 extraTransfers=0",
+        "boundary=partial_profile",
+        "boundary=profile_commit",
+        "result=passed active=1 staged=2 lazyReads=1 removed=true"
+      ],
+      "media": [
+        "movie2=128x96 video/avc audio/mp4a-latm",
+        "movie3=192x144 video/avc source-silent",
+        "result=passed PNG + muxed + source-silent, retry=2, changed child rejected"
+      ]
+    },
+    "api29": {
+      "v1": [
+        "calibration",
+        "columns",
+        "feed",
+        "labels",
+        "noClueReturn",
+        "portrait",
+        "recommendation",
+        "scope",
+        "sheet"
+      ],
+      "v2": [
+        "calibration",
+        "columns",
+        "feed",
+        "labels",
+        "noClueReturn",
+        "portrait",
+        "recommendation",
+        "scope",
+        "sheet",
+        "upgrade"
+      ],
+      "acrossUpdate": [
+        "boundary=before_commit",
+        "boundary=after_commit_before_ack",
+        "boundary=partial_profile",
+        "boundary=profile_commit",
+        "result=passed job=6700 replays=3 extraTransfers=0",
+        "result=passed active=1 staged=2 lazyReads=1 removed=true"
+      ],
+      "sameVersion": [
+        "boundary=before_commit",
+        "boundary=after_commit_before_ack",
+        "result=passed job=6700 replays=3 extraTransfers=0",
+        "boundary=partial_profile",
+        "boundary=profile_commit",
+        "result=passed active=1 staged=2 lazyReads=1 removed=true"
+      ],
+      "media": [
+        "movie2=128x96 video/avc audio/mp4a-latm",
+        "movie3=192x144 video/avc source-silent",
+        "result=passed PNG + muxed + source-silent, retry=2, changed child rejected"
+      ]
+    }
+  },
+  "gfx": {
+    "API35": {
+      "fixture": {
+        "frames": 685,
+        "janky": 213,
+        "median": 23,
+        "p95": 48,
+        "missed": 44
+      },
+      "downloader": {
+        "frames": 1474,
+        "janky": 602,
+        "median": 27,
+        "p95": 73,
+        "missed": 224
+      }
+    },
+    "API29": {
+      "fixture": {
+        "frames": 183,
+        "janky": 50,
+        "median": 10,
+        "p95": 48,
+        "missed": 9
+      },
+      "downloader": {
+        "frames": 1770,
+        "janky": 749,
+        "median": 14,
+        "p95": 42,
+        "missed": 123
+      }
+    }
+  },
+  "scaling": {
+    "API35": [
+      {
+        "registry": "profiles=0 indexEntries=1 n=31 unrelatedReads=0 startupUs=88/444 coldUs=195/1607 lookupUs=8/22 warmNs=689/1208",
+        "profiles": 0,
+        "startMs": 540,
+        "pssBeforeKiB": 37885,
+        "idleWall": 8.12,
+        "idleCPUms": 20.0,
+        "idleTargets": 0,
+        "errors": [],
+        "captureWall": 111.14,
+        "captureCPUms": 5380.0,
+        "pssAfterKiB": 36626
+      },
+      {
+        "registry": "profiles=10 indexEntries=11 n=31 unrelatedReads=0 startupUs=82/358 coldUs=149/516 lookupUs=7/39 warmNs=694/1073",
+        "profiles": 10,
+        "startMs": 792,
+        "pssBeforeKiB": 41106,
+        "idleWall": 8.28,
+        "idleCPUms": 0.0,
+        "idleTargets": 0,
+        "errors": [],
+        "captureWall": 106.58,
+        "captureCPUms": 5780.0,
+        "pssAfterKiB": 37422
+      },
+      {
+        "registry": "profiles=100 indexEntries=101 n=31 unrelatedReads=0 startupUs=325/505 coldUs=148/244 lookupUs=5/13 warmNs=598/876",
+        "profiles": 100,
+        "startMs": 589,
+        "pssBeforeKiB": 42152,
+        "idleWall": 8.25,
+        "idleCPUms": 0.0,
+        "idleTargets": 0,
+        "errors": [],
+        "captureWall": 101.06,
+        "captureCPUms": 5720.0,
+        "pssAfterKiB": 36175
+      }
+    ],
+    "API29": [
+      {
+        "registry": "profiles=0 indexEntries=2 n=31 unrelatedReads=0 startupUs=75/214 coldUs=322/2607 lookupUs=115/730 warmNs=1736/20896",
+        "profiles": 0,
+        "startMs": 589,
+        "pssBeforeKiB": 31221,
+        "idleWall": 8.08,
+        "idleCPUms": 0.0,
+        "idleTargets": 0,
+        "errors": [],
+        "captureWall": 79.52,
+        "captureCPUms": 5230.0,
+        "pssAfterKiB": 37782
+      },
+      {
+        "registry": "profiles=10 indexEntries=12 n=31 unrelatedReads=0 startupUs=116/250 coldUs=247/549 lookupUs=177/753 warmNs=1758/3920",
+        "profiles": 10,
+        "startMs": 618,
+        "pssBeforeKiB": 28911,
+        "idleWall": 8.12,
+        "idleCPUms": 0.0,
+        "idleTargets": 0,
+        "errors": [],
+        "captureWall": 81.7,
+        "captureCPUms": 5370.0,
+        "pssAfterKiB": 35826
+      },
+      {
+        "registry": "profiles=100 indexEntries=102 n=31 unrelatedReads=0 startupUs=274/678 coldUs=129/470 lookupUs=93/135 warmNs=407/2509",
+        "profiles": 100,
+        "startMs": 619,
+        "pssBeforeKiB": 26138,
+        "idleWall": 8.11,
+        "idleCPUms": 10.0,
+        "idleTargets": 0,
+        "errors": [],
+        "captureWall": 83.62,
+        "captureCPUms": 5610.0,
+        "pssAfterKiB": 34529
+      }
+    ]
+  },
+  "bars": {
+    "behind-bar": {
+      "top": 136,
+      "shareY": 79
+    },
+    "inset": {
+      "top": 136,
+      "shareY": 215
+    }
+  },
+  "originalLayouts": {
+    "reel": {
+      "windows": [
+        [
+          "TYPE_SYSTEM",
+          "0, 0 - 1080, 136"
+        ],
+        [
+          "TYPE_SYSTEM",
+          "16, 1009 - 142, 1135"
+        ],
+        [
+          "TYPE_APPLICATION",
+          "0, 0 - 1080, 2400"
+        ]
+      ],
+      "bounds": [
+        [
+          "clips_viewer_view_pager",
+          "[0,0][1080,2400]"
+        ],
+        [
+          "clips_author_username",
+          "[426,0][653,51]"
+        ],
+        [
+          "clips_caption_component",
+          "[18,1174][1062,1225]"
+        ],
+        [
+          "row_feed_button_share",
+          "[0,2274][231,2400]"
+        ],
+        [
+          "clips_viewer_share_button",
+          "[922,2198][1062,2312]"
+        ]
+      ]
+    },
+    "tray": {
+      "windows": [
+        [
+          "TYPE_SYSTEM",
+          "0, 0 - 2400, 74"
+        ],
+        [
+          "TYPE_SYSTEM",
+          "152, 486 - 278, 612"
+        ],
+        [
+          "TYPE_APPLICATION",
+          "0, 0 - 2400, 1080"
+        ]
+      ],
+      "bounds": [
+        [
+          "row_feed_button_share",
+          "[12,861][412,969]"
+        ],
+        [
+          "row_feed_button_share",
+          "[1212,861][1612,969]"
+        ]
+      ]
+    },
+    "note": {
+      "windows": [
+        [
+          "TYPE_SYSTEM",
+          "0, 0 - 1080, 136"
+        ],
+        [
+          "TYPE_SYSTEM",
+          "938, 1249 - 1064, 1375"
+        ],
+        [
+          "TYPE_APPLICATION",
+          "0, 0 - 1080, 2400"
+        ]
+      ],
+      "bounds": [
+        [
+          "matrixNickNameView",
+          "[0,0][823,158]"
+        ],
+        [
+          "navBarShareBtn",
+          "[823,0][1080,158]"
+        ]
+      ]
+    }
+  },
+  "sessions": {
+    "first": {
+      "device": "API35",
+      "renderer": "Host GLES / Intel Iris Xe",
+      "cores": 2,
+      "ramMiB": 2560,
+      "readOnly": true,
+      "apk": "153c97c53fa18b23b02d112646b3d0b6ff5574addb989c715731dd89082bfbde",
+      "casesBeforeHostInterruption": 30,
+      "casesMissingAtInterruption": 11,
+      "reason": "Windows commit exhaustion during the next fixture launch, prior to a downloader capture. ADB temporarily disconnected. APK digest and all five file contents checked after reconnect.",
+      "diskUnchanged": true
+    },
+    "continued": {
+      "device": "API35",
+      "renderer": "Host GLES / Intel Iris Xe, Vulkan disabled",
+      "cores": 2,
+      "ramRequestedMiB": 1536,
+      "ramMiB": 2560,
+      "readOnly": true,
+      "apk": "153c97c53fa18b23b02d112646b3d0b6ff5574addb989c715731dd89082bfbde",
+      "diskUnchanged": true
+    },
+    "updated": {
+      "device": "API35",
+      "renderer": "Host GLES / Intel Iris Xe, Vulkan disabled",
+      "cores": 2,
+      "ramRequestedMiB": 1536,
+      "ramMiB": 2560,
+      "readOnly": true,
+      "apk": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+      "diskUnchanged": true
+    },
+    "minimum": {
+      "device": "API29",
+      "renderer": "SwiftShader",
+      "cores": 2,
+      "ramMiB": 2048,
+      "readOnly": true,
+      "apk": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+      "priorCheck": {
+        "rereadImages": {
+          "fix-accept29": 5,
+          "fix-anchor29": 32,
+          "fix-both29": 14,
+          "fix-display29": 6,
+          "fix-feed29": 4,
+          "fix-import29": 5,
+          "fix-matched29": 32,
+          "fix-repeat29": 32,
+          "fix-rotate29": 2,
+          "fix-tiles29": 6,
+          "fix-variants29": 9
+        },
+        "afterSHA256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae"
+      },
+      "setupInterruption": {
+        "package": "com.android.systemui",
+        "reason": "BOOT_COMPLETED",
+        "thread": "ImageWallpaper",
+        "alerts": 2,
+        "stage": "before import",
+        "identityUnchanged": true
+      },
+      "afterUpdate": {
+        "rereadImages": {
+          "fix-accept29": 5,
+          "fix-anchor29": 32,
+          "fix-both29": 14,
+          "fix-display29": 6,
+          "fix-feed29": 4,
+          "fix-import29": 5,
+          "fix-matched29": 32,
+          "fix-repeat29": 32,
+          "fix-rotate29": 2,
+          "fix-tiles29": 6,
+          "fix-variants29": 9
+        },
+        "afterSHA256": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+        "contentSHA256": "6a39f079e5b9f64921492d36d7488f9c4e37fc9f5ca2b8644ef75fb2de516cd9",
+        "baseline": {
+          "versionCode": "83 minSdk=29 targetSdk=35",
+          "versionName": "2.1.0-dev",
+          "firstInstallTime": "2026-12-13 22:06:23",
+          "lastUpdateTime": "2026-12-13 22:14:40",
+          "sha256": "12fc9534038b23d18fe0241b6e6e757679b507d58513c97e2f161f08adf486ae",
+          "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+        }
+      },
+      "diskUnchanged": true
+    },
+    "raw35": {
+      "apk": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+      "device": "API35",
+      "readOnly": true,
+      "diskUnchanged": true
+    },
+    "raw29": {
+      "apk": "a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464",
+      "device": "API29",
+      "readOnly": true,
+      "diskUnchanged": true
+    }
+  },
+  "barFadeFixture": "52c77cee85968cb9e5e0d994b34ae96a0c11c2d51fd2efe5a1cb5d8fb92b5ac5",
+  "directAndroid": {
+    "source": {
+      "android": "2e1a96272e7a970e2dd46577aeddacd0faeffeb948d7db9754aca0aa1dfb9d18",
+      "host": "2e1a96272e7a970e2dd46577aeddacd0faeffeb948d7db9754aca0aa1dfb9d18",
+      "bytes": 1119
+    },
+    "target": {
+      "android": "2e1a96272e7a970e2dd46577aeddacd0faeffeb948d7db9754aca0aa1dfb9d18",
+      "host": "2e1a96272e7a970e2dd46577aeddacd0faeffeb948d7db9754aca0aa1dfb9d18",
+      "bytes": 1119
+    }
+  },
+  "driverGaps": [
+    {
+      "run": "finalcheck-social35",
+      "case": "player",
+      "evidence": "No completed capture recorded at the first driver press",
+      "verifiedRun": "finalcheck-landscape35"
+    },
+    {
+      "run": "finalcheck-single-rtl35",
+      "case": "storySinglePartial",
+      "evidence": "Press feedback without a completed capture",
+      "verifiedRun": "finalcheck-ready35"
+    }
+  ]
+}

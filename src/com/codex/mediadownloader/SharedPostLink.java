@@ -25,6 +25,25 @@ final class SharedPostLink {
         return selected;
     }
 
+    /** Allows a distinct resolver-required result during setup. Unknown URLs
+     * never leave the device or reach the download service. */
+    static String singleHttps(String text) {
+        if (text == null || text.length() > MAX_TEXT_LENGTH) return null;
+        Matcher links = URL.matcher(text);
+        String result = null;
+        while (links.find()) {
+            String next = links.group().replaceAll("[),.;!?]+$", "");
+            if (result != null && !result.equals(next)) return null;
+            try {
+                URI uri = new URI(next);
+                if (uri.getHost() == null || uri.getRawUserInfo() != null || uri.getPort() != -1 ||
+                    uri.getPath() == null || uri.getPath().length() < 2) return null;
+            } catch (Exception invalid) { return null; }
+            result = next;
+        }
+        return result;
+    }
+
     private static boolean supported(String value) {
         try {
             URI uri = new URI(value);

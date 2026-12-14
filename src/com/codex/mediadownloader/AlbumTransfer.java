@@ -6,7 +6,6 @@ import android.database.Cursor;
 import android.graphics.BitmapFactory;
 import androidx.exifinterface.media.ExifInterface;
 import android.net.Uri;
-import android.os.Environment;
 import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.util.Log;
@@ -101,8 +100,9 @@ final class AlbumTransfer {
                         Selection selection = selectBest(context, result, entry, candidate, progress, firstFile, secondFile);
                         PhotoFile image = selection.image;
                         File selected = selection.file;
-                        if ("image/jpeg".equals(image.mime) || "image/png".equals(image.mime) ||
-                            "image/webp".equals(image.mime) || "image/heic".equals(image.mime))
+                        if (!SharedImageAccess.PLATFORM.equals(result.platform) &&
+                            ("image/jpeg".equals(image.mime) || "image/png".equals(image.mime) ||
+                            "image/webp".equals(image.mime) || "image/heic".equals(image.mime)))
                             tagPhoto(context, selected, result, entry.sourceUrl,
                                 image.mime, image.width, image.height);
                         String name = fileName(result, entry, item.index, image.extension);
@@ -144,6 +144,8 @@ final class AlbumTransfer {
     static Selection selectBest(Context context, StreamResolver.Result result, DownloadStore.Entry entry,
                                 StreamResolver.PhotoCandidate candidate, Progress progress,
                                 File firstFile, File secondFile) throws Exception {
+        if (SharedImageAccess.PLATFORM.equals(result.platform))
+            return SharedImageAccess.read(context, entry, firstFile, progress);
         PhotoStreamProbe.Plan plan = PhotoStreamProbe.plan(candidate, result.platform,
             result.pageUrl, result.cookies);
         DiagnosticsStore.trace(context, "album.preflight", "job=" + entry.id +
@@ -461,13 +463,7 @@ final class AlbumTransfer {
     }
 
     private static Saved save(Context context, File file, String name, String mime) throws Exception {
-        ContentValues values = new ContentValues();
-        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-        values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-        values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/");
-        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-        Uri uri = context.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-        if (uri == null) throw new Exception("Could not create photo in Downloads");
+        Uri uri = SavedMedia.reserve(context, name, mime);
         try {
             try (InputStream input = new FileInputStream(file);
                  OutputStream output = context.getContentResolver().openOutputStream(uri)) {

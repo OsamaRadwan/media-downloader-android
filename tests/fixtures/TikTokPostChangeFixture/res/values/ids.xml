@@ -8,4 +8,5 @@
     <item type="id" name="player_view" />
     <item type="id" name="vp_story_immersive_feed" />
     <item type="id" name="vp_story_collection" />
+    <item type="id" name="share_actions" />
 </resources>

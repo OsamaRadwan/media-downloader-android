@@ -30,6 +30,12 @@ public final class ArchitectureBoundaryTest {
         check(OverlayOption.ICON_STYLE.validate(4) == 4, "Custom icon style is available");
         check(OverlayOption.ICON_STYLE.validate(99) == 4, "Icon style is bounded");
         check(OverlayOption.ARROW_COLOR.validate(0x00112233) == 0xff112233, "Opaque stored color");
+        check(OverlayGeometry.paneY(0, 558, 96, 50) == 231, "Top pane");
+        check(OverlayGeometry.paneY(578, 1136, 96, 50) == 809, "Bottom pane");
+        check(OverlayGeometry.paneY(578, 1136, 96, 99) == 1040, "Stay above navigation");
+        check(OverlayGeometry.paneX(0, 530, 96, 15, true) == 419, "Right of left pane");
+        check(OverlayGeometry.paneX(550, 1080, 96, 15, false) == 565, "Left of right pane");
+        check(OverlayGeometry.paneX(300, 450, 96, 90, true) == 300, "Clamp oversized padding");
         check(OverlayGeometry.horizontal(2400, 240, 2160, 133, 18, true) == 2178,
             "Right button uses the pillarbox beside a 16:9 video");
         check(OverlayGeometry.horizontal(2400, 0, 2400, 133, 18, true) == 2249,

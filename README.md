@@ -2,13 +2,15 @@
 
 Save videos, photos, and albums from TikTok, Instagram, and RedNote to Android’s Downloads folder. Tap the floating arrow on a post, or send its link to Media Downloader through the Android Share menu.
 
-**[Download v2.0.0 APK](https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.0.0/MediaDownloader-v2.0.0.apk)** · [Release notes](docs/releases/v2.0.0.md) · [All versions](https://osamaradwan.github.io/media-downloader-android/) · [SHA-256](https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.0.0/MediaDownloader-v2.0.0.apk.sha256)
+**[Download v2.1.0 APK](https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.1.0/MediaDownloader-v2.1.0.apk)** · [Release notes](docs/releases/v2.1.0.md) · [All versions](https://osamaradwan.github.io/media-downloader-android/) · [SHA-256](https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.1.0/MediaDownloader-v2.1.0.apk.sha256)
 
-## What’s new in 2.0
+## What’s new in 2.1
 
-Calibrate Share controls on your phone, save just the TikTok Story tab you’re viewing, and choose the right post more reliably in scrolling feeds. The first-launch guide lets you start calibration or skip it. Open **Settings → Detection** anytime to review, reset, or rescan one app or all apps. Detection can check Share controls in other social apps without enabling downloads from them.
+Open **Settings → Applications → Add application** to set up a compatible app on your phone. Choose the screen type, open a new item, then tap the arrow to verify a real download. Export a profile to reuse the setup on another device. Each phone checks controls and learns its own positions.
 
-**Change from v1.68** — One tap saves just the visible TikTok Story photo or video. Tap again on a different tab to save it.
+Share buttons in scrolling feeds are matched to the current post. Fixed buttons can reuse a position after a live check. This release also improves Copy link on TikTok Stories, checks which Instagram Reel returns after sharing, and handles a Share sheet that stays open on RedNote.
+
+Adding an app requires a supported link or a readable shared image. Imported profiles must define at least one screen. See [setup and compatibility](FEATURES.md#adding-another-source-application) and the [verification report](docs/CR-013-REPORT.md).
 
 ## Get started
 

@@ -1,0 +1,28 @@
+# CR-013 verification data
+
+Start with the [report](../../CR-013-REPORT.md). The files at this directory level describe the initial 2.1.0-dev (83) build, SHA-256 starting with `b3d7bbe2`. The two comparison tables also include the preceding release. The [Story follow-up](followup/README.md) separates the additional initial-build observations from the first `12fc9534` APK correction. The [Copy and Reel checks](menu/README.md) cover localized controls, independent identity, opening menus and the return to the source through `a7286593`. They also include the revised APK’s [device and file totals](../../CR-013-REPORT.md#current-build-results), layout changes, process restarts, scaling and gallery frame observations. Use the full digest to identify a build. For exact test commands and preconditions see the [Android test guide](../../../tests/android/README.md).
+
+| File | Meaning |
+| --- | --- |
+| [requests.csv](requests.csv) | One row per observed capture. Join to the attempts using group, run and case together. |
+| [controls.csv](controls.csv) | One row per control attempt, in zero-based step order. Some requests end before an eligible control exists. |
+| [images.csv](images.csv) | Digest, size, dimensions, expected item and job for each successful synthetic image in the two emulator timing and scaling series. Join on run and case. |
+| [verification](verified.json) | Archive and APK identities, controlled app negative results, A–E jobs and independent file measurements. |
+| [portability](portability.json) | The phone export digest, matching installed packages and individual emulator file checks. |
+| [physical media](phone.json) | File dimensions, track checks and link consistency. No original links, personal content or real-file hashes. |
+| [test results](tests.json) | Host groups and test-only Android 10 and Android 15 version-pair, termination and media probe results. |
+| [scaling](scaling.json) | Raw registry microbenchmarks, cold launch, process memory and CPU, plus the separately checked file. |
+| [original comparison](comparison.csv), [repeat baseline](comparison-repeat.csv) | Epoch-based elapsed time from the same overlay log marker to the first fresh link. The final column adds validation. Both use the very same eight candidate trials. |
+
+## How to read the results
+
+- Durations in both CSVs are milliseconds. Empty fields mean the stage did not occur or its metric was unavailable. A recorded zero can mean a sub-millisecond duration. For scaling JSON, suffixes identify units. Registry strings contain median/p95.
+- `case` is the controlled trial label. `method` is the method actually used, with `NONE` for a stopped lookup. `attempted` is the initial strategy. `probes` counts candidate positions considered. `inspected` counts nodes inspected during narrow probes. `discovery` and `mediaDiscovery` are separate flags. The latter is available only for the profile-driven owner selector.
+- `cold` denotes a targeting cache miss. A run with `cold` in its name explicitly restarts the process for each capture. `firstCold` is the first Share or More attempt’s cache state. A restarted process can still use persisted geometry after validation.
+- `local` is the source resolution time on the dispatched attempt, or the last attempt if none dispatched. It includes the validation and candidate probes. `sourceCostAll` adds all Share and More attempts in the request. `copyLocal` is the selected Copy lookup, while `copyCostAll` includes all Copy attempts. Use these sums to include menu movement and discarded choices. `controlCostAll` covers all roles. Dispatch, transition waiting, queue and transfer remain separate. Never add percentile columns.
+- `changed_before_action` means the control became incompatible during validation. Check the zero action cost and the separate live attempt. A valid alternative can be used only before dispatch. No press is repeated speculatively.
+- `accepted` means the workflow reached intake. It cannot prove that bytes were saved. `active` and `saved` are expected outcomes for intentional duplicate tests. The cold feed series intentionally stops the process between presses, so a new deliberate request can take over an interrupted row. That differs from replay of the original acceptance receipt.
+- The Android 10 performance run names beginning with `q-` are test directory labels on the frozen APK. The additional `r-relocated` series exercise the already learned moved layout. Only the 327 `timing` rows form the primary API 29 latency table. `scaling` has 99 other items. Treat each additional Android 15 workload separately.
+- No raw device logs are committed. Failure and timeout rows are retained. A missing capture before a press, manual deliveries, repair marks and standalone retry-completion fragments are discussed separately in the report. The real-source consistency checks have no independent pixel oracle. That stronger test applies to the controlled media.
+
+To recompute any percentile, sort the non-empty field values from the relevant run and take element `ceil(0.95 × n) − 1` using zero-based indexing. The median is the mean of the middle two values for even n. Check consistency with `python -B tests/android/verify_evidence.py` from the repository root. Add `--apk MediaDownloader.apk` to identify the [signed release](../../releases/v2.1.0.md) or any of the ten development builds by its full digest. This verifies the summaries against each other and the fixture dimensions against independent item numbers. Device UI and actual pixel checks require the original Android procedures. The parsing and metric definitions are in [measurements.py](../../../tests/android/measurements.py).

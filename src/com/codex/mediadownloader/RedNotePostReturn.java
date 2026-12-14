@@ -18,16 +18,23 @@ enum RedNotePostReturn {
         }
     }
 
-    static RedNotePostReturn check(List<AccessibilityWindowInfo> windows, Target expected,
-                                   boolean alreadyClosed) throws Exception {
+    static RedNotePostReturn check(List<AccessibilityWindowInfo> windows, AccessibilityNodeInfo active,
+                                   Target expected, boolean alreadyClosed) throws Exception {
         String source = SourceControlCatalog.REDNOTE;
         AccessibilityWindowInfo highest = null;
         for (AccessibilityWindowInfo window : windows) {
             if (window.getType() == AccessibilityWindowInfo.TYPE_APPLICATION &&
                 (highest == null || window.getLayer() > highest.getLayer())) highest = window;
         }
-        AccessibilityNodeInfo top = highest == null ? null : highest.getRoot();
-        if (top == null || expected == null || top.getPackageName() == null ||
+        if (highest == null || expected == null) return WAIT;
+        // During dismissal the window list may still label the old sheet
+        // focused even though Android has no active root. Inspect only the
+        // live, returned application window and never issue another Close.
+        if (alreadyClosed && (active == null || active.getWindowId() != highest.getId() ||
+            !highest.isFocused() || !highest.isActive() || !active.refresh() ||
+            !active.isVisibleToUser())) return WAIT;
+        AccessibilityNodeInfo top = alreadyClosed ? active : highest.getRoot();
+        if (top == null || top.getPackageName() == null ||
             !source.contentEquals(top.getPackageName())) return WAIT;
         AccessibilityNodeInfo close = RepresentativePostNavigator.redNoteShareClose(top, source);
         if (close != null) {

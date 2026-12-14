@@ -7,6 +7,23 @@ if (-not $target.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { thr
 if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
 New-Item -ItemType Directory -Path $target | Out-Null
 $sources = @(
+    'src\com\codex\mediadownloader\TransferPool.java',
+    'tests\com\codex\mediadownloader\TransferPoolTest.java',
+    'src\com\codex\mediadownloader\SetupStatus.java',
+    'tests\com\codex\mediadownloader\SetupStatusTest.java',
+    'src\com\codex\mediadownloader\ProfileJson.java',
+    'src\com\codex\mediadownloader\ApplicationProfile.java',
+    'src\com\codex\mediadownloader\ProfileHistory.java',
+    'tests\com\codex\mediadownloader\ApplicationProfileTest.java',
+    'tests\com\codex\mediadownloader\ProfileHistoryTest.java',
+    'src\com\codex\mediadownloader\ControlNames.java',
+    'src\com\codex\mediadownloader\ControlRoute.java',
+    'tests\com\codex\mediadownloader\ControlNamesTest.java',
+    'src\com\codex\mediadownloader\ControlRequest.java',
+    'src\com\codex\mediadownloader\MediaLinks.java',
+    'tests\com\codex\mediadownloader\ControlRequestTest.java',
+    'src\com\codex\mediadownloader\ControlTargeting.java',
+    'tests\com\codex\mediadownloader\ControlTargetingTest.java',
     'src\com\codex\mediadownloader\DownloadItem.java',
     'src\com\codex\mediadownloader\DownloadIdentity.java',
     'src\com\codex\mediadownloader\MediaFileIdentity.java',
@@ -128,13 +145,28 @@ $androidJar = 'D:\Random\AndroidSdk\platforms\android-35\android.jar'
 $jsonJar = Join-Path $project 'tests\lib\json-20260814.jar'
 & javac -encoding UTF-8 --release 8 -cp "$jsonJar;$androidJar" -d $target @sources
 if ($LASTEXITCODE -ne 0) { throw 'Architecture test compilation failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.ControlTargetingTest
+if ($LASTEXITCODE -ne 0) { throw 'ControlTargetingTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.ControlRequestTest
+if ($LASTEXITCODE -ne 0) { throw 'ControlRequestTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.ControlNamesTest
+if ($LASTEXITCODE -ne 0) { throw 'ControlNamesTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.ApplicationProfileTest
+if ($LASTEXITCODE -ne 0) { throw 'ApplicationProfileTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.ProfileHistoryTest
+if ($LASTEXITCODE -ne 0) { throw 'ProfileHistoryTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.SetupStatusTest
+if ($LASTEXITCODE -ne 0) { throw 'SetupStatusTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.TransferPoolTest
+if ($LASTEXITCODE -ne 0) { throw 'TransferPoolTest failed' }
 & java -cp $target com.codex.mediadownloader.ArchitectureBoundaryTest
 if ($LASTEXITCODE -ne 0) { throw 'Architecture tests failed' }
 & java -cp $target com.codex.mediadownloader.TikTokFeedMotionGuardTest
 if ($LASTEXITCODE -ne 0) { throw 'TikTok feed motion test failed' }
 & java -cp $target com.codex.mediadownloader.InstagramPostMotionGuardTest
+if ($LASTEXITCODE -ne 0) { throw 'Instagram post motion test failed' }
 & java -cp $target com.codex.mediadownloader.RedNotePostMotionGuardTest
-if ($LASTEXITCODE -ne 0) { throw 'TikTok feed motion test failed' }
+if ($LASTEXITCODE -ne 0) { throw 'RedNote post motion test failed' }
 & java -cp "$target;$androidJar" com.codex.mediadownloader.ShareControlPolicyTest (Join-Path $project 'AndroidManifest.xml') (Join-Path $project 'FEATURES.md')
 if ($LASTEXITCODE -ne 0) { throw 'Share control policy test failed' }
 & java -cp $target com.codex.mediadownloader.ShareActionChooserTest
@@ -146,7 +178,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Landscape share target test failed' }
 & java -cp $target com.codex.mediadownloader.VisiblePostSelectionTest
 if ($LASTEXITCODE -ne 0) { throw 'Visible post selection test failed' }
 & java -cp $target com.codex.mediadownloader.GenericSharePolicyTest
+if ($LASTEXITCODE -ne 0) { throw 'Generic Share policy test failed' }
 & java -cp $target com.codex.mediadownloader.RepresentativeVideoCardPolicyTest
+if ($LASTEXITCODE -ne 0) { throw 'Representative video policy test failed' }
 & java -cp $target com.codex.mediadownloader.PromptObstructionPolicyTest
 if ($LASTEXITCODE -ne 0) { throw 'Share control policy tests failed' }
 & java -cp $target com.codex.mediadownloader.ShareScanTargetsTest
@@ -173,7 +207,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Media file identity tests failed' }
 if ($LASTEXITCODE -ne 0) { throw 'MP4 metadata tests failed' }
 & java -cp $target com.codex.mediadownloader.DownloadFileNamesTest
 if ($LASTEXITCODE -ne 0) { throw 'Download filename tests failed' }
-& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.PublicMediaWithoutDetailsTest
+# Synthetic parser inputs must not depend on live alternate pages. Isolate only
+# this JVM. The media probe tests below still use their own local HTTP servers.
+$parserHosts = Join-Path $target 'parser-hosts.txt'
+Set-Content -LiteralPath $parserHosts -Value '127.0.0.1 localhost' -Encoding ascii
+& java "-Djdk.net.hosts.file=$parserHosts" -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.PublicMediaWithoutDetailsTest
 if ($LASTEXITCODE -ne 0) { throw 'Public media without details tests failed' }
 & java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.InstagramSilentAlbumTest
 if ($LASTEXITCODE -ne 0) { throw 'Instagram silent album tests failed' }

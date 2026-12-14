@@ -22,6 +22,8 @@ import org.json.JSONObject;
 final class DownloadStore {
     private static final String FILE = "download_history";
     private static final String PREFIX = "job_";
+    private static final String RECEIPT = "receipt_";
+    static final int ACCEPTED_NEW = -1;
     private static boolean importRunning;
     private static final Pattern CURRENT_NAME = Pattern.compile("^(.+)_profile_(\\d+)_VideoID_(\\d+)(?:_|\\.)");
     private static final Pattern PRIOR_NAME = Pattern.compile("^profile_(\\d+)_VideoID_(\\d+)_");
@@ -77,6 +79,8 @@ final class DownloadStore {
         String state = "queued";
         String stage = "Waiting to start";
         String shareUrl = "";
+        String requestId = "", sourcePackage = "", captureScreen = "";
+        int profileRevision;
         String profileName = "";
         String accountId = "";
         String videoId = "";
@@ -122,6 +126,10 @@ final class DownloadStore {
             data.put("state", state);
             data.put("stage", stage);
             data.put("shareUrl", shareUrl);
+            if (!requestId.isEmpty()) data.put("requestId", requestId);
+            if (!sourcePackage.isEmpty()) data.put("sourcePackage", sourcePackage);
+            if (!captureScreen.isEmpty()) data.put("captureScreen", captureScreen);
+            if (profileRevision > 0) data.put("profileRevision", profileRevision);
             data.put("profileName", profileName);
             data.put("accountId", accountId);
             data.put("videoId", videoId);
@@ -161,6 +169,10 @@ final class DownloadStore {
             entry.state = data.optString("state", "queued");
             entry.stage = data.optString("stage", "");
             entry.shareUrl = data.optString("shareUrl", "");
+            entry.requestId = data.optString("requestId", "");
+            entry.sourcePackage = data.optString("sourcePackage", "");
+            entry.captureScreen = data.optString("captureScreen", "");
+            entry.profileRevision = data.optInt("profileRevision", 0);
             entry.profileName = data.optString("profileName", "");
             entry.accountId = data.optString("accountId", "");
             entry.videoId = data.optString("videoId", "");
@@ -195,7 +207,25 @@ final class DownloadStore {
         }
     }
 
-    static synchronized void save(Context context, Entry entry, boolean durable) {
+    static synchronized int acceptedJob(Context context, String request) {
+        if (request == null || request.isEmpty()) return 0;
+        return context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getInt(RECEIPT + request, 0);
+    }
+
+    /** A receipt and the first version of its job share one atomic preference file
+     * replacement. A retry can reuse a job, but cannot erase its earlier receipt. */
+    static synchronized int accept(Context context, Entry entry) {
+        if (entry.requestId.isEmpty()) throw new IllegalArgumentException("Missing request ID");
+        int previous = acceptedJob(context, entry.requestId);
+        if (previous > 0) return previous;
+        return persist(context, entry, true, true) ? ACCEPTED_NEW : 0;
+    }
+
+    static synchronized boolean save(Context context, Entry entry, boolean durable) {
+        return persist(context, entry, durable, false);
+    }
+
+    private static boolean persist(Context context, Entry entry, boolean durable, boolean accepting) {
         try {
             SharedPreferences prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
             String old = prefs.getString(PREFIX + entry.id, null);
@@ -208,12 +238,24 @@ final class DownloadStore {
             }
             entry.updatedAt = System.currentTimeMillis();
             SharedPreferences.Editor editor = prefs.edit().putString(PREFIX + entry.id, entry.toJson().toString());
-            if (durable) {
-                if (!editor.commit()) DiagnosticsStore.record(context, "history.commit", "Download history commit returned false");
-            } else editor.apply();
+            if (accepting) editor.putInt(RECEIPT + entry.requestId, entry.id);
+            if (!durable) editor.apply();
+            else if (!editor.commit()) {
+                // SharedPreferences updates RAM before it reports a failed disk write.
+                if (accepting) {
+                    SharedPreferences.Editor rollback = prefs.edit().remove(RECEIPT + entry.requestId);
+                    if (old == null) rollback.remove(PREFIX + entry.id);
+                    else rollback.putString(PREFIX + entry.id, old);
+                    rollback.commit();
+                }
+                DiagnosticsStore.record(context, "history.commit", "Download history commit returned false");
+                return false;
+            }
+            return true;
         } catch (JSONException error) {
             DiagnosticsStore.record(context, "history.save", error);
             Log.e("TikTokStream", "Could not save download details", error);
+            return false;
         }
     }
 

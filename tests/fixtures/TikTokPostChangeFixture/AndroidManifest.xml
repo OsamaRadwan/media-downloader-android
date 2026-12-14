@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.zhiliaoapp.musically" android:versionCode="1" android:versionName="fixture-1">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
-    <application android:label="TikTok Post Change Fixture" android:appCategory="social"
+    <application android:label="TikTok Post Change Fixture" android:appCategory="social" android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>

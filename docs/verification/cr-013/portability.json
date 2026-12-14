@@ -1,0 +1,173 @@
+{
+  "exportSHA256": "11e270d1f58aa6f91292ded9b99fc18e2fb0cd40f8a5b5776ee748f23be10e01",
+  "exportBytes": 1108,
+  "api29": {
+    "installation": {
+      "versionCode": "83 minSdk=29 targetSdk=35",
+      "versionName": "2.1.0-dev",
+      "firstInstallTime": "2026-12-12 21:42:30",
+      "lastUpdateTime": "2026-12-13 02:18:10",
+      "sha256": "b3d7bbe2b2ae5e2b08f58f47ad0f38bbb593a7aa5dc5f8422f151405b1b0099d",
+      "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+    },
+    "tests": [
+      {
+        "label": "imported",
+        "result": "accepted",
+        "job": 4569,
+        "item": 6200,
+        "name": "org.meadow.frames_PostID_imga824299759023090b9658e5904242b8d_photo_001-of-001.png",
+        "bytes": 19847,
+        "width": 731,
+        "height": 800,
+        "sha256": "6fd9e08b5cd931deb27d9713eed8085986a43c868d1bdf6ec71e74527c358016",
+        "method": "DYNAMIC",
+        "cold": true,
+        "probes": 0
+      },
+      {
+        "label": "local-second",
+        "result": "accepted",
+        "job": 4570,
+        "item": 6201,
+        "name": "org.meadow.frames_PostID_img10ae7718f7a13348b9c0edb90a3ca365_photo_001-of-001.png",
+        "bytes": 19881,
+        "width": 732,
+        "height": 801,
+        "sha256": "2a35521ec3e628c65301b66871da30736f3ed36e6c3874524af85de703c5b802",
+        "method": "DYNAMIC",
+        "cold": false,
+        "probes": 0
+      },
+      {
+        "label": "local-third",
+        "result": "accepted",
+        "job": 4571,
+        "item": 6202,
+        "name": "org.meadow.frames_PostID_imga995fbb8c7283879bc040aec67ba8887_photo_001-of-001.png",
+        "bytes": 20213,
+        "width": 733,
+        "height": 802,
+        "sha256": "7cc8e2400beedfeec912d9b6ec275ab154b2cf1340e086127361ed60f0550e6f",
+        "method": "STATIC",
+        "cold": false,
+        "probes": 1
+      },
+      {
+        "label": "process-restart",
+        "result": "accepted",
+        "job": 4572,
+        "item": 6203,
+        "name": "org.meadow.frames_PostID_imgc7ac71031aec333885a95470d5a0a52a_photo_001-of-001.png",
+        "bytes": 20947,
+        "width": 734,
+        "height": 803,
+        "sha256": "a05a1fd9b282cabb9fbf0d1051086355fd163c66fac0c2aa97cb3bd5292015f8",
+        "method": "STATIC",
+        "cold": true,
+        "probes": 1
+      },
+      {
+        "label": "after-boot",
+        "result": "accepted",
+        "job": 4573,
+        "item": 6204,
+        "name": "org.meadow.frames_PostID_img47e7efab3bd73fd899034caf296e3c20_photo_001-of-001.png",
+        "bytes": 20530,
+        "width": 735,
+        "height": 804,
+        "sha256": "017c6a85664b4a1f33834e775e2ec09e9396aef4ac8fd8b4100928a18d028561",
+        "method": "STATIC",
+        "cold": true,
+        "probes": 1
+      }
+    ]
+  },
+  "api35": {
+    "installation": {
+      "versionCode": "83 minSdk=29 targetSdk=35",
+      "versionName": "2.1.0-dev",
+      "firstInstallTime": "2026-12-12 03:37:59",
+      "lastUpdateTime": "2026-12-13 04:32:38",
+      "sha256": "b3d7bbe2b2ae5e2b08f58f47ad0f38bbb593a7aa5dc5f8422f151405b1b0099d",
+      "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+    },
+    "tests": [
+      {
+        "label": "imported",
+        "result": "accepted",
+        "job": 3004,
+        "item": 6300,
+        "name": "org.meadow.frames_PostID_img5361c07066ab34d9b4bb175928d6f919_photo_001-of-001.png",
+        "bytes": 20018,
+        "width": 682,
+        "height": 791,
+        "sha256": "ca74d61fe1025bf55b2082309ae158ce04007fdf5902fba91b9a17e68c3293be",
+        "method": "DYNAMIC",
+        "cold": true,
+        "probes": 0
+      },
+      {
+        "label": "local-second",
+        "result": "accepted",
+        "job": 3005,
+        "item": 6301,
+        "name": "org.meadow.frames_PostID_img4a1eaf0d75f73a25a389f67d2123d68e_photo_001-of-001.png",
+        "bytes": 19293,
+        "width": 683,
+        "height": 792,
+        "sha256": "60d389ff2ab66813e2d92758c822ed916e7406a09ffddc6c269d8441e739c29a",
+        "method": "DYNAMIC",
+        "cold": false,
+        "probes": 0
+      },
+      {
+        "label": "local-third",
+        "result": "accepted",
+        "job": 3006,
+        "item": 6302,
+        "name": "org.meadow.frames_PostID_imgcb85e9c6d8583f99a589b78c9d3056ef_photo_001-of-001.png",
+        "bytes": 20283,
+        "width": 684,
+        "height": 793,
+        "sha256": "45384f6a7a2c1475fbfd4ee0703467fc968dec72cf8b54c9149a0a872d94bfd1",
+        "method": "STATIC",
+        "cold": false,
+        "probes": 1
+      },
+      {
+        "label": "process-restart",
+        "result": "accepted",
+        "job": 3007,
+        "item": 6303,
+        "name": "org.meadow.frames_PostID_img927d26ebe38230609eca617fbfa1c8bd_photo_001-of-001.png",
+        "bytes": 18619,
+        "width": 685,
+        "height": 794,
+        "sha256": "1770fa20f12fcc2ed5d78e1ea0ab6b3c53a1bf1c1bdefefc47c33a199ac86247",
+        "method": "STATIC",
+        "cold": true,
+        "probes": 1
+      },
+      {
+        "label": "device-boot-ready",
+        "result": "accepted",
+        "job": 3104,
+        "item": 6304,
+        "name": "org.meadow.frames_PostID_img4ffac09b7c47325abbc66af0760fd41e_photo_001-of-001.png",
+        "bytes": 20101,
+        "width": 686,
+        "height": 795,
+        "sha256": "394ce377727caf42bacd50af9f842b17593cea44d603f4497d8e4231b107db13",
+        "method": "DYNAMIC",
+        "cold": true,
+        "probes": 0
+      }
+    ],
+    "firstBootAttempt": {
+      "captureMarker": false,
+      "observedTransfer": false,
+      "deadlineSeconds": 15
+    }
+  }
+}

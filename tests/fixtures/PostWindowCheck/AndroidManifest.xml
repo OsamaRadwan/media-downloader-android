@@ -1,11 +1,23 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.codex.postcheck"
     android:versionCode="1">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
+    </queries>
     <application android:label="Post window test" android:testOnly="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name="com.codex.mediadownloader.PostTestActivity"
             android:screenOrientation="portrait" android:exported="false"/>
     </application>
     <instrumentation android:name="com.codex.mediadownloader.PostWindowTest"
+        android:targetPackage="com.codex.postcheck"/>
+    <instrumentation android:name="com.codex.mediadownloader.MediaProbe"
+        android:targetPackage="com.codex.postcheck"/>
+    <instrumentation android:name="com.codex.mediadownloader.AcceptanceProbe"
+        android:targetPackage="com.codex.postcheck"/>
+    <instrumentation android:name="com.codex.mediadownloader.ProfileProbe"
         android:targetPackage="com.codex.postcheck"/>
 </manifest>

@@ -1,0 +1,127 @@
+[
+  {
+    "job": 4379,
+    "index": 1,
+    "bytes": 3470900,
+    "video": "h264 720x1280",
+    "audio": "aac",
+    "duration": "00:00:27.42",
+    "matchesHash": true,
+    "linkCount": 1,
+    "linkHasQuery": false,
+    "fileMatchesID": true
+  },
+  {
+    "job": 4380,
+    "index": 1,
+    "bytes": 196710,
+    "image": "JPEG",
+    "pixels": [
+      1080,
+      1920
+    ],
+    "matchesHash": true,
+    "linkCount": 1,
+    "linkHasQuery": false,
+    "fileMatchesID": true
+  },
+  {
+    "job": 4383,
+    "index": 1,
+    "bytes": 1267962,
+    "video": "h264 478x850",
+    "audio": "aac",
+    "duration": "00:00:17.08",
+    "matchesHash": true,
+    "linkCount": 1,
+    "linkHasQuery": false,
+    "fileMatchesID": true
+  },
+  {
+    "job": 4384,
+    "index": 1,
+    "bytes": 18611331,
+    "video": "hevc 1080x1920",
+    "audio": "aac",
+    "duration": "00:00:14.96",
+    "matchesHash": true,
+    "linkCount": 1,
+    "linkHasQuery": false,
+    "fileMatchesID": true
+  },
+  {
+    "job": 4385,
+    "index": 1,
+    "bytes": 1173042,
+    "image": "HEIF",
+    "pixels": [
+      2839,
+      4962
+    ],
+    "matchesListedSize": true,
+    "matchesHash": true,
+    "linkCount": 1,
+    "linkHasQuery": false,
+    "fileMatchesID": true
+  },
+  {
+    "job": 4385,
+    "index": 2,
+    "bytes": 1165296,
+    "image": "HEIF",
+    "pixels": [
+      2781,
+      4849
+    ],
+    "matchesListedSize": true,
+    "matchesHash": true,
+    "linkCount": 1,
+    "linkHasQuery": false,
+    "fileMatchesID": true
+  },
+  {
+    "job": 4385,
+    "index": 3,
+    "bytes": 1209159,
+    "image": "HEIF",
+    "pixels": [
+      2997,
+      5003
+    ],
+    "matchesListedSize": true,
+    "matchesHash": true,
+    "linkCount": 1,
+    "linkHasQuery": false,
+    "fileMatchesID": true
+  },
+  {
+    "job": 4385,
+    "index": 4,
+    "bytes": 984416,
+    "image": "HEIF",
+    "pixels": [
+      3176,
+      3877
+    ],
+    "matchesListedSize": true,
+    "matchesHash": true,
+    "linkCount": 1,
+    "linkHasQuery": false,
+    "fileMatchesID": true
+  },
+  {
+    "job": 4385,
+    "index": 5,
+    "bytes": 1224209,
+    "image": "HEIF",
+    "pixels": [
+      2906,
+      5220
+    ],
+    "matchesListedSize": true,
+    "matchesHash": true,
+    "linkCount": 1,
+    "linkHasQuery": false,
+    "fileMatchesID": true
+  }
+]

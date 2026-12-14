@@ -6,6 +6,11 @@ New-Item -ItemType Directory -Force $out | Out-Null
 foreach ($name in 'AndroidManifest.xml','res','src') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $out -Recurse -Force
 }
+$media = Join-Path $out 'res/raw'
+New-Item -ItemType Directory -Force $media | Out-Null
+foreach ($sample in 'probe-128-audio','probe-192-silent') {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot ("../" + $sample + ".mp4")) -Destination (Join-Path $media ($sample.Replace('-','_') + ".mp4")) -Force
+}
 if ($Upgrade) {
     $manifest = Join-Path $out 'AndroidManifest.xml'
     $xml = Get-Content -LiteralPath $manifest -Raw -Encoding utf8

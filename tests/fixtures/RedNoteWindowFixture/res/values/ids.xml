@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="noteDetailRoot" type="id" />
+    <item name="nickNameTV" type="id" />
+    <item name="noteTitleTV" type="id" />
+    <item name="moreOperateIV" type="id" />
+    <item name="navBarShareBtn" type="id" />
+    <item name="matrix_video_feed_note_detail_list" type="id" />
+    <item name="matrixNickNameView" type="id" />
+    <item name="noteContentText" type="id" />
+    <item name="landscapeViewPager" type="id" />
+    <item name="videoViewV2Wrapper" type="id" />
+    <item name="iv_large_image" type="id" />
+    <item name="section_image" type="id" />
+    <item name="section_share" type="id" />
+    <item name="tv_view_note" type="id" />
+    <item name="shareRootContainer" type="id" />
+    <item name="shareTitle" type="id" />
+    <item name="cancel" type="id" />
+    <item name="recyclerView" type="id" />
+    <item name="photoImageViewLayout" type="id" />
+    <item name="photoImageView" type="id" />
+    <item name="imageListView" type="id" />
+    <item name="floatContainer" type="id" />
+</resources>

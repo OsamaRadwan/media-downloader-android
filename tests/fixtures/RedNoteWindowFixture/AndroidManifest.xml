@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.xingin.xhs" android:versionCode="1" android:versionName="fixture-1">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
+    <application android:label="Offline note window fixture" android:appCategory="social"
+        android:testOnly="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait" />
+        <activity android:name=".WideActivity" android:exported="true" android:screenOrientation="landscape" />
+    </application>
+</manifest>

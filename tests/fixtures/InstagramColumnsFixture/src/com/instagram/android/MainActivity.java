@@ -58,7 +58,17 @@ public final class MainActivity extends Activity {
             columns.addView(column("right", height),
                 new LinearLayout.LayoutParams(width / 2, -1));
         }
-        setContentView(columns);
+        if (getIntent().getBooleanExtra("tray", false)) {
+            LinearLayout home = new LinearLayout(this);
+            home.setOrientation(LinearLayout.VERTICAL);
+            TextView avatar = new TextView(this);
+            avatar.setId(R.id.reels_tray_container);
+            avatar.setContentDescription("another.account's story, 3 hours ago");
+            avatar.setText("Stories");
+            home.addView(avatar, new LinearLayout.LayoutParams(-1, height / 15));
+            home.addView(columns, new LinearLayout.LayoutParams(-1, 0, 1));
+            setContentView(home);
+        } else setContentView(columns);
         Log.i(TAG, "showPosts omitLeft=" + omitLeft + " omitRight=" +
             omitRight + " scrollLeft=" + scrollLeft +
             " moveAfterShare=" + moveAfterShare +
@@ -72,7 +82,8 @@ public final class MainActivity extends Activity {
     }
 
     private LinearLayout column(String side, int height) {
-        return post(side, height, height * 3 / 4);
+        return post(side, height, getIntent().getBooleanExtra("tray", false) ?
+            height * 3 / 5 : height * 3 / 4);
     }
 
     private ScrollView scrollingLeftColumn(int height) {
@@ -122,6 +133,33 @@ public final class MainActivity extends Activity {
                     leftScroll.scrollTo(0, height / 2);
                     Log.i(TAG, "movedLeftAfterShare scrollY=" + leftScroll.getScrollY());
                 }, 200);
+            if (getIntent().getBooleanExtra("tile", false)) {
+                LinearLayout tile = new LinearLayout(this);
+                tile.setOrientation(LinearLayout.VERTICAL);
+                tile.setGravity(Gravity.CENTER);
+                FrameLayout ring = new FrameLayout(this);
+                Button icon = new Button(this);
+                icon.setContentDescription("Copy link");
+                ring.addView(icon, new FrameLayout.LayoutParams(152, 152));
+                LinearLayout outer = new LinearLayout(this);
+                outer.setGravity(Gravity.CENTER);
+                tile.addView(ring, new LinearLayout.LayoutParams(152, 152));
+                TextView label = new TextView(this);
+                label.setText("Copy link");
+                tile.addView(label, new LinearLayout.LayoutParams(160, 68));
+                outer.addView(tile, new LinearLayout.LayoutParams(180, 228));
+                AlertDialog dialog = new AlertDialog.Builder(this).setView(outer).create();
+                View.OnClickListener copy = v -> {
+                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText(
+                        "post", "https://www.instagram.com/p/" + side + "Tile12345/"));
+                    Log.i(TAG, "copied=" + side);
+                    dialog.dismiss();
+                };
+                icon.setOnClickListener(copy);
+                tile.setOnClickListener(copy);
+                dialog.show();
+                return;
+            }
             new AlertDialog.Builder(this).setItems(new String[]{"Copy link"},
                 (dialog, which) -> {
                     ClipboardManager clipboard = (ClipboardManager)

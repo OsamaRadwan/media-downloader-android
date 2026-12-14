@@ -110,7 +110,14 @@ public final class PostTestActivity extends Activity {
         post.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         pager.addView(post, width, height * 2);
         page.addView(pager);
-        label(page, null, "For You", 40, 20, width / 2, 100).setId(android.R.id.text1);
+        // On Android 15 the activity may start under the status bar. Place
+        // the test tab inside the visible area on both full and inset pages.
+        int[] origin = new int[2];
+        page.getLocationOnScreen(origin);
+        android.view.WindowInsets insets = page.getRootWindowInsets();
+        int top = insets == null ? 0 : insets.getSystemWindowInsetTop();
+        int tabY = Math.max(0, top - origin[1]) + 20;
+        label(page, null, "For You", 40, tabY, width / 2, 100).setId(android.R.id.text1);
         page.findViewById(android.R.id.text1).setSelected(!"other".equals(mode));
         label(post, "long_press_layout", "LIVE", 25, 220, 150, 90);
         if (!"ordinary".equals(mode))

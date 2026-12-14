@@ -6,4 +6,9 @@
     <item type="id" name="reel_viewer_root" />
     <item type="id" name="reel_viewer_text_container" />
     <item type="id" name="toolbar_reshare_button" />
+    <item type="id" name="reels_tray_container" />
+    <item type="id" name="clips_viewer_view_pager" />
+    <item type="id" name="clips_author_username" />
+    <item type="id" name="clips_caption_component" />
+    <item type="id" name="clips_viewer_share_button" />
 </resources>

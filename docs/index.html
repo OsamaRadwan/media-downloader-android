@@ -69,21 +69,26 @@
       <nav class="nav" aria-label="Main navigation"><a href="#releases">Releases</a><a href="https://github.com/OsamaRadwan/media-downloader-android">Source code</a></nav>
     </header>
     <main>
-      <p class="eyebrow">Stable release · v2.0.0 · Android 10+</p>
+      <p class="eyebrow">Stable release · v2.1.0 · Android 10+</p>
       <h1>Save the post<br>you’re viewing.</h1>
-      <p class="intro">Download videos, photos, and albums from TikTok, Instagram, and RedNote. Version 2.0 adds guided Share calibration, improves selection in scrolling feeds, and saves one TikTok Story tab per tap.</p>
+      <p class="intro">Download videos, photos, and albums from TikTok, Instagram, and RedNote. Version 2.1 lets you add compatible apps in Settings, test a download, and move your setup to another phone.</p>
       <div class="hero-actions">
-        <a class="button" id="latest-download" href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.0.0/MediaDownloader-v2.0.0.apk">Download v2.0.0 APK <span aria-hidden="true">↓</span></a>
-        <a class="button secondary" href="https://github.com/OsamaRadwan/media-downloader-android/releases/tag/v2.0.0">Read release notes</a>
+        <a class="button" id="latest-download" href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.1.0/MediaDownloader-v2.1.0.apk">Download v2.1.0 APK <span aria-hidden="true">↓</span></a>
+        <a class="button secondary" href="https://github.com/OsamaRadwan/media-downloader-android/releases/tag/v2.1.0">Read release notes</a>
       </div>
-      <p class="note">1.91 MiB · Debug-signed APK · Install over your existing copy to keep your history.<br>The floating arrow uses Accessibility and display over other apps.</p>
+      <p class="note">1.98 MiB · Debug-signed APK · Install over your existing copy to keep your history.<br>The floating arrow uses Accessibility and display over other apps.</p>
       <details><summary>Verify the APK with SHA-256</summary>
-        <code>89d8d599694d0893c021fd3de62e2f49c08bddf05dcda546953030a18f255bc1</code>
-        <a href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.0.0/MediaDownloader-v2.0.0.apk.sha256">Download checksum</a>
+        <code>337acb8451c57e8bb0279f3767b038ce0e06ff00c0e1473301f79fb095a5690e</code>
+        <a href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.1.0/MediaDownloader-v2.1.0.apk.sha256">Download checksum</a>
       </details>
       <section id="releases" aria-labelledby="releases-heading">
         <div class="section-head"><h2 id="releases-heading">All published versions</h2><p>APK and notes for each release</p></div>
         <div class="releases" id="release-list" aria-live="polite">
+          <article class="release">
+            <div class="release-top"><div><span class="version">v2.1.0</span><h3>Media Downloader v2.1.0</h3></div><time datetime="2026-12-14">14 December 2026</time></div>
+            <p class="summary">Add compatible apps from Settings and transfer profiles between phones. This update improves Copy link on TikTok Stories, checks the returning Instagram Reel, and handles RedNote Share sheets that stay open.</p>
+            <div class="links"><a class="button" href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.1.0/MediaDownloader-v2.1.0.apk">Download APK ↓</a><a href="https://github.com/OsamaRadwan/media-downloader-android/releases/tag/v2.1.0">Release notes</a><a href="https://github.com/OsamaRadwan/media-downloader-android/archive/refs/tags/v2.1.0.zip">Source ZIP</a></div>
+          </article>
           <article class="release">
             <div class="release-top"><div><span class="version">v2.0.0</span><h3>Media Downloader v2.0.0</h3></div><time datetime="2026-12-12">12 December 2026</time></div>
             <p class="summary">Calibrate Share controls on your phone, save just the TikTok Story tab you’re viewing, and choose the right post more reliably in scrolling feeds.</p>
@@ -250,7 +255,7 @@
           if (batch.length < 100) break;
         }
         // Keep the featured APK, notes and digest pinned to the same stable build.
-        if (releases.some(release => release.tag_name === 'v2.0.0' && !release.prerelease)) {
+        if (releases.some(release => release.tag_name === 'v2.1.0' && !release.prerelease)) {
           list.replaceChildren(...releases.map(renderRelease));
         }
       } catch (error) {

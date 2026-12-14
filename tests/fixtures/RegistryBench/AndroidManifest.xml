@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.codex.registrybench" android:versionCode="1">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <application android:label="@string/label" android:testOnly="true" />
+    <instrumentation android:name="com.codex.mediadownloader.ScaleProbe"
+        android:targetPackage="com.codex.mediadownloader"/>
+</manifest>

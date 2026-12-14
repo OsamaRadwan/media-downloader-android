@@ -1,0 +1,176 @@
+{
+  "signed": "b3d7bbe2b2ae5e2b08f58f47ad0f38bbb593a7aa5dc5f8422f151405b1b0099d",
+  "dex": "11b19a213ddbb496511a1ee4dba4d6578eda61ff5628369cc34e1927e7a38a73",
+  "archives": [
+    "MediaDownloader.apk",
+    "annotation-jvm-1.8.1.jar",
+    "failureaccess-1.0.2.jar",
+    "guava-33.3.1-android.jar",
+    "exifinterface-1.4.2.aar",
+    "media3-common-1.11.1.aar",
+    "media3-container-1.11.1.aar",
+    "media3-decoder-1.11.1.aar",
+    "media3-extractor-1.11.1.aar",
+    "media3-muxer-1.11.1.aar"
+  ],
+  "journeys": {
+    "single-final": {
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-12-12 21:42:30",
+        "lastUpdateTime": "2026-12-13 02:18:10",
+        "sha256": "b3d7bbe2b2ae5e2b08f58f47ad0f38bbb593a7aa5dc5f8422f151405b1b0099d",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "tests": [
+        {
+          "label": "wrong-item",
+          "result": "media_changed"
+        },
+        {
+          "label": "two-items",
+          "result": "ambiguous_target"
+        },
+        {
+          "label": "two-buttons",
+          "result": "missing_control"
+        },
+        {
+          "label": "A",
+          "result": "accepted",
+          "job": 4135,
+          "item": 6000,
+          "name": "org.stillframe.album_PostID_img1ee981e68ab737a8abfd675fae250c6f_photo_001-of-001.png",
+          "bytes": 18424,
+          "width": 680,
+          "height": 709,
+          "sha256": "35e619aaffafb6f7aeeee29dbd1145e2cedc6524445114daea0f8fe6a5fa2965"
+        },
+        {
+          "label": "B",
+          "result": "accepted",
+          "job": 4136,
+          "item": 6001,
+          "name": "org.stillframe.album_PostID_img2686a5b201a73dd7aec6926ca80c5dea_photo_001-of-001.png",
+          "bytes": 18466,
+          "width": 681,
+          "height": 710,
+          "sha256": "208a07ccfc4315913257f1ae6ea7f371092ebb23100011b7629bef16423241d0"
+        },
+        {
+          "label": "C",
+          "result": "accepted",
+          "job": 4137,
+          "item": 6002,
+          "name": "org.stillframe.album_PostID_img121e3a47fbb5321c8fe974e55b31c113_photo_001-of-001.png",
+          "bytes": 18503,
+          "width": 682,
+          "height": 711,
+          "sha256": "3bf2b8e168b1531eeadcae23fbc1f28311a02acac02b2068616117cd137876c2"
+        },
+        {
+          "label": "D",
+          "result": "accepted",
+          "job": 4138,
+          "item": 6003,
+          "name": "org.stillframe.album_PostID_img4675f0a5a82b3e71a67bc2a179ee268b_photo_001-of-001.png",
+          "bytes": 17556,
+          "width": 683,
+          "height": 712,
+          "sha256": "95a6de6a5a5331fe7aecebee0c7fdec0bad2e92a99f4cf24dbb932b8b662ce93"
+        },
+        {
+          "label": "E",
+          "result": "accepted",
+          "job": 4139,
+          "item": 6004,
+          "name": "org.stillframe.album_PostID_img6579d50741ae3e9d83fdef29516be9e6_photo_001-of-001.png",
+          "bytes": 18462,
+          "width": 684,
+          "height": 713,
+          "sha256": "abc8cfc549a18851f119df97ad44b48e66a076be851547ed7a3ad6bc98ca50a3"
+        }
+      ]
+    },
+    "hmd-meadow": {
+      "installation": {
+        "versionCode": "83 minSdk=29 targetSdk=35",
+        "versionName": "2.1.0-dev",
+        "firstInstallTime": "2026-11-19 00:50:01",
+        "lastUpdateTime": "2026-12-13 03:20:22",
+        "sha256": "b3d7bbe2b2ae5e2b08f58f47ad0f38bbb593a7aa5dc5f8422f151405b1b0099d",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "tests": [
+        {
+          "label": "item-2910-wrong",
+          "result": "media_changed"
+        },
+        {
+          "label": "item-2912-competing",
+          "result": "ambiguous_target"
+        },
+        {
+          "label": "item-2913-ambiguous",
+          "result": "missing_control"
+        },
+        {
+          "label": "A",
+          "result": "accepted",
+          "job": 4373,
+          "item": 2900,
+          "name": "org.meadow.frames_PostID_img098f5e84d5e83866afe338411d0e87a2_photo_001-of-001.png",
+          "bytes": 18725,
+          "width": 709,
+          "height": 770,
+          "sha256": "7e7d64cd41fd4d637557e6a0dc6410d86f7a91c846d2d82b8ea701f748452b56"
+        },
+        {
+          "label": "B",
+          "result": "accepted",
+          "job": 4374,
+          "item": 2901,
+          "name": "org.meadow.frames_PostID_imge6278391d3de3f85aedf6c8482d69a9f_photo_001-of-001.png",
+          "bytes": 18583,
+          "width": 710,
+          "height": 771,
+          "sha256": "4f32889274fd3a7bda047af65226ae7f631ee966b91a17fa9e54477132ace28b"
+        },
+        {
+          "label": "C",
+          "result": "accepted",
+          "job": 4375,
+          "item": 2902,
+          "name": "org.meadow.frames_PostID_imge848f3fb56aa3df1ad8937a19a5e85b5_photo_001-of-001.png",
+          "bytes": 19348,
+          "width": 711,
+          "height": 772,
+          "sha256": "6924200e8497ced0079b584a946550d1140ca66dd03de532cab16518e2552ca3"
+        },
+        {
+          "label": "D",
+          "result": "accepted",
+          "job": 4376,
+          "item": 2903,
+          "name": "org.meadow.frames_PostID_imgcfa796e1b9f43d2baa800ed3ecff04e8_photo_001-of-001.png",
+          "bytes": 20227,
+          "width": 712,
+          "height": 773,
+          "sha256": "6b479b0f5d4edff15565c56caf12aba8bdffe74ffb38df851b599af4997b397a"
+        },
+        {
+          "label": "E",
+          "result": "accepted",
+          "job": 4377,
+          "item": 2904,
+          "name": "org.meadow.frames_PostID_imgc75f72c9fc873354ba813bfb075fade0_photo_001-of-001.png",
+          "bytes": 19634,
+          "width": 713,
+          "height": 774,
+          "sha256": "7057c621c2c534b8a91defaecc88f4e7ea8f0989a7ef86fd51e437def07dda68"
+        }
+      ]
+    }
+  }
+}

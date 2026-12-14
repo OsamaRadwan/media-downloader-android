@@ -358,6 +358,8 @@ public class MainActivity extends Activity {
             settingsMenuItem(page, "ic_settings_appearance", "Button appearance", () -> openSettingsSection(SETTINGS_APPEARANCE));
             settingsMenuItem(page, "ic_settings_background", "Background", () -> openSettingsSection(SETTINGS_BACKGROUND));
             settingsMenuItem(page, "ic_settings_access", "App access", () -> openSettingsSection(SETTINGS_ACCESS));
+            settingsMenuItem(page, "ic_settings_apps", "Applications", () ->
+                startActivity(new Intent(this, ApplicationsActivity.class)));
             settingsMenuItem(page, "ic_settings_detection", "Detection", () -> startActivity(new Intent(this, ControlScanActivity.class)));
             settingsMenuItem(page, "ic_settings_network", "Download network", () -> openSettingsSection(SETTINGS_NETWORK));
             settingsMenuItem(page, "ic_settings_vpn", "In-app VPN", () -> openSettingsSection(SETTINGS_VPN));

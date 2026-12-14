@@ -73,7 +73,7 @@ public final class PostWindowTest extends Instrumentation {
         require(!clue.isEmpty(), "Missing baseline detail");
         RedNotePostReturn.Target key = new RedNotePostReturn.Target(false, clue);
         RedNotePostReturn.Target portrait = new RedNotePostReturn.Target(true, "");
-        require(RedNotePostReturn.check(ui.getWindows(), portrait, false)
+        require(RedNotePostReturn.check(ui.getWindows(), ui.getRootInActiveWindow(), portrait, false)
             == RedNotePostReturn.CHANGED, "A detail cannot stand in for a video feed");
         runOnMainSync(activity::showSheet);
         settle();
@@ -81,20 +81,22 @@ public final class PostWindowTest extends Instrumentation {
         await(() -> activity.copies == 1, "Copy link was not activated");
         runOnMainSync(activity::showCover);
         settle();
-        require(RedNotePostReturn.check(ui.getWindows(), key, false) == RedNotePostReturn.WAIT,
+        require(RedNotePostReturn.check(ui.getWindows(), ui.getRootInActiveWindow(), key, false) == RedNotePostReturn.WAIT,
             "Covered Share sheet was used");
         runOnMainSync(activity.cover::dismiss);
         settle();
         require(activity.closes == 0, "Touched a covered control");
-        require(RedNotePostReturn.check(ui.getWindows(), key, true) == RedNotePostReturn.WAIT,
+        require(RedNotePostReturn.check(ui.getWindows(), ui.getRootInActiveWindow(), key, true) == RedNotePostReturn.WAIT,
             "Second dismissal allowed");
-        require(RedNotePostReturn.check(ui.getWindows(), key, false) == RedNotePostReturn.CLOSED,
+        require(RedNotePostReturn.check(ui.getWindows(), ui.getRootInActiveWindow(), key, false) == RedNotePostReturn.CLOSED,
             "Did not close top Share sheet");
         await(() -> activity.closes == 1, "Close callback missing");
         settle();
-        require(RedNotePostReturn.check(ui.getWindows(), key, true) == RedNotePostReturn.MATCH,
+        require(RedNotePostReturn.check(ui.getWindows(), null, key, true) == RedNotePostReturn.WAIT,
+            "Cached window was used without a live returning root");
+        require(RedNotePostReturn.check(ui.getWindows(), ui.getRootInActiveWindow(), key, true) == RedNotePostReturn.MATCH,
             "Original post failed to return");
-        require(RedNotePostReturn.check(ui.getWindows(), new RedNotePostReturn.Target(false, "other"),
+        require(RedNotePostReturn.check(ui.getWindows(), ui.getRootInActiveWindow(), new RedNotePostReturn.Target(false, "other"),
             true) == RedNotePostReturn.CHANGED,
             "Wrong post accepted");
         report.putString("sheet", "PASS covered, close once, match and mismatch");
@@ -121,15 +123,15 @@ public final class PostWindowTest extends Instrumentation {
         require(copy != null, "Copy action missing");
         click(copy.node);
         await(() -> activity.copies == 2, "Copy was not activated");
-        require(RedNotePostReturn.check(ui.getWindows(), portrait, true) == RedNotePostReturn.WAIT,
+        require(RedNotePostReturn.check(ui.getWindows(), ui.getRootInActiveWindow(), portrait, true) == RedNotePostReturn.WAIT,
             "Retried an already issued Close");
-        require(RedNotePostReturn.check(ui.getWindows(), portrait, false) == RedNotePostReturn.CLOSED,
+        require(RedNotePostReturn.check(ui.getWindows(), ui.getRootInActiveWindow(), portrait, false) == RedNotePostReturn.CLOSED,
             "No-clue portrait Share sheet left open after Copy");
         await(() -> activity.closes == 2, "No-clue sheet not closed once");
         settle();
-        require(RedNotePostReturn.check(ui.getWindows(), portrait, true)
+        require(RedNotePostReturn.check(ui.getWindows(), ui.getRootInActiveWindow(), portrait, true)
             == RedNotePostReturn.RETURNED_WITHOUT_CLUE, "Missing text treated as exact identity");
-        require(RedNotePostReturn.check(ui.getWindows(), new RedNotePostReturn.Target(true, "known"),
+        require(RedNotePostReturn.check(ui.getWindows(), ui.getRootInActiveWindow(), new RedNotePostReturn.Target(true, "known"),
             true) == RedNotePostReturn.WAIT, "Lost the original clue requirement");
         require(activity.closes == 2, "Extra dismissal after return");
         report.putString("noClueReturn", "PASS single Close, same viewer, changed view and missing clue");
@@ -211,6 +213,11 @@ public final class PostWindowTest extends Instrumentation {
             AccessibilityNodeInfo window = root();
             GenericShareDetector.Result scan = new GenericShareDetector().scan(window);
             require("not_found".equals(scan.status), mode + " scan " + scan.status);
+            java.util.List<AccessibilityNodeInfo> tabs =
+                window.findAccessibilityNodeInfosByViewId("android:id/text1");
+            require(tabs.size() == 1 && tabs.get(0).isVisibleToUser() &&
+                tabs.get(0).isSelected() == !"other".equals(mode),
+                "Invalid For You fixture tab in " + mode + " " + tabs);
             AccessibilityNodeInfo pager = RepresentativePostNavigator.tikTokFeedToAdvance(
                 window, activity.getPackageName(), scan);
             if ("preview".equals(mode)) {

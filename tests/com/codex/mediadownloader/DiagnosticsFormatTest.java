@@ -14,6 +14,16 @@ public final class DiagnosticsFormatTest {
         check(!clean.contains("\n"), "One failure must occupy one log line");
         check(DiagnosticsFormat.clean("Saved at content://media/external/downloads/12345").contains("[url]"),
             "Content-provider addresses must be redacted");
+        StringBuilder target = new StringBuilder(input);
+        while (target.length() < 498) target.append(" localUs=16504");
+        target.append(" actionUs=1321");
+        String operation = DiagnosticsFormat.operation("control.target", target.toString());
+        check(operation.endsWith(" actionUs=1321") && operation.contains("[url]") &&
+            !operation.contains("secret123") && !operation.contains("abc123"), "Keep full redacted timing");
+        check(DiagnosticsFormat.operation("other", target.toString()).length() == 321,
+            "Regular fields retain their existing limit");
+        check(DiagnosticsFormat.operation("control.target", target.toString() + target).length() == 641,
+            "Timing data remains bounded");
         Exception failure = new Exception("Missing class at C:\\Users\\Name\\file.txt");
         String described = DiagnosticsFormat.describe(failure);
         check(described.contains("java.lang.Exception") && described.contains("[path]"),

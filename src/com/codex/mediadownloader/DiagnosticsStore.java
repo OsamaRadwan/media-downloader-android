@@ -50,7 +50,7 @@ final class DiagnosticsStore {
 
     static void trace(Context context, String component, String message) {
         try { append(context, DiagnosticsDailyLog.OPERATION, DiagnosticsDailyLog.OPERATION_DAY_LIMIT,
-            component, DiagnosticsFormat.clean(message)); }
+            component, DiagnosticsFormat.operation(component, message)); }
         catch (Throwable ignored) { /* Tracing must never alter a download. */ }
     }
 

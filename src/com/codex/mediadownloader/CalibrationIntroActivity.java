@@ -107,7 +107,7 @@ public final class CalibrationIntroActivity extends Activity {
         text(page, BODY[step], 16, AppPalette.MUTED);
         if (step == 2) {
             int count = 0;
-            for (SocialControlCatalog.App app : SocialControlCatalog.installed(this))
+            for (SocialControlCatalog.App app : ApplicationRegistry.get(this).detectionApps())
                 if (app.supported) count++;
             text(page, count == 0 ? "No supported apps are installed yet. You can return to setup later." :
                 count + " supported app" + (count == 1 ? " is" : "s are") +

@@ -37,7 +37,7 @@ public final class ControlScanActivity extends Activity {
         super.onCreate(state);
         store = new ControlScanStore(this);
         profiles = new ShareControlProfiles(this);
-        apps = SocialControlCatalog.installed(this);
+        apps = ApplicationRegistry.get(this).detectionApps();
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(20), dp(22), dp(20), dp(24));

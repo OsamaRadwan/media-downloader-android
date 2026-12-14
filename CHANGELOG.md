@@ -2,6 +2,44 @@
 
 This log distinguishes code installed locally from GitHub releases. It summarizes completed work; `docs/architecture.md` holds the detailed verification record, `PENDING_CHANGES.md` holds actionable unfinished work, and `BLOCKED_ITEMS.md` holds requested work blocked by source access.
 
+## v2.1.0 (84) · 14 December 2026
+
+[Download APK](https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.1.0/MediaDownloader-v2.1.0.apk) · [Release notes](docs/releases/v2.1.0.md) · [All versions](https://osamaradwan.github.io/media-downloader-android/)
+
+- Add and verify compatible apps in Settings, move profiles between devices, and repair or restore individual screens. The first successful setup saves a new file.
+- Match Share to a moving post or validate a stable control in its current layout. Updated Copy handling for TikTok Stories and post checks after sharing from Instagram Reels and RedNote.
+- Recover an accepted request after a restart without starting a second transfer. Retain separate checks for existing files and active jobs.
+- All 53 host test groups passed. The HMD Skyline received an in-place update from version code 83. The installed APK matched SHA-256 `337acb8451c57e8bb0279f3767b038ce0e06ff00c0e1473301f79fb095a5690e`. The first installation time and Android app ID were unchanged, overlay access remained allowed and the Accessibility service rebound.
+- Only the version fields and signing records changed from the final development APK. The release uses the same DEX and resources. See the [test report](docs/CR-013-REPORT.md) for the device, fixture and timing limits.
+
+## 2.1.0-dev (83) · CR-013 · 13–14 December 2026
+
+[Verification report](docs/CR-013-REPORT.md) · [Setup instructions](FEATURES.md#adding-another-source-application) · [Test data](docs/verification/cr-013/README.md)
+
+This section records the development builds preceding v2.1.0. The final development APK SHA-256 is `a7286593afbc19daac55aa41802291e00276e88aaca7af724a47d0a17cdd2464`. The [build and device record](docs/CR-013-REPORT.md#current-apk) identifies the intermediate builds tested on the HMD.
+
+- After Instagram closes Share, a Reel can briefly disappear. The downloader now waits for the same item within the original time limit. A changed post, a conflicting identifier or a link to another item stops the request without learning a new position.
+- An ID-less Copy button can be identified by its exact label inside the same named group. A slow clipboard no longer consumes the post-return check. RedNote verifies the current window and post after closing a retained menu once.
+- Copy link checks now validate both the caption and the actual button, including partial overlap and mirrored menus. When a neighboring button moves away during opening, the app can reacquire the same named action before its first click. Competing actions, permanent covers and missing selectors stop the affected step.
+- Opened Instagram Reels retain explicit media identity from text and accessibility descriptions even if the creator is hidden. An independently visible A and a fresh B link stopped before submission in the new offline fixture test. Conflicting visible and spoken IDs stopped before Share.
+- The final development APK passed 127 controlled source cases on each of Android 10 and 15. Both versions rejected identifiable mismatches. Each acquired one link in the 18 usable Story menu tests and avoided Copy in 22 obstructed or ambiguous menus.
+- The same APK registered Alder Photos and saved five independently identifiable images. Android 10 received the Android 15 profile and verified its own positions. New files passed after application and emulator restarts. The portable export contains no positions. An isolated probe recovered the original job across both persistence boundaries and an update, with zero extra transfers.
+- The [timing results](docs/CR-013-REPORT.md#story-timing-on-the-revised-apk) include all measured presses and discarded lookups. In warm and process-cold opening-menu trials, Android 10 met the 100 ms p95 goals. Android 15 missed the local Share and Copy goal in the runs with independent per-press hierarchy inspection.
+- The [Android export test](docs/CR-013-REPORT.md#direct-android-profile-round-trip) preserved all 1,119 bytes between Android 15 and 10. The recipient made two live selections before using a local position. Its first press after a full reboot saved the correct image. The test harness preserves the original JSON bytes when copying and archiving profiles.
+- The [revised APK](docs/CR-013-REPORT.md#current-build-results) saved 770 distinct test images with one downloader read per file. The tests reopened them all. A further 147 images persisted through the Android 10 update. All 90 process restarts selected the right item. Missing anchors triggered live discovery. A separate fresh link for an unsupported domain produced no job.
+- The [fixed toolbar comparison](docs/CR-013-REPORT.md#scrollbar-comparison) found slower local verification while the source gallery was rendering a scrollbar animation on the Android 10 emulator. Both the original measurements and the comparison remain in the report. The downloader retains live validation.
+- The Android 15 run on `153c97c5` added Alder Photos from Settings on one unchanged APK. Each of the five requested items had one downloader read and was checked after removal. A separate earlier run used Cedar Gallery. Five new files checked registration, application restart, re-enabling, a profile update and rollback. See the [menu evidence](docs/verification/cr-013/menu/README.md) for earlier failures as well as the correction.
+- The HMD last ran `e4fb87fb`. Five English and Arabic gallery items saved and were checked again after removing the temporary source. A double Copy action was rejected. Later changes were verified on the emulators.
+
+- TikTok Story now handles an opening Copy link button whose icon and caption both identify the same action. The app waits for that button to become unobstructed before its single Copy. It leaves clipped, covered or competing actions untouched. A live HMD video saved on the first Story correction, `12fc9534`, decoded at 1080 × 1920 with AAC audio.
+- On the HMD, the first correction saved all five distinct Birch Gallery items. Removing Birch left Meadow Frames working. After a full HMD reboot the app saved a fresh file without repeating setup. The 20 test images and their history remained after both profiles were removed. The signed build stayed unchanged.
+- The first correction also completed the Linden Frames registration and removal sequence on Android 10 and 15. Both emulators independently calibrated the Birch export, used one verified probe after an app restart, then saved a new image after reboot. The [timings and exclusions](docs/CR-013-REPORT.md#follow-up-performance-and-reliability) include the slower attempts and the HMD measurements.
+- **Settings → Applications** adds, tests, disables, restores and removes compatible integrations. A workflow becomes verified after a fresh, readable file. Users can export a definition, import it elsewhere, repair one step, and try an update while preserving the working revision.
+- Each control can use a verified position, a verified offset inside a moving row or its current accessible identity. The app checks the live item and window, rejects ambiguous choices and can relearn a moved control. A saved menu slot cannot stand in for Copy or the intended Android receiver. TikTok Stories retain the one-copy exception.
+- Requests and accepted jobs are saved together. Repeated delivery recovers the original job. A deliberate retry remains distinct. A compatible source can use an existing HTTPS resolver or grant read access to one image.
+- All 53 host test groups passed on both builds. On the initial APK, five different files per registration sequence confirmed setup, restart, disable and enable, update and restore on the HMD Skyline and Android 10 emulator. Android 10 and 15 imported the HMD definition, established local calibration and saved new files after reboot. Three real built-in sources produced nine verified files on the initial HMD build.
+- The [initial timings](docs/CR-013-REPORT.md#measured-performance) include 327 Android 10 captures, 99 scaling samples and separate Android 15 workloads. The main Android 10 series met both 100 ms p95 targets. Some Android 15 controls missed the target. One cold feed capture stopped after Copy and one post-boot test press produced no capture. No second physical phone was available. The new test sources demonstrate compatible registration. Unknown service formats still require a resolver.
+
 ## v2.0.0 — 2026-12-12
 
 [Release notes](docs/releases/v2.0.0.md) · [Download APK](https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.0.0/MediaDownloader-v2.0.0.apk)

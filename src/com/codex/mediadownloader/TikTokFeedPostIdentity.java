@@ -7,6 +7,30 @@ import android.view.accessibility.AccessibilityNodeInfo;
 final class TikTokFeedPostIdentity {
     private TikTokFeedPostIdentity() { }
 
+    /** A player sometimes exposes the media through one full-area text or
+     * accessibility label. Ignore controls, subtitles and playback counters. */
+    static String playerClue(AccessibilityNodeInfo player) {
+        if (player == null) return "";
+        Rect frame = new Rect();
+        player.getBoundsInScreen(frame);
+        if (frame.isEmpty()) return "";
+        String[] clue = {""};
+        boolean[] competing = {false};
+        boolean complete = VisibleNodeWalker.walk(player, n -> {
+            if (n.isClickable() || n.isEditable() || n.getChildCount() != 0) return;
+            Rect box = new Rect();
+            n.getBoundsInScreen(box);
+            if (box.width() < frame.width() / 2 || box.height() < frame.height() / 2) return;
+            CharSequence label = n.getContentDescription() == null ? n.getText() : n.getContentDescription();
+            if (label == null || label.length() > 512) return;
+            String text = label.toString().trim();
+            if (text.isEmpty() || text.matches("[\\p{N} :/.\\-]+")) return;
+            if (!clue[0].isEmpty() && !clue[0].equals(text)) competing[0] = true;
+            else clue[0] = text;
+        });
+        return !complete || competing[0] ? "" : clue[0];
+    }
+
     static String visibleCreatorCaption(AccessibilityNodeInfo node) {
         AccessibilityNodeInfo post = node;
         for (int depth = 0; post != null && depth < 24; depth++, post = post.getParent()) {

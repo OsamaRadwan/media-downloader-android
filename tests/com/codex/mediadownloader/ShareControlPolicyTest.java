@@ -19,6 +19,21 @@ public final class ShareControlPolicyTest {
             StandardCharsets.UTF_8);
         check(features.contains("| Each future source and new view |"),
             "Feature catalog must retain the rule for future source views");
+        for (ShareControlPolicy.Screen viewer : new ShareControlPolicy.Screen[]{
+                ShareControlPolicy.Screen.INSTAGRAM_REEL, ShareControlPolicy.Screen.INSTAGRAM_STORY}) {
+            check(!ShareControlPolicy.viewerShare(viewer, "client:id/row_feed_button_share", "Share", ""),
+                "A retained Home action cannot win with a generic label");
+            check(!ShareControlPolicy.viewerShare(viewer, "", "Send reel. Previous row", "Share"),
+                "A recycled description cannot win via button text");
+            check(!ShareControlPolicy.viewerOwner(viewer, "client:id/row_feed_metadata"),
+                "A nested feed row is outside the viewer");
+            check(ShareControlPolicy.viewerShare(viewer, "client:id/new_rail", "مشاركة", ""),
+                "Viewer action may move or change resource name");
+        }
+        check(!ShareControlPolicy.viewerShare(ShareControlPolicy.Screen.INSTAGRAM_REEL,
+            "client:id/clips_viewer_share_button", "Save", ""), "Reused Reel ID");
+        check(!ShareControlPolicy.viewerShare(ShareControlPolicy.Screen.INSTAGRAM_STORY,
+            "client:id/clips_viewer_share_button", "Share", ""), "Wrong viewer");
         Set<String> packages = new HashSet<>();
         EnumSet<ShareControlPolicy.Screen> coveredScreens = EnumSet.of(
             ShareControlPolicy.Screen.TIKTOK_POST, ShareControlPolicy.Screen.TIKTOK_STORY,

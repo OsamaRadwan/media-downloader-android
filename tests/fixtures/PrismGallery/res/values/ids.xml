@@ -1,0 +1,16 @@
+<resources>
+    <item type="id" name="media" />
+    <item type="id" name="panel" />
+    <item type="id" name="tools" />
+    <item type="id" name="share" />
+    <item type="id" name="share_new" />
+    <item type="id" name="overflow" />
+    <item type="id" name="copy_link" />
+    <item type="id" name="secondary" />
+    <item type="id" name="hidden_item" />
+    <item type="id" name="another_share" />
+    <item type="id" name="story_viewer" />
+    <item type="id" name="key_input" />
+    <item type="id" name="toolbar" />
+    <item type="id" name="pinned_action" />
+</resources>

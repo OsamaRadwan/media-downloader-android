@@ -1,0 +1,58 @@
+{
+  "samples": [
+    {
+      "registry": "profiles=0 indexEntries=1 n=31 unrelatedReads=0 startupUs=94/193 coldUs=664/2010 lookupUs=211/858 warmNs=2085/9382",
+      "profiles": 0,
+      "startMs": 1126,
+      "pssBeforeKiB": 43109,
+      "idleWall": 8.16,
+      "idleCPUms": 0.0,
+      "idleTargets": 0,
+      "errors": [
+        "scale-000-08"
+      ],
+      "captureWall": 101.59,
+      "captureCPUms": 15970.0,
+      "pssAfterKiB": 80146
+    },
+    {
+      "registry": "profiles=10 indexEntries=11 n=31 unrelatedReads=0 startupUs=86/236 coldUs=485/1131 lookupUs=247/682 warmNs=2210/6303",
+      "profiles": 10,
+      "startMs": 813,
+      "pssBeforeKiB": 32284,
+      "idleWall": 8.16,
+      "idleCPUms": 10.0,
+      "idleTargets": 0,
+      "errors": [],
+      "captureWall": 102.89,
+      "captureCPUms": 16820.0,
+      "pssAfterKiB": 34358
+    },
+    {
+      "registry": "profiles=100 indexEntries=101 n=31 unrelatedReads=0 startupUs=1796/7044 coldUs=1473/3598 lookupUs=1077/6663 warmNs=2238/9873",
+      "profiles": 100,
+      "startMs": 2362,
+      "pssBeforeKiB": 40247,
+      "idleWall": 8.19,
+      "idleCPUms": 10.0,
+      "idleTargets": 0,
+      "errors": [],
+      "captureWall": 105.73,
+      "captureCPUms": 17530.0,
+      "pssAfterKiB": 49677
+    }
+  ],
+  "independentRecheck": [
+    {
+      "label": "scale-000-08",
+      "job": 4475,
+      "providerMarker": false,
+      "item": 11008,
+      "name": "org.cinder.pictures_PostID_img16da05fed5c536db88602d3195efb699_photo_001-of-001.png",
+      "bytes": 19798,
+      "width": 771,
+      "height": 812,
+      "sha256": "591ade8eb40777abcaf0329b78c955b52d423ccbf55cc76ea9f3cbec2e757eb0"
+    }
+  ]
+}

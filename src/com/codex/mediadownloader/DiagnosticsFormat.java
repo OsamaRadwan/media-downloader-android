@@ -12,7 +12,15 @@ final class DiagnosticsFormat {
 
     private DiagnosticsFormat() { }
 
-    static String clean(String value) {
+    static String clean(String value) { return clean(value, 320); }
+
+    // Full package names and cold/fallback timings can exceed the general limit.
+    // Keep the same redaction rules and the existing per-day byte budget.
+    static String operation(String component, String message) {
+        return clean(message, "control.target".equals(component) ? 640 : 320);
+    }
+
+    private static String clean(String value, int limit) {
         if (value == null) return "";
         String text = value.replace('\r', ' ').replace('\n', ' ').replace('\t', ' ');
         text = URL.matcher(text).replaceAll("[url]");
@@ -20,7 +28,7 @@ final class DiagnosticsFormat {
         text = SECRET.matcher(text).replaceAll("$1=[redacted]");
         text = LONG_ID.matcher(text).replaceAll("[id]");
         text = text.replaceAll(" +", " ").trim();
-        return text.length() > 320 ? text.substring(0, 320) + "…" : text;
+        return text.length() > limit ? text.substring(0, limit) + "…" : text;
     }
 
     static String describe(Throwable error) {

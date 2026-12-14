@@ -35,6 +35,18 @@ final class OverlayGeometry {
         return clamp(clamp(start, videoTop, videoMaximum), 0, screenHeight - buttonHeight);
     }
 
+    /** Absolute offset in the usable display for a left- or right-aligned
+     * application overlay constrained to the visible pane. */
+    static int paneX(int start, int end, int size, int padding, boolean right) {
+        int gap = clamp(padding, 0, end - start - size);
+        return right ? end - size - gap : start + gap;
+    }
+
+    static int paneY(int top, int bottom, int size, int percent) {
+        int center = top + (bottom - top) * percent / 100;
+        return clamp(center - size / 2, top, bottom - size);
+    }
+
     private static int clamp(int value, int minimum, int maximum) {
         return Math.max(minimum, Math.min(Math.max(minimum, maximum), value));
     }

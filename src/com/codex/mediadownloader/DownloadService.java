@@ -13,7 +13,6 @@ import android.content.pm.ServiceInfo;
 import android.net.Uri;
 import android.net.http.HttpEngine;
 import android.os.Build;
-import android.os.Environment;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.Handler;
@@ -33,8 +32,6 @@ import java.util.Locale;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class DownloadService extends Service {
     private static final String CHANNEL = "tiktok_stream_download_silent_v2";
@@ -42,7 +39,7 @@ public class DownloadService extends Service {
     private static final int NOTIFICATION_ID = 2101;
     private static final int FIRST_JOB_ID = 3000;
     private NotificationManager notifications;
-    private ExecutorService transfers;
+    private TransferPool transfers;
     private final Object serviceLock = new Object();
     private int pendingDownloads;
     private boolean foregroundStarted;
@@ -81,10 +78,17 @@ public class DownloadService extends Service {
         results.setSound(null, null);
         results.enableVibration(false);
         notifications.createNotificationChannel(results);
-        transfers = Executors.newFixedThreadPool(3);
+        transfers = new TransferPool();
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        String requestId = DownloadIntake.request(intent);
+        int acceptedId = DownloadStore.acceptedJob(this, requestId);
+        if (acceptedId > 0) {
+            DownloadIntake.reply(intent, DownloadIntake.REPLAY, acceptedId);
+            finishIgnoredStart(startId);
+            return START_NOT_STICKY;
+        }
         String requested = intent == null ? null : intent.getStringExtra("shareUrl");
         int requestedMediaCount = intent == null ? 0 :
             Math.max(0, Math.min(100, intent.getIntExtra("expectedMediaCount", 0)));
@@ -96,6 +100,8 @@ public class DownloadService extends Service {
             if (duplicate != null) {
                 if (duplicate.active || duplicate.present) {
                     feedback(duplicate.active ? "Already downloading" : "Already downloaded");
+                    DownloadIntake.reply(intent, duplicate.active ? DownloadIntake.ACTIVE :
+                        DownloadIntake.PRESENT, duplicate.entry.id);
                     finishIgnoredStart(startId);
                     return START_NOT_STICKY;
                 }
@@ -105,6 +111,7 @@ public class DownloadService extends Service {
         }
         if (retryJobId != 0) {
             if (retry == null || !canRetry(retry)) {
+                DownloadIntake.reply(intent, DownloadIntake.FAILED, 0);
                 finishIgnoredStart(startId);
                 return START_NOT_STICKY;
             }
@@ -114,13 +121,20 @@ public class DownloadService extends Service {
             if (other != null && DownloadRetry.blockedByOther(other.active, other.present,
                 restoringRecordedFile(retry))) {
                 feedback(other.active ? "Already downloading" : "Already downloaded");
+                DownloadIntake.reply(intent, other.active ? DownloadIntake.ACTIVE :
+                    DownloadIntake.PRESENT, other.entry.id);
                 finishIgnoredStart(startId);
                 return START_NOT_STICKY;
             }
         }
         String shareUrl = retry == null ? requested : DownloadRetry.retryUrl(
             retry.shareUrl, retry.sourceUrl, retry.videoId, requested);
-        if (shareUrl == null || shareUrl.isEmpty()) {
+        MediaLinks.Resolver resolver = MediaLinks.resolver(shareUrl);
+        if (resolver == null || (resolver == MediaLinks.Resolver.SHARED_IMAGE &&
+                !SharedImageAccess.allowed(this, intent != null && intent.hasExtra(DownloadIntake.SOURCE) ?
+                    intent.getStringExtra(DownloadIntake.SOURCE) : retry == null ? "" : retry.sourcePackage,
+                    Uri.parse(shareUrl)))) {
+            DownloadIntake.reply(intent, DownloadIntake.FAILED, 0);
             finishIgnoredStart(startId);
             return START_NOT_STICKY;
         }
@@ -130,21 +144,29 @@ public class DownloadService extends Service {
             else {
                 SharedPreferences jobs = getSharedPreferences("download_jobs", MODE_PRIVATE);
                 jobId = jobs.getInt("next_id", FIRST_JOB_ID);
-                jobs.edit().putInt("next_id", jobId == Integer.MAX_VALUE ? FIRST_JOB_ID : jobId + 1).commit();
+                while (DownloadStore.find(this, jobId) != null)
+                    jobId = jobId == Integer.MAX_VALUE ? FIRST_JOB_ID : jobId + 1;
+                jobs.edit().putInt("next_id", jobId == Integer.MAX_VALUE ? FIRST_JOB_ID : jobId + 1).apply();
             }
-            pendingDownloads++;
-            activeJobIds.add(jobId);
+
             if (!foregroundStarted) {
-                startForeground(NOTIFICATION_ID, summaryNotice(pendingDownloads), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+                startForeground(NOTIFICATION_ID, summaryNotice(pendingDownloads + 1), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
                 foregroundStarted = true;
             } else {
-                notifications.notify(NOTIFICATION_ID, summaryNotice(pendingDownloads));
+                notifications.notify(NOTIFICATION_ID, summaryNotice(pendingDownloads + 1));
             }
         }
         DownloadStore.Entry entry = retry == null ? new DownloadStore.Entry(jobId) : retry;
         boolean isRetry = retry != null;
         RetryBaseline baseline = new RetryBaseline(retry);
         entry.shareUrl = shareUrl;
+        entry.requestId = requestId;
+        entry.profileRevision = 0;
+        if (intent != null && intent.hasExtra(DownloadIntake.SOURCE)) {
+            entry.sourcePackage = intent.getStringExtra(DownloadIntake.SOURCE);
+            entry.captureScreen = intent.getStringExtra(DownloadIntake.SCREEN);
+            entry.profileRevision = intent.getIntExtra(DownloadIntake.REVISION, 0);
+        }
         if (requestedMediaCount > 1) entry.expectedMediaCount = requestedMediaCount;
         entry.story = entry.story || requestedStory || shareUrl.contains("/stories/");
         if (retry != null && !retry.photos.isEmpty()) {
@@ -178,17 +200,33 @@ public class DownloadService extends Service {
             retry.photos.isEmpty() ? "Retrying download" : "Retrying missing album items";
         entry.error = "";
         entry.finishedAt = 0;
-        DownloadStore.save(this, entry, true);
+        final int transferJob = jobId;
+        int receipt;
+        synchronized (serviceLock) {
+            receipt = DownloadStore.accept(this, entry);
+            if (receipt == DownloadStore.ACCEPTED_NEW) {
+                pendingDownloads++;
+                activeJobIds.add(jobId);
+            }
+        }
+        if (receipt != DownloadStore.ACCEPTED_NEW) {
+            DownloadIntake.reply(intent, receipt > 0 ? DownloadIntake.REPLAY : DownloadIntake.FAILED, receipt);
+            finishIgnoredStart(startId);
+            return START_NOT_STICKY;
+        }
         DiagnosticsStore.trace(this, "download.queued", "job=" + jobId + " retry=" + (retry != null) +
-            " source=" + DiagnosticsFormat.publicPostUrl(shareUrl));
+            " resolver=" + resolver);
         if (retry != null) notifications.cancel(-jobId);
         notifications.notify(jobId, notice(jobId, "Download " + jobId, "Waiting to start", 0, true, true));
-        transfers.execute(() -> runDownload(shareUrl, jobId, startId, entry, isRetry, baseline));
+        transfers.execute(resolver == MediaLinks.Resolver.SHARED_IMAGE,
+            () -> runDownload(shareUrl, transferJob, startId, entry, isRetry, baseline));
+        DownloadIntake.reply(intent, DownloadIntake.ACCEPTED, transferJob);
         return START_NOT_STICKY;
     }
 
     private void runDownload(String shareUrl, int jobId, int startId, DownloadStore.Entry entry,
                              boolean retry, RetryBaseline baseline) {
+        long transferStart = android.os.SystemClock.elapsedRealtime();
         String title = "Download " + jobId;
         String fileName = null;
         try {
@@ -200,6 +238,13 @@ public class DownloadService extends Service {
             StreamResolver.Trace trace = (component, detail) ->
                 DiagnosticsStore.trace(this, component, "job=" + jobId + " " + detail);
             StreamResolver.Result result = resolveWhenConnected(shareUrl, jobId, entry, trace);
+            String selectedKey = MediaLinks.key(shareUrl);
+            String resolvedKeyForCheck = DownloadIdentity.fromResolved(result.platform, result.videoId);
+            if ((selectedKey.startsWith("rednote:id:") || selectedKey.startsWith("tiktok:id:")) &&
+                !selectedKey.equals(resolvedKeyForCheck))
+                throw new Exception("Resolved media does not match the shared post");
+            if (!ApplicationRegistry.permits(this, entry, result))
+                throw new Exception("This media type needs a separate verified setup");
             if ("instagram".equals(result.platform) &&
                 !InstagramVisibleAlbum.matchesResolved(entry.expectedMediaCount,
                     result.albumItems.size())) {
@@ -221,13 +266,19 @@ public class DownloadService extends Service {
                         entry.expectedMediaCount);
                     if (duplicate == null) {
                         entry.videoId = result.videoId;
-                        entry.sourceUrl = SourcePostUrl.forResolved(result.platform,
+                        entry.sourceUrl = SharedImageAccess.PLATFORM.equals(result.platform) ? "" :
+                            SourcePostUrl.forResolved(result.platform,
                             result.profileName, result.videoId, result.pageUrl);
                         DownloadStore.save(this, entry, true);
                     }
                 }
                 if (duplicate != null) {
+                    ApplicationRegistry.finished(this, entry, duplicate.active ? "active" : "saved");
                     DownloadStore.delete(this, jobId);
+                    // The provisional row is gone. Its durable request receipt
+                    // stays valid, and the timing reflects why transfer stopped.
+                    entry.state = duplicate.active ? "active_duplicate" :
+                        duplicate.present ? "saved_duplicate" : "redirected_retry";
                     if (!duplicate.active && !duplicate.present) {
                         try {
                             startForegroundService(new Intent(this, DownloadService.class)
@@ -254,7 +305,8 @@ public class DownloadService extends Service {
             entry.accountId = result.accountId;
             entry.videoId = result.videoId;
             entry.publishTimeSeconds = result.publishTimeSeconds;
-            if (!retry || entry.sourceUrl.isEmpty())
+            if (SharedImageAccess.PLATFORM.equals(result.platform)) entry.sourceUrl = "";
+            else if (!retry || entry.sourceUrl.isEmpty())
                 entry.sourceUrl = SourcePostUrl.forResolved(result.platform,
                     result.profileName, result.videoId, result.pageUrl);
             else entry.sourceUrl = SourcePostUrl.forMetadata(entry.sourceUrl);
@@ -295,13 +347,16 @@ public class DownloadService extends Service {
                     (result.hasAlbumVideos() ? "item" : "photo") + (summary.failed == 1 ? "" : "s") + " failed";
                 entry.speedBytesPerSecond = 0;
                 entry.finishedAt = System.currentTimeMillis();
-                DownloadStore.save(this, entry, true);
+                boolean persisted = DownloadStore.save(this, entry, true);
+                ApplicationRegistry.finished(this, entry, !persisted ? "queue_failed" :
+                    summary.failed == 0 ? "" : "transfer_failed");
                 String resultTitle = result.albumItems.size() == 1 ?
                     (result.albumItems.get(0).video == null ? "Photo" : "Video") +
                         (summary.failed == 0 ? " complete" : " failed") :
                     summary.failed == 0 ? "Album complete" : "Album incomplete";
                 notifications.notify(-jobId, resultNotice(resultTitle, entry.stage,
-                    "Post: " + result.pageUrl + "\n" + entry.stage + "\nSize: " + formatBytes(entry.downloadedBytes), jobId));
+                    (result.pageUrl.isEmpty() ? "" : "Post: " + result.pageUrl + "\n") + entry.stage +
+                        "\nSize: " + formatBytes(entry.downloadedBytes), jobId));
                 DiagnosticsStore.trace(this, "download.album_result", "job=" + jobId +
                     " saved=" + summary.complete + " failed=" + summary.failed +
                     " bytes=" + entry.downloadedBytes);
@@ -354,7 +409,8 @@ public class DownloadService extends Service {
             entry.audioMime = saved.tracks.audioMime;
             entry.durationMs = saved.tracks.durationMs;
             entry.finishedAt = System.currentTimeMillis();
-            DownloadStore.save(this, entry, true);
+            boolean persisted = DownloadStore.save(this, entry, true);
+            ApplicationRegistry.finished(this, entry, persisted ? "" : "queue_failed");
             String details = "File: " + saved.name + "\nResolution: " + saved.tracks.width + " × " + saved.tracks.height +
                 "\nSize: " + formatBytes(saved.bytes) + "\nVideo: " + codecName(saved.tracks.videoMime) +
                 "\nAudio: " + codecName(saved.tracks.audioMime) + "\nSaved to Downloads";
@@ -369,6 +425,7 @@ public class DownloadService extends Service {
                 " stage=" + entry.stage + " received=" + entry.downloadedBytes +
                 " total=" + entry.totalBytes + " option=" + entry.streamOption);
             String reason = error.getMessage() == null ? "Unknown error" : error.getMessage();
+            String failureStage = "resolving".equals(entry.state) ? "extraction_failed" : "transfer_failed";
             entry.state = "failed";
             entry.stage = "Failed";
             entry.error = reason;
@@ -376,11 +433,16 @@ public class DownloadService extends Service {
             entry.finishedAt = System.currentTimeMillis();
             boolean restored = retry && reconcileSavedFilesAfterFailure(entry, baseline);
             DownloadStore.save(this, entry, true);
+            ApplicationRegistry.finished(this, entry, failureStage);
             String details = (fileName == null ? "" : "File: " + fileName + "\n") + "Reason: " + reason;
             notifications.notify(-jobId, restored ?
                 resultNotice("Saved file available", entry.fileName, details, jobId) :
                 resultNotice("Download failed", reason, details, jobId));
         } finally {
+            String timing = "job=" + jobId + " state=" + entry.state + " elapsedMs=" +
+                (android.os.SystemClock.elapsedRealtime() - transferStart) + " bytes=" + entry.downloadedBytes;
+            Log.i("MediaDownloader", "Transfer " + timing);
+            DiagnosticsStore.trace(this, "download.timing", timing);
             notifications.cancel(jobId);
             synchronized (serviceLock) {
                 pendingDownloads--;
@@ -446,10 +508,13 @@ public class DownloadService extends Service {
     private StreamResolver.Result resolveWhenConnected(String shareUrl, int jobId,
                                                        DownloadStore.Entry entry,
                                                        StreamResolver.Trace trace) throws Exception {
+        MediaLinks.Resolver resolver = MediaLinks.resolver(shareUrl);
+        if (resolver == MediaLinks.Resolver.SHARED_IMAGE)
+            return SharedImageAccess.resolve(this, entry);
         while (true) {
             waitForPostNetwork(jobId, entry);
             try {
-                if (InstagramResolver.accepts(shareUrl)) {
+                if (resolver == MediaLinks.Resolver.INSTAGRAM) {
                     // The browser fallback resolves feed posts and Reels only. A Story
                     // must retain its exact-ID result (or its exact-ID failure).
                     if (InstagramResolver.isStory(shareUrl))
@@ -486,8 +551,10 @@ public class DownloadService extends Service {
                     }
                     return instagramBrowserFallback(shareUrl, trace);
                 }
-                return RedNoteResolver.accepts(shareUrl) ?
-                    RedNoteResolver.resolve(shareUrl, trace) : StreamResolver.resolve(shareUrl, trace);
+                if (resolver == MediaLinks.Resolver.REDNOTE) return RedNoteResolver.resolve(shareUrl, trace);
+                if (resolver == MediaLinks.Resolver.TIKTOK)
+                    return StreamResolver.resolve(shareUrl, trace);
+                throw new Exception("No media resolver is available for this link");
             } catch (Exception error) {
                 if (!waitForPostNetwork(jobId, entry)) throw error;
             }
@@ -775,13 +842,7 @@ public class DownloadService extends Service {
             if (albumIndex == 0 || albumIndex == 1) DownloadThumbnail.fromVideo(this, jobId, video);
             notifications.notify(jobId, detailNotice(jobId, title, fileName, "Saving to Downloads", tracks.width, tracks.height,
                 video.length(), video.length(), tracks));
-            ContentValues values = new ContentValues();
-            values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
-            values.put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4");
-            values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/");
-            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-            pending = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-            if (pending == null) throw new Exception("Could not create file in Downloads");
+            pending = SavedMedia.reserve(this, fileName, "video/mp4");
             try (InputStream input = new FileInputStream(video); OutputStream output = getContentResolver().openOutputStream(pending)) {
                 if (output == null) throw new Exception("Could not write the download file");
                 byte[] buffer = new byte[65536];

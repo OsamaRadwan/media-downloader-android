@@ -1,0 +1,155 @@
+{
+  "host": [
+    "ControlTargetingTest",
+    "ControlRequestTest",
+    "ControlNamesTest",
+    "ApplicationProfileTest",
+    "ProfileHistoryTest",
+    "SetupStatusTest",
+    "TransferPoolTest",
+    "ArchitectureBoundaryTest",
+    "TikTokFeedMotionGuardTest",
+    "InstagramPostMotionGuardTest",
+    "RedNotePostMotionGuardTest",
+    "ShareControlPolicyTest",
+    "ShareActionChooserTest",
+    "ShareActionHierarchyPolicyTest",
+    "LandscapeShareTargetTest",
+    "VisiblePostSelectionTest",
+    "GenericSharePolicyTest",
+    "RepresentativeVideoCardPolicyTest",
+    "PromptObstructionPolicyTest",
+    "ShareScanTargetsTest",
+    "InstagramFeedSharePolicyTest",
+    "ShareControlProfileValueTest",
+    "CrashDialogAppMatcherTest",
+    "CalibrationIntroPolicyTest",
+    "BoundedTreeWalkerTest",
+    "Download history query tests",
+    "Download retry policy",
+    "Download identity tests",
+    "Media file identity tests",
+    "Mp4SourceMetadataTest",
+    "DownloadFileNamesTest",
+    "PublicMediaWithoutDetailsTest",
+    "InstagramSilentAlbumTest",
+    "InstagramDashManifestTest",
+    "Instagram public browser media tests",
+    "PhotoRenditionTest",
+    "PhotoStreamProbeTest",
+    "PhotoSourceMetadataTest",
+    "HeicXmpMetadataTest",
+    "VideoQualityTest",
+    "VideoStreamProbeTest",
+    "Instagram album page tests",
+    "DiagnosticsFormatTest",
+    "DiagnosticsRetentionTest",
+    "DiagnosticsFilePrunerTest",
+    "DiagnosticsDailyLogTest",
+    "MediaRequestCookiesTest",
+    "MediaResponseLengthTest",
+    "RedNoteVideoPolicyTest",
+    "TikTokCreatorProfileTest",
+    "InstagramStoryCurrentTest",
+    "AlbumMediaPlanTest",
+    "SharedPostLinkTest"
+  ],
+  "testOnlyApks": {
+    "1": "5e4e779cc1a8652fafdcc0ea58a802f21316c3efec5dca9d1f6795fe5dd4483f",
+    "2": "7a7d609381ddb364a78c430f1007de6fb591cd9e185e41d1ba1f7f70693e441d"
+  },
+  "testOnlyResults": {
+    "api29": {
+      "v1": [
+        "calibration",
+        "columns",
+        "feed",
+        "labels",
+        "noClueReturn",
+        "portrait",
+        "recommendation",
+        "scope",
+        "sheet"
+      ],
+      "v2": [
+        "calibration",
+        "columns",
+        "feed",
+        "labels",
+        "noClueReturn",
+        "portrait",
+        "recommendation",
+        "scope",
+        "sheet",
+        "upgrade"
+      ],
+      "acrossUpdate": [
+        "boundary=before_commit",
+        "boundary=after_commit_before_ack",
+        "boundary=partial_profile",
+        "boundary=profile_commit",
+        "result=passed job=6700 replays=3 extraTransfers=0",
+        "result=passed active=1 staged=2 lazyReads=1 removed=true"
+      ],
+      "sameVersion": [
+        "boundary=before_commit",
+        "boundary=after_commit_before_ack",
+        "boundary=partial_profile",
+        "boundary=profile_commit",
+        "result=passed job=6700 replays=3 extraTransfers=0",
+        "result=passed active=1 staged=2 lazyReads=1 removed=true"
+      ],
+      "media": [
+        "movie2=128x96 video/avc audio/mp4a-latm",
+        "movie3=192x144 video/avc source-silent",
+        "result=passed PNG + muxed + source-silent, retry=2, changed child rejected"
+      ]
+    },
+    "api35": {
+      "v1": [
+        "calibration",
+        "columns",
+        "feed",
+        "labels",
+        "noClueReturn",
+        "portrait",
+        "recommendation",
+        "scope",
+        "sheet"
+      ],
+      "v2": [
+        "calibration",
+        "columns",
+        "feed",
+        "labels",
+        "noClueReturn",
+        "portrait",
+        "recommendation",
+        "scope",
+        "sheet",
+        "upgrade"
+      ],
+      "acrossUpdate": [
+        "boundary=before_commit",
+        "boundary=after_commit_before_ack",
+        "boundary=partial_profile",
+        "boundary=profile_commit",
+        "result=passed job=6700 replays=3 extraTransfers=0",
+        "result=passed active=1 staged=2 lazyReads=1 removed=true"
+      ],
+      "sameVersion": [
+        "boundary=before_commit",
+        "boundary=after_commit_before_ack",
+        "boundary=partial_profile",
+        "boundary=profile_commit",
+        "result=passed job=6700 replays=3 extraTransfers=0",
+        "result=passed active=1 staged=2 lazyReads=1 removed=true"
+      ],
+      "media": [
+        "movie2=128x96 video/avc audio/mp4a-latm",
+        "movie3=192x144 video/avc source-silent",
+        "result=passed PNG + muxed + source-silent, retry=2, changed child rejected"
+      ]
+    }
+  }
+}

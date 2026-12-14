@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "profileId": "media.org.linden.frames",
+  "revision": 1,
+  "package": "org.linden.frames",
+  "name": "Linden Frames",
+  "minVersion": 0,
+  "maxVersion": 0,
+  "capabilities": [
+    "ACCESSIBLE_CONTROLS",
+    "COPY_LINK",
+    "READ_GRANT"
+  ],
+  "screens": [
+    {
+      "screen": "VIEWER",
+      "mediaType": "PHOTO",
+      "route": "SHARE_COPY",
+      "layout": "FIXED_VIEWER",
+      "media": "org.linden.frames:id/media",
+      "container": "",
+      "controls": [
+        {
+          "role": "SHARE",
+          "resource": "org.linden.frames:id/share",
+          "parent": "org.linden.frames:id/tools",
+          "method": "STATIC",
+          "fallback": "DYNAMIC",
+          "expect": "COPY"
+        },
+        {
+          "role": "COPY",
+          "resource": "org.linden.frames:id/copy_link",
+          "parent": "",
+          "method": "DYNAMIC",
+          "fallback": "DYNAMIC",
+          "expect": "PAYLOAD"
+        }
+      ],
+      "resolver": "SHARED_IMAGE",
+      "payload": "GRANTED_IMAGE",
+      "validation": "CURRENT_ITEM",
+      "recovery": "LIVE_OR_REPAIR"
+    }
+  ]
+}
