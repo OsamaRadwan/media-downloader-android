@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.codex.postcheck"
     android:versionCode="1">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN"/>
@@ -9,15 +12,24 @@
     </queries>
     <application android:label="Post window test" android:testOnly="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name="com.codex.mediadownloader.MainActivity" android:exported="false"/>
+        <service android:name="com.codex.mediadownloader.DownloadService"
+            android:exported="false" android:foregroundServiceType="dataSync"/>
         <activity android:name="com.codex.mediadownloader.PostTestActivity"
             android:screenOrientation="portrait" android:exported="false"/>
     </application>
     <instrumentation android:name="com.codex.mediadownloader.PostWindowTest"
+        android:targetPackage="com.codex.postcheck"/>
+    <instrumentation android:name="com.codex.mediadownloader.FacebookProbe"
         android:targetPackage="com.codex.postcheck"/>
     <instrumentation android:name="com.codex.mediadownloader.MediaProbe"
         android:targetPackage="com.codex.postcheck"/>
     <instrumentation android:name="com.codex.mediadownloader.AcceptanceProbe"
         android:targetPackage="com.codex.postcheck"/>
     <instrumentation android:name="com.codex.mediadownloader.ProfileProbe"
+        android:targetPackage="com.codex.postcheck"/>
+    <instrumentation android:name="com.codex.mediadownloader.MigrationProbe"
+        android:targetPackage="com.codex.postcheck"/>
+    <instrumentation android:name="com.codex.mediadownloader.ProfileUi"
         android:targetPackage="com.codex.postcheck"/>
 </manifest>

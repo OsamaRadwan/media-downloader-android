@@ -15,6 +15,7 @@ public final class Mp4SourceMetadataTest {
     private static final String SECRET = "PRIVATE_TOKEN_SHOULD_NOT_APPEAR";
 
     public static void main(String[] args) throws Exception {
+        animationTiming();
         PostText post = PostText.from("", "Sunset ride #travel #مساء #travel", Arrays.asList("fyp", "travel"));
         check(post.title.equals("Sunset ride"), "Title comes from caption text");
         check(post.description.equals("Sunset ride #travel #مساء #travel"), "Description preserves caption");
@@ -177,6 +178,29 @@ public final class Mp4SourceMetadataTest {
             System.out.println("Tagged real MP4: " + output.getAbsolutePath());
         }
         System.out.println("Mp4SourceMetadataTest passed");
+    }
+
+    private static void animationTiming() throws Exception {
+        File video = File.createTempFile("timing", ".mp4");
+        try {
+            byte[] times = {0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 12, 0, 0, 0, 4};
+            byte[] payload = box("mdat", box("ctts", times));
+            for (String kind : new String[] {"vide", "soun"}) {
+                byte[] header = box("hdlr", concat(new byte[8], kind.getBytes("US-ASCII")));
+                byte[] table = box("minf", box("stbl", box("ctts", times)));
+                byte[] track = box("trak", box("mdia", concat(header, table)));
+                byte[] expected = concat(payload, box("moov", track));
+                Files.write(video.toPath(), expected);
+                boolean changed = Mp4SourceMetadata.normalizeAnimationTiming(video);
+                check(changed == kind.equals("vide"), "Only a video timing flag may be corrected");
+                if (changed) expected[expected.length - times.length + 3] = 0;
+                check(Arrays.equals(expected, Files.readAllBytes(video.toPath())),
+                    "Keep all encoded bytes, edit times and composition entries");
+                check(!Mp4SourceMetadata.normalizeAnimationTiming(video), "Do not modify twice");
+                Files.write(video.toPath(), box("moov", concat(track, track)));
+                check(!Mp4SourceMetadata.normalizeAnimationTiming(video), "Do not edit other MP4 layouts");
+            }
+        } finally { video.delete(); }
     }
 
     private static byte[] box(String type, byte[] data) {

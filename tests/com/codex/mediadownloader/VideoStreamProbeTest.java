@@ -74,6 +74,73 @@ public final class VideoStreamProbeTest {
                 check(Arrays.equals(large, saved), "selected full response is the highest usable file");
             } finally { selected.disconnect(); }
             check(complete.get() == 1, "one complete response produced the output file");
+            StreamResolver.Candidate export = new StreamResolver.Candidate(
+                root + "/large?watermark=1", 128, 96, 0, "browser");
+            StreamResolver.Candidate quiet = new StreamResolver.Candidate(root + "/silent?a", 192, 128, 0, "default");
+            StreamResolver.Candidate quietMirror = new StreamResolver.Candidate(root + "/silent?b", 192, 128, 0, "bitrate");
+            StreamResolver.Candidate ordinary = new StreamResolver.Candidate(root + "/small", 64, 48, 0, "default");
+            AtomicInteger exportRequests = new AtomicInteger();
+            VideoStreamProbe.ConnectionFactory countExports = url -> {
+                if (export.url.equals(url.toString())) exportRequests.incrementAndGet();
+                return (HttpURLConnection) url.openConnection();
+            };
+            VideoStreamProbe.Plan working = VideoStreamProbe.plan(
+                Arrays.asList(quiet, export, ordinary), "tiktok", root, countExports);
+            check(working.skippedNoAudio == 1 && working.choices.get(0).header.audio &&
+                working.choices.get(0).candidate == ordinary && exportRequests.get() == 0,
+                "prefer the small playback file with audio without probing the marked file");
+            TikTokFullResolutionPlan enhanced = TikTokFullResolutionPlan.scan(
+                Arrays.asList(quiet, export, ordinary), root, null, countExports);
+            check(enhanced.playback.choices.get(0).candidate == ordinary &&
+                !enhanced.playback.choices.get(0).candidate.sourceSilent &&
+                enhanced.playback.rangedRequests == working.rangedRequests &&
+                enhanced.playback.probeBytes == working.probeBytes,
+                "opt-in uses the same range budget and keeps the sound requirement");
+            int probes = ranges.get();
+            String quality = enhanced.summary();
+            check(quality.contains("withAudioMax=64x48") && quality.contains("silentMax=192x144") &&
+                quality.contains("listedMax=192x128") &&
+                quality.contains("reserved=1") && !quality.contains(root) &&
+                ranges.get() == probes && exportRequests.get() == 0, "quality evidence uses only existing probes");
+            List<VideoStreamProbe.Choice> higher = enhanced.pictureUpgrades(ordinary, 64, 48);
+            check(higher.size() == 1 && higher.get(0).candidate == quiet &&
+                higher.get(0).width() == 192 && higher.get(0).height() == 144,
+                "pair the actual higher picture with the same verified post's audio");
+            check(enhanced.pictureUpgrades(export, 64, 48).isEmpty() &&
+                enhanced.pictureUpgrades(candidates.get(0), 64, 48).isEmpty(),
+                "neither an export nor a similar file from another lookup can supply audio");
+            check(enhanced.pictureUpgrades(ordinary, 192, 144).isEmpty() &&
+                enhanced.pictureUpgrades(ordinary, 48, 64).isEmpty() &&
+                enhanced.pictureUpgrades(ordinary, 64, 36).isEmpty(),
+                "no redundant, rotated or cropped upgrade");
+            check(TikTokFullResolutionPlan.largerPicture(1024, 576, 1920, 1080) &&
+                TikTokFullResolutionPlan.largerPicture(720, 1280, 1080, 1920) &&
+                TikTokFullResolutionPlan.largerPicture(720, 1280, 1080, 1918) &&
+                !TikTokFullResolutionPlan.largerPicture(0, 0, 1080, 1920), "portrait, landscape and codec rounding");
+            check(TikTokFullResolutionPlan.sameTimeline(195134, 195100) &&
+                !TikTokFullResolutionPlan.sameTimeline(195134, 195900) &&
+                !TikTokFullResolutionPlan.sameTimeline(195134, 15345) && !TikTokFullResolutionPlan.sameTimeline(0, 0),
+                "accept equivalent timelines and reject previews, edits and unknown durations");
+            check(ranges.get() == probes && exportRequests.get() == 0 && complete.get() == 1,
+                "pair selection makes no additional requests");
+            enhanced.retireExports(ordinary);
+            check(enhanced.playback.choices.size() == 1 && working.choices.size() == 2,
+                "the copy retires exports without touching the original plan");
+            TikTokFullResolutionPlan exportsOnly = TikTokFullResolutionPlan.scan(
+                Arrays.asList(quiet, export, quietMirror), root, null, countExports);
+            check(exportsOnly.playback.choices.size() == 1 &&
+                exportsOnly.pictureUpgrades(exportsOnly.playback.choices.get(0).candidate, 64, 48).isEmpty(),
+                "an export must not supply the audio");
+            VideoStreamProbe.Plan quietOnly = VideoStreamProbe.plan(
+                Arrays.asList(quiet, export, quietMirror), "tiktok", root, countExports);
+            check(quietOnly.skippedNoAudio == 2 && quietOnly.choices.size() == 1 &&
+                quietOnly.choices.get(0).candidate.url.equals(export.url) && quietOnly.rangedRequests > 0 &&
+                quietOnly.probeBytes > 0 && exportRequests.get() == 0,
+                "all playback streams missing required audio leaves one last resort without a redundant probe");
+            VideoStreamProbe.Plan unaffected = VideoStreamProbe.plan(
+                Arrays.asList(ordinary, export), "instagram", root, countExports);
+            check(unaffected.choices.get(0).candidate == export && exportRequests.get() > 0 && complete.get() == 1,
+                "other providers still rank by resolution and keep probes bounded");
             int beforeDuplicate = ranges.get();
             VideoStreamProbe.Plan duplicate = VideoStreamProbe.plan(
                 Arrays.asList(candidates.get(0), candidates.get(0)), "instagram", root,
@@ -87,6 +154,18 @@ public final class VideoStreamProbeTest {
             check(silentAllowed.skippedNoAudio == 0 &&
                 silentAllowed.choices.get(0).candidate.variant.equals("silent"),
                 "an explicitly source-silent album item remains eligible");
+            String clip = NineGagResolver.CHECK_AUDIO;
+            StreamResolver.Candidate loop = new StreamResolver.Candidate(root + "/silent", 0, 0, 0, clip);
+            VideoStreamProbe.Plan loops = VideoStreamProbe.plan(Arrays.asList(loop,
+                new StreamResolver.Candidate(root + "/silent?alt=1", 0, 0, 0, clip)), "ninegag", root,
+                url -> (HttpURLConnection) url.openConnection());
+            check(loops.skippedNoAudio == 0 && loops.choices.size() == 2 && !loops.choices.get(0).header.audio,
+                "multiple unlabelled silent loops stay eligible for file inspection");
+            VideoStreamProbe.Plan sound = VideoStreamProbe.plan(Arrays.asList(loop,
+                new StreamResolver.Candidate(root + "/large", 0, 0, 0, clip)), "ninegag", root,
+                url -> (HttpURLConnection) url.openConnection());
+            check(sound.skippedNoAudio == 1 && sound.choices.size() == 1 && sound.choices.get(0).header.audio,
+                "a larger silent rendition cannot replace the original with audio");
             VideoStreamProbe.Plan paired = VideoStreamProbe.plan(Arrays.asList(candidates.get(0),
                 new StreamResolver.Candidate(root + "/silent", 800, 800, 0, "dash", false,
                     root + "/audio")), "instagram", root,

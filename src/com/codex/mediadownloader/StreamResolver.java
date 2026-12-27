@@ -58,6 +58,9 @@ public final class StreamResolver {
         final String videoId;
         final String coverUrl;
         final String pageUrl;
+        // An optional, query-free fetch address can contain more context than
+        // the stable post URL used in history, file metadata and duplicate keys.
+        final String readUrl;
         final PostText postText;
         final CookieManager cookies;
         final long publishTimeSeconds;
@@ -81,11 +84,19 @@ public final class StreamResolver {
                PostText postText, long publishTimeSeconds, List<Candidate> candidates,
                List<PhotoCandidate> photos, CookieManager cookies, String platform,
                List<AlbumItem> albumItems) {
+            this(profileName, accountId, videoId, coverUrl, pageUrl, postText, publishTimeSeconds,
+                candidates, photos, cookies, platform, albumItems, pageUrl);
+        }
+        Result(String profileName, String accountId, String videoId, String coverUrl, String pageUrl,
+               PostText postText, long publishTimeSeconds, List<Candidate> candidates,
+               List<PhotoCandidate> photos, CookieManager cookies, String platform,
+               List<AlbumItem> albumItems, String readUrl) {
             this.profileName = profileName;
             this.accountId = accountId;
             this.videoId = videoId;
             this.coverUrl = coverUrl;
             this.pageUrl = pageUrl;
+            this.readUrl = readUrl;
             this.postText = postText;
             this.cookies = cookies;
             this.publishTimeSeconds = publishTimeSeconds;
@@ -143,12 +154,19 @@ public final class StreamResolver {
         final int index, width, height;
         final List<String> urls;
         final String sourceId;
+        enum Listing { UNKNOWN, ORIGINAL_FIRST, SIZE_ONLY, PREVIEWS_ONLY }
+        final Listing listing;
         PhotoCandidate(int index, int width, int height, List<String> urls) {
             this(index, width, height, urls, "");
         }
         PhotoCandidate(int index, int width, int height, List<String> urls, String sourceId) {
+            this(index, width, height, urls, sourceId, Listing.UNKNOWN);
+        }
+        PhotoCandidate(int index, int width, int height, List<String> urls, String sourceId,
+                       Listing listing) {
             this.index = index; this.width = width; this.height = height;
             this.urls = urls; this.sourceId = sourceId == null ? "" : sourceId;
+            this.listing = width > 0 && height > 0 && !urls.isEmpty() ? listing : Listing.UNKNOWN;
         }
     }
 
@@ -409,6 +427,7 @@ public final class StreamResolver {
         if (!coverUrl.startsWith("https://")) coverUrl = video.optString("dynamicCover", "");
         List<Candidate> candidates = videoCandidates(video);
         long shortSourceAudioMs = shortSourceAudioMs(item);
+        Map<String,String> exports=new HashMap<>();
         Set<String> seenUrls = new HashSet<>();
         Map<String, Integer> qualityMirrors = new HashMap<>();
         for (Candidate candidate : candidates) {
@@ -425,6 +444,7 @@ public final class StreamResolver {
                 if (otherVideo == null) continue;
                 int added = 0;
                 for (Candidate candidate : videoCandidates(otherVideo)) {
+                    if (TikTokVideoPolicy.reserve(candidate.variant)) exports.put(candidate.url,candidate.variant);
                     String quality = videoQualityKey(candidate);
                     int mirrors = qualityMirrors.getOrDefault(quality, 0);
                     if (!seenUrls.contains(candidate.url) && mirrors < 2) {
@@ -442,6 +462,16 @@ public final class StreamResolver {
             }
         }
         if (candidates.isEmpty()) throw new Exception("No downloadable playback stream was listed");
+        int fallbackCount=0;
+        for (int i=0;i<candidates.size();i++) {
+            Candidate current=candidates.get(i);
+            if (exports.containsKey(current.url) && !TikTokVideoPolicy.reserve(current.variant)) {
+                current=TikTokVideoPolicy.tag(current,exports.get(current.url));
+                candidates.set(i,current);
+            }
+            if (TikTokVideoPolicy.reserve(current.variant)) fallbackCount++;
+        }
+        trace(trace,"resolver.video_sources","playback="+(candidates.size()-fallbackCount)+" exports="+fallbackCount);
         if (shortSourceAudioMs > 0) {
             List<Candidate> marked = new ArrayList<>();
             for (Candidate candidate : candidates)
@@ -451,6 +481,8 @@ public final class StreamResolver {
             candidates = marked;
         }
         Collections.sort(candidates, (a, b) -> {
+            boolean exportA=TikTokVideoPolicy.reserve(a.variant), exportB=TikTokVideoPolicy.reserve(b.variant);
+            if (exportA!=exportB) return exportA?1:-1;
             boolean wideA = a.width > a.height;
             boolean wideB = b.width > b.height;
             if (wideA != wideB) return wideA ? -1 : 1;
@@ -505,7 +537,7 @@ public final class StreamResolver {
         return unnamedMedia == null ? known : unnamedMedia;
     }
 
-    private static List<Candidate> videoCandidates(JSONObject video) {
+    static List<Candidate> videoCandidates(JSONObject video) {
         List<Candidate> candidates = new ArrayList<>();
         JSONArray bitrates = video.optJSONArray("bitrateInfo");
         if (bitrates != null) for (int i = 0; i < bitrates.length(); i++) {
@@ -530,12 +562,7 @@ public final class StreamResolver {
         addPlayback(candidates, video.opt("playAddr"), defaultWidth, defaultHeight, "default");
         addPlayback(candidates, video.opt("playAddrH264"), defaultWidth, defaultHeight, "h264");
         addPlayback(candidates, video.opt("playAddrBytevc1"), defaultWidth, defaultHeight, "bytevc1");
-        Set<String> known = new HashSet<>();
-        for (Candidate candidate : candidates) known.add(candidate.url);
-        for (String url : PublicMediaUrls.collect(video, PublicMediaUrls.Kind.VIDEO, 48))
-            if (isMediaUrl(url) && known.add(url))
-                candidates.add(new Candidate(url, defaultWidth, defaultHeight, 0, "discovered"));
-        return candidates;
+        return TikTokVideoPolicy.classify(video,candidates);
     }
 
     private static String videoQualityKey(Candidate candidate) {
@@ -907,7 +934,7 @@ public final class StreamResolver {
                 trace(trace, "resolver.page", "host=" + connection.getURL().getHost() +
                     " profile=" + profileName(profile) + " http=" + code +
                     " bytes=" + out.size() + " elapsedMs=" + (System.nanoTime() - started) / 1_000_000);
-                return new String(out.toByteArray(), StandardCharsets.UTF_8);
+                return PageEvidence.remember(connection, new String(out.toByteArray(), StandardCharsets.UTF_8));
             }
         } catch (Exception error) {
             error = deadline.translate(error);

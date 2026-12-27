@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.facebook.katana" android:versionCode="1" android:versionName="offline-window-fixture">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
+    <application android:label="Offline post window fixture" android:appCategory="social"
+        android:testOnly="true" android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".WindowCheck" android:exported="true" android:screenOrientation="portrait" />
+        <activity-alias android:name=".Feed" android:targetActivity=".WindowCheck" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity android:name=".WindowCheck$Wide" android:exported="true" android:screenOrientation="landscape" />
+    </application>
+</manifest>

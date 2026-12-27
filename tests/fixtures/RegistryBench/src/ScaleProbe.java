@@ -50,7 +50,7 @@ public final class ScaleProbe extends Instrumentation {
                         screen == Screen.FEED ? name + ":id/post" : "", Collections.singletonMap(
                             ControlRequest.Step.SHARE, new Selector(name + ":id/share", name + ":id/container"))));
                     h.stage(copy, 1, true);
-                    ProfileHistory.Slot slot = h.screens.get(screen);
+                    ProfileHistory.Slot slot = h.screens.get(screen.name());
                     slot.bind(copy, "test");
                     if (!slot.finish("test", Kind.PHOTO, true, 1, System.currentTimeMillis(),
                             ControlCalibration.deviceScope(context), "")) throw new AssertionError("Bad sample");

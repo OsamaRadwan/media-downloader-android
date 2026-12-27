@@ -1,20 +1,28 @@
 package com.codex.mediadownloader;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONObject;
+
+import static com.codex.mediadownloader.CalibrationUi.*;
 
 /** Starts a bounded, unattended scan of installed social apps from inside the downloader. */
 public final class ControlScanActivity extends Activity {
@@ -25,9 +33,11 @@ public final class ControlScanActivity extends Activity {
     private ShareControlProfiles profiles;
     private List<SocialControlCatalog.App> apps;
     private LinearLayout rows;
+    private boolean stack;
     private TextView progress;
     private Button start;
-    private Button selected;
+    private CalibrationUi ui;
+    private Button guide;
     private Button includeAll;
     private Button excludeAll;
     private Button resetAll;
@@ -38,60 +48,61 @@ public final class ControlScanActivity extends Activity {
         store = new ControlScanStore(this);
         profiles = new ShareControlProfiles(this);
         apps = ApplicationRegistry.get(this).detectionApps();
-        LinearLayout page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(20), dp(22), dp(20), dp(24));
-        page.setBackgroundColor(AppPalette.PAGE);
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(page);
-        setContentView(scroll);
-        addText(page, "Detection settings", 25, AppPalette.TEXT);
-        addText(page, "Recalibration opens social apps and checks their visible Share controls. Matching controls are verified when each opens a Copy link action. A verified scan can help the button in a supported app find Share on the current screen. A login prompt, hidden button, or unlabeled icon remains unresolved. This does not enable downloads in unsupported apps.",
-            14, AppPalette.MUTED);
-        addText(page, "Reset removes saved scan results and learned Share hints. It does not delete downloads. Select which apps to include in a selected-app scan, or recalibrate any app individually.",
-            13, AppPalette.MUTED);
-        action(page, "View calibration guide", () ->
+        ui = new CalibrationUi(this);
+        Configuration config = getResources().getConfiguration();
+        stack = config.screenWidthDp < 240 * config.fontScale;
+        LinearLayout page = ui.scrollBody(ui.shell());
+        page.setPadding(0, ui.dp(16), 0, ui.dp(26));
+
+        LinearLayout heading = ui.row();
+        Button back = ui.action("Back", false, this::finish);
+        heading.addView(back);
+        TextView title = ui.text("Detection settings", 24, AppPalette.TEXT, true);
+        title.setAccessibilityHeading(true);
+        LinearLayout.LayoutParams name = new LinearLayout.LayoutParams(0, WRAP, 1);
+        name.setMarginStart(ui.dp(14));
+        heading.addView(title, name);
+        page.addView(heading, ui.spaced(0));
+        page.addView(ui.text("Choose which apps to open and check for Share and Copy link. " +
+            "You can check one app again if its buttons change.", 16, AppPalette.MUTED, false), ui.spaced(16));
+
+        guide = ui.action("View calibration guide", false, () ->
             startActivity(new Intent(this, CalibrationIntroActivity.class)));
-        progress = addText(page, "", 15, AppPalette.TEXT);
-        start = new Button(this);
-        start.setText("Recalibrate all apps");
-        start.setAllCaps(false);
-        page.addView(start);
-        start.setOnClickListener(view -> {
-            ArrayList<String> packages = new ArrayList<>();
-            for (SocialControlCatalog.App app : apps) packages.add(app.packageName);
-            beginScan(packages);
-        });
-        selected = action(page, "Recalibrate selected apps", () -> {
+        page.addView(guide, ui.spaced(16));
+        start = ui.action("Recalibrate all apps", true, () -> {
             ArrayList<String> packages = new ArrayList<>();
             for (SocialControlCatalog.App app : apps)
                 if (store.included(app.packageName)) packages.add(app.packageName);
             beginScan(packages);
         });
-        includeAll = action(page, "Select all apps", () -> setAllIncluded(true));
-        excludeAll = action(page, "Deselect all apps", () -> setAllIncluded(false));
-        resetAll = action(page, "Reset all detection data", () ->
-            new AlertDialog.Builder(this)
-                .setTitle("Reset detection data for all apps?")
-                .setMessage("This clears scan results, app selections, and learned Share hints. Downloads stay saved.")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Reset", (dialog, which) -> {
-                    store.resetAll();
-                    profiles.forgetAll();
-                    render();
-                }).show());
-        stop = new Button(this);
-        stop.setText("Stop scan");
-        stop.setAllCaps(false);
-        page.addView(stop);
-        stop.setOnClickListener(view -> {
+        page.addView(start, ui.spaced(10));
+        stop = ui.action("Stop scan", false, () -> {
             store.stop();
             render();
         });
-        rows = new LinearLayout(this);
-        rows.setOrientation(LinearLayout.VERTICAL);
-        page.addView(rows);
-        render();
+        page.addView(stop, ui.spaced(10));
+
+        LinearLayout selection = stack ? ui.column() : ui.row();
+        page.addView(selection, ui.spaced(24));
+        progress = ui.text("", 16, MINT, true);
+        progress.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        LinearLayout.LayoutParams count = stack ? ui.spaced(0) : new LinearLayout.LayoutParams(0, WRAP, 1);
+        if (stack) count.bottomMargin = ui.dp(10);
+        else count.setMarginEnd(ui.dp(8));
+        selection.addView(progress, count);
+        includeAll = ui.action("Select all apps", false, () -> setAllIncluded(true));
+        excludeAll = ui.action("Deselect all apps", false, () -> setAllIncluded(false));
+        selection.addView(includeAll);
+        selection.addView(excludeAll);
+        rows = ui.column();
+        page.addView(rows, ui.spaced(0));
+
+        resetAll = ui.action("Reset all detection data", false, () -> confirmReset(null));
+        resetAll.setTextColor(AppPalette.ERROR);
+        page.addView(resetAll, ui.spaced(26));
+        page.addView(ui.text("Resetting detection clears saved button details. Your downloads stay on this phone.",
+            14, AppPalette.MUTED, false), ui.spaced(10));
+
         if (store.active() && store.pending().isEmpty()) handler.post(this::launchNext);
         if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_START_SUPPORTED, false)) {
             getIntent().removeExtra(EXTRA_START_SUPPORTED);
@@ -99,17 +110,30 @@ public final class ControlScanActivity extends Activity {
         }
     }
 
-    private Button action(LinearLayout parent, String label, Runnable operation) {
-        Button button = new Button(this);
-        button.setText(label);
-        button.setAllCaps(false);
-        parent.addView(button);
-        button.setOnClickListener(view -> operation.run());
-        return button;
+    private void confirmReset(SocialControlCatalog.App app) {
+        String who = app == null ? "all apps" : appName(app);
+        String message = app == null ?
+            "This clears scan results, app selections and saved Share buttons. Your downloads stay on this phone." :
+            "This clears the scan result and saved Share buttons for " + who + ". Your downloads stay on this phone.";
+        ui.confirm("Reset detection for " + who + "?", message, "Reset", true, () -> {
+            if (store.active()) return;
+            if (app == null) {
+                store.resetAll();
+                profiles.forgetAll();
+            } else {
+                store.clearResult(app.packageName);
+                profiles.forget(app.packageName);
+            }
+            render();
+        });
     }
 
     private void beginScan(List<String> packages) {
         if (store.active() || packages.isEmpty()) return;
+        if (!ui.accessibilityEnabled()) {
+            ui.reviewAccess(null);
+            return;
+        }
         for (String pkg : packages) store.clearResult(pkg);
         store.begin(packages);
         launchNext();
@@ -140,6 +164,11 @@ public final class ControlScanActivity extends Activity {
             store.pending().isEmpty()) handler.postDelayed(this::launchNext, 300);
     }
 
+    @Override protected void onDestroy() {
+        ui.dismiss();
+        super.onDestroy();
+    }
+
     @Override protected void onResume() {
         super.onResume();
         render();
@@ -150,118 +179,129 @@ public final class ControlScanActivity extends Activity {
         String pkg = store.next();
         if (pkg.isEmpty()) { render(); return; }
         render();
-        Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
-        if (launch == null) {
-            store.complete(pkg, "not_launchable", null, 0);
-            handler.post(this::launchNext);
-            return;
-        }
-        launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
-            startActivity(launch);
-        } catch (Exception error) {
-            store.complete(pkg, "not_launchable", null, 0);
-            handler.post(this::launchNext);
+            Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (launch != null) {
+                launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(launch);
+                return;
+            }
+        } catch (RuntimeException unavailable) {
+            // Report the failure below and let the next app run.
         }
+        // A placeholder version makes the very first result appear stale.
+        long version = -1;
+        try {
+            version = getPackageManager().getPackageInfo(pkg, 0).getLongVersionCode();
+        } catch (PackageManager.NameNotFoundException | SecurityException unavailable) {
+            // Keep the existing stale-result protection when the version is unknown.
+        }
+        store.complete(pkg, "not_launchable", null, version);
+        handler.post(this::launchNext);
     }
 
     private void render() {
-        if (rows == null) return;
-        String pending = store.pending();
+        boolean active = store.active();
+        updateActions(active);
+        rows.removeAllViews();
+        for (SocialControlCatalog.App app : apps) addApp(app, active);
+    }
+
+    private void updateActions(boolean active) {
         int included = 0;
         for (SocialControlCatalog.App app : apps)
             if (store.included(app.packageName)) included++;
-        progress.setText(pending.isEmpty() ?
-            (store.active() ? "Preparing next app…" :
-                included + " of " + apps.size() + " apps selected for scans") :
-            "Scanning " + label(pending) + "…");
-        start.setEnabled(!store.active() && !apps.isEmpty());
-        selected.setEnabled(!store.active() && included > 0);
-        includeAll.setEnabled(!store.active() && included < apps.size());
-        excludeAll.setEnabled(!store.active() && included > 0);
-        resetAll.setEnabled(!store.active());
-        stop.setVisibility(store.active() ? View.VISIBLE : View.GONE);
-        rows.removeAllViews();
-        for (SocialControlCatalog.App app : apps) {
-            JSONObject result = store.result(app.packageName);
-            String status = result.optString("status", "Not scanned");
-            String detail;
-            if (status.equals("verified")) {
-                detail = result.optInt("count") > 1 ?
-                    "Confirmed " + result.optInt("count") + " Share actions on the scanned screen" :
-                    "Share action confirmed on the scanned screen";
-                if (result.optInt("unverifiedCount") > 0)
-                    detail += "; " + result.optInt("unverifiedCount") +
-                        " other action(s) remain unverified";
-            }
-            else if (status.equals("unlabeled")) detail =
-                "Copy link opened, but a Share control had no accessible label. No verified hint saved.";
-            else if (status.equals("needs_label_check")) detail =
-                "Rescan to check Share labels from an earlier calibration";
-            else if (status.equals("share_open")) detail =
-                "Share action opened, but its sheet could not be dismissed";
-            else if (status.equals("discovered")) detail = "Found " + result.optInt("count") +
-                " Share candidate(s); actions unverified";
-            else if (status.equals("verification_timeout")) detail =
-                "Share checks exceeded 30 seconds; candidates remain unverified";
-            else if (status.equals("not_found")) detail = "No accessible Share control on opening screen";
-            else if (status.equals("obscured")) detail = "An app dialog covers the opening screen";
-            else if (status.equals("stale")) detail = "App or device changed; rescan needed";
-            else if (status.equals("ambiguous")) detail = "Share controls need more context";
-            else if (status.equals("not_visible")) detail = "App did not show an accessible screen";
-            else if (status.equals("app_crashed")) detail =
-                "App crashed during scan; no Share action was verified";
-            else if (status.equals("too_complex")) detail = "Screen exceeds scan limit";
-            else if (status.equals("not_launchable")) detail = "Could not open app";
-            else detail = status;
-            addText(rows, app.label + (app.supported ? "  ·  Supported source" :
-                "  ·  Discovery only") + "  ·  " + detail, 14, AppPalette.TEXT);
-            CheckBox include = new CheckBox(this);
-            include.setText("Include in selected-app scan");
-            include.setTextColor(AppPalette.MUTED);
-            include.setChecked(store.included(app.packageName));
-            include.setEnabled(!store.active());
-            include.setOnCheckedChangeListener((button, checked) -> {
-                store.setIncluded(app.packageName, checked);
-                render();
-            });
-            rows.addView(include);
-            LinearLayout actions = new LinearLayout(this);
-            rows.addView(actions);
-            Button rescan = action(actions, "Recalibrate", () -> {
-                ArrayList<String> one = new ArrayList<>();
-                one.add(app.packageName);
-                beginScan(one);
-            });
-            Button reset = action(actions, "Reset", () -> {
-                store.clearResult(app.packageName);
-                profiles.forget(app.packageName);
-                render();
-            });
-            rescan.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
-            reset.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
-            rescan.setEnabled(!store.active());
-            reset.setEnabled(!store.active());
+        boolean all = included == apps.size();
+        String pending = store.pending();
+        String status = apps.isEmpty() ? "No apps to check yet" : included + " of " + apps.size() + " selected";
+        if (active) status = pending.isEmpty() ? "Preparing next app…" : "Checking " + label(pending) + "…";
+        progress.setText(status);
+        start.setText(included == 0 ? "Select apps to recalibrate" :
+            all ? "Recalibrate all apps" : "Recalibrate selected apps");
+        start.setEnabled(!active && included > 0);
+        start.setVisibility(active || apps.isEmpty() ? View.GONE : View.VISIBLE);
+        includeAll.setVisibility(!active && !all ? View.VISIBLE : View.GONE);
+        excludeAll.setVisibility(!active && all && included > 0 ? View.VISIBLE : View.GONE);
+        resetAll.setEnabled(!active);
+        guide.setEnabled(!active);
+        stop.setVisibility(active ? View.VISIBLE : View.GONE);
+    }
+
+    private void addApp(SocialControlCatalog.App app, boolean active) {
+        String name = appName(app);
+        LinearLayout card = ui.column();
+        ui.card(card, 16);
+        rows.addView(card, ui.spaced(14));
+
+        CheckBox include = new CheckBox(this);
+        String support = app.supported ? "Supported source" : "Detection only · No downloads";
+        SpannableString label = new SpannableString(name + "  ·  " + support);
+        label.setSpan(new RelativeSizeSpan(.75f), name.length(), label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        label.setSpan(new ForegroundColorSpan(app.supported ? MINT : AppPalette.MUTED),
+            name.length(), label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        include.setText(label);
+        include.setContentDescription("Include " + name + " in calibration. " + support);
+        include.setMinHeight(ui.dp(48));
+        include.setTextSize(19);
+        include.setTypeface(Typeface.DEFAULT_BOLD);
+        include.setTextColor(AppPalette.TEXT);
+        include.setButtonTintList(ColorStateList.valueOf(MINT));
+        include.setChecked(store.included(app.packageName));
+        include.setEnabled(!active);
+        include.setOnCheckedChangeListener((button, checked) -> {
+            store.setIncluded(app.packageName, checked);
+            updateActions(store.active());
+        });
+        card.addView(include, ui.spaced(0));
+        card.addView(ui.text(detail(store.result(app.packageName)), 15, AppPalette.MUTED, false), ui.spaced(7));
+
+        LinearLayout actions = stack ? ui.column() : ui.row();
+        card.addView(actions, ui.spaced(14));
+        Button rescan = ui.action("Recalibrate", false, () ->
+            beginScan(java.util.Collections.singletonList(app.packageName)));
+        rescan.setContentDescription("Recalibrate " + name);
+        rescan.setEnabled(!active);
+        Button reset = ui.action("Reset", false, () -> confirmReset(app));
+        reset.setContentDescription("Reset detection for " + name);
+        reset.setEnabled(!active);
+        LinearLayout.LayoutParams first = stack ? ui.spaced(0) : new LinearLayout.LayoutParams(0, WRAP, 1);
+        if (!stack) first.setMarginEnd(ui.dp(10));
+        actions.addView(rescan, first);
+        actions.addView(reset, stack ? ui.spaced(8) : new LinearLayout.LayoutParams(WRAP, WRAP));
+    }
+
+    private static String detail(JSONObject result) {
+        int count = result.optInt("count");
+        String status = result.optString("status", "");
+        switch (status) {
+            case "verified":
+                String found = count > 1 ? "Verified " + count + " Share buttons." : "Share button verified.";
+                int remaining = result.optInt("unverifiedCount");
+                return remaining > 0 ? found + " Couldn’t verify " + remaining + " more." : found;
+            case "unlabeled": return "Copy link opened, but Share has no label. No button was saved.";
+            case "needs_label_check": return "Recalibrate to check the Share button label.";
+            case "share_open": return "Close the Share menu, then try again.";
+            case "discovered": return "Found " + count + " possible Share " +
+                (count == 1 ? "button" : "buttons") + ". Recalibrate to check.";
+            case "verification_timeout": return "The check took over 30 seconds. Try again with a post open.";
+            case "not_found": return "Open a post with Share visible, then try again.";
+            case "obscured": return "Close the pop-up in the app, then try again.";
+            case "stale": return "Check Share again for this phone and app version.";
+            case "ambiguous": return "Open a single post so we can identify its Share button.";
+            case "disabled": return "Enable this app in Applications to check Share.";
+            case "unavailable":
+            case "not_visible": return "We couldn’t read this screen. Open a post and try again.";
+            case "app_crashed": return "The app closed during setup. Reopen it and try again.";
+            case "too_complex": return "Too many items on screen. Open one post and try again.";
+            case "not_launchable": return "Couldn’t open this app. Check that it’s installed and enabled.";
+            case "": return "Not checked yet";
+            default: return "Share couldn’t be verified. Try again with a post open.";
         }
     }
 
     private String label(String pkg) {
         for (SocialControlCatalog.App app : apps)
-            if (app.packageName.equals(pkg)) return app.label;
+            if (app.packageName.equals(pkg)) return appName(app);
         return pkg;
-    }
-
-    private TextView addText(LinearLayout parent, String value, int size, int color) {
-        TextView text = new TextView(this);
-        text.setText(value);
-        text.setTextSize(size);
-        text.setTextColor(color);
-        text.setPadding(0, dp(7), 0, dp(8));
-        parent.addView(text);
-        return text;
-    }
-
-    private int dp(int value) {
-        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 }

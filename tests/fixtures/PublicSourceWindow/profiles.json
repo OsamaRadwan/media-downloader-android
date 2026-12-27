@@ -1,0 +1,88 @@
+[
+  {
+    "source": "Kwai",
+    "packageName": "com.kwai.video",
+    "viewer": "KWAI_VIDEO",
+    "feed": "",
+    "url": "https://www.kwai.com/@sample/video/7100000000{}"
+  },
+  {
+    "source": "Likee",
+    "packageName": "video.like",
+    "viewer": "LIKEE_VIDEO",
+    "feed": "",
+    "url": "https://likee.video/@sample/video/7100000000{}"
+  },
+  {
+    "source": "Pinterest",
+    "packageName": "com.pinterest",
+    "viewer": "PINTEREST_PIN",
+    "feed": "PINTEREST_FEED",
+    "url": "https://www.pinterest.com/pin/310000000{}/"
+  },
+  {
+    "source": "Threads",
+    "packageName": "com.instagram.barcelona",
+    "viewer": "THREADS_VIEWER",
+    "feed": "THREADS_FEED",
+    "url": "https://www.threads.com/@sample/post/CH{}"
+  },
+  {
+    "source": "X",
+    "packageName": "com.twitter.android",
+    "viewer": "X_VIEWER",
+    "feed": "X_FEED",
+    "url": "https://x.com/sample/status/1200000000{}"
+  },
+  {
+    "source": "Douyin",
+    "packageName": "com.ss.android.ugc.aweme",
+    "viewer": "DOUYIN_VIEWER",
+    "feed": "",
+    "url": "https://www.douyin.com/video/7100000000{}"
+  },
+  {
+    "source": "Weibo",
+    "packageName": "com.sina.weibo",
+    "viewer": "WEIBO_VIEWER",
+    "feed": "WEIBO_FEED",
+    "url": "https://m.weibo.cn/detail/5300000{}"
+  },
+  {
+    "source": "Bluesky",
+    "packageName": "xyz.blueskyweb.app",
+    "viewer": "BLUESKY_VIEWER",
+    "feed": "BLUESKY_FEED",
+    "url": "https://bsky.app/profile/fixture.example/post/3abc{}"
+  },
+  {
+    "source": "Reddit",
+    "packageName": "com.reddit.frontpage",
+    "viewer": "REDDIT_VIEWER",
+    "feed": "REDDIT_FEED",
+    "url": "https://www.reddit.com/r/fixture/comments/r{}/item/"
+  },
+  {
+    "source": "Spotlight",
+    "packageName": "com.snapchat.android",
+    "viewer": "SNAPCHAT_SPOTLIGHT",
+    "feed": "",
+    "url": "https://www.snapchat.com/spotlight/W7_OfflineMediaItem_{}"
+  },
+  {
+    "source": "9GAG",
+    "packageName": "com.ninegag.android.app",
+    "viewer": "NINEGAG_VIEWER",
+    "feed": "NINEGAG_FEED",
+    "url": "https://9gag.com/gag/a{}"
+  },
+  {
+    "source": "YouTube",
+    "packageName": "com.google.android.youtube",
+    "viewer": "YOUTUBE_SHORTS",
+    "feed": "YOUTUBE_POST",
+    "url": "https://www.youtube.com/shorts/Ts{}",
+    "feedUrl": "https://www.youtube.com/post/UgkxOfflineGallery{}",
+    "cases": ["viewer", "viewer", "moved", "viewerWrong", "ambiguous", "feed", "feedScroll", "feedWrong", "feedArabic"]
+  }
+]

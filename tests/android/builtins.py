@@ -11,7 +11,7 @@ TAGS = ['TikTokPostChangeFixture', 'TikTokLandscapeFixture', 'TikTokStoryFixture
         'InstagramStoryFixture', 'InstagramReelFixture', 'InstagramColumnsFixture', 'RedNoteFixture']
 SUITE = [
     ('feed', TT, 'Main', '', 'ok', 1),
-    ('replaced', TT, 'Main', 'move_after_share', 'reject', 1),
+    ('replaced', TT, 'Main', 'move_after_share', 'ok', 1),
     ('story', TT, 'Story', '', 'ok', 1),
     ('storyDirect', TT, 'Story', 'direct_tile', 'ok', 1),
     ('storyExpanding', TT, 'Story', 'expanding_tile', 'ok', 1),
@@ -22,20 +22,28 @@ SUITE = [
     ('advancing', TT, 'Story', 'move_after_share', 'ok', 1),
     ('behind', TT, 'Story', 'move_behind_sheet', 'ok', 1),
     ('player', TT, 'Landscape', '', 'ok', 1),
-    ('playerChanged', TT, 'Landscape', 'move_after_share', 'reject', 1),
+    ('playerChanged', TT, 'Landscape', 'move_after_share', 'ok', 1),
     ('columns', IG, 'Main', '', 'ok', 1),
     ('tray', IG, 'Main', 'tray', 'ok', 1),
     ('tile', IG, 'Main', 'tile', 'ok', 1),
     ('leftMoved', IG, 'Main', 'scroll_left', 'ok', 1),
-    ('leftChanged', IG, 'Main', 'move_after_share', 'reject', 1),
+    ('leftChanged', IG, 'Main', 'move_after_share', 'reject', 0),
     ('missing', IG, 'Main', 'omit_left', 'reject', 0),
     ('reelWrong', IG, 'Reel', 'wrong_result', 'reject', 1),
     ('reel', IG, 'Reel', '', 'ok', 1),
     ('reelSwapped', IG, 'Reel', 'swapped', 'reject', 0),
-    ('reelChanged', IG, 'Reel', 'move_after_share', 'reject', 1),
+    ('reelChanged', IG, 'Reel', 'move_after_share', 'reject', 0),
     ('reelSticky', IG, 'Reel', 'sticky', 'ok', 1),
-    ('instagramStory', IG, 'Story', '', 'ok', 2),
-    ('instagramChanged', IG, 'Story', 'move_behind_sheet', 'reject', 2),
+    ('instagramStory', IG, 'Story', '', 'ok', 1),
+    ('instagramChanged', IG, 'Story', 'move_behind_sheet', 'ok', 1),
+    ('instagramStoryWrong', IG, 'Story', 'wrong_account scroll_after_copy', 'reject', 1),
+    ('instagramStorySwipe', IG, 'Story', 'scroll_after_copy', 'ok', 1),
+    ('feedSwipe', TT, 'Main', 'scroll_after_copy', 'ok', 1),
+    ('playerSwipe', TT, 'Landscape', 'scroll_after_copy', 'ok', 1),
+    ('leftSwipe', IG, 'Main', 'scroll_left scroll_after_copy', 'ok', 1),
+    ('reelSwipe', IG, 'Reel', 'scroll_after_copy', 'ok', 1),
+    ('reelSwipeWrong', IG, 'Reel', 'wrong_result scroll_after_copy', 'reject', 1),
+    ('reelCoveredWrong', IG, 'Reel', 'move_after_share wrong_result', 'reject', 1),
 ]
 EXTRA_STORY_TILES = [
     ('storyCaption', TT, 'Story', 'direct_tile caption_only', 'ok', 1),
@@ -60,16 +68,16 @@ PANEL_COPY = [
 
 REEL_RETURN = [
     ('reelReturning', IG, 'Reel', 'sticky delayed_return', 'ok', 1),
-    ('reelReturnChanged', IG, 'Reel', 'sticky delayed_return replace_on_return', 'reject', 1),
+    ('reelReturnChanged', IG, 'Reel', 'sticky delayed_return replace_on_return', 'ok', 1),
     ('reelReturnWrong', IG, 'Reel', 'sticky delayed_return wrong_result', 'reject', 1),
-    ('reelUnavailable', IG, 'Reel', 'sticky delayed_return stay_hidden', 'reject', 1),
+    ('reelUnavailable', IG, 'Reel', 'sticky delayed_return stay_hidden', 'ok', 1),
 ]
 
 REEL_IDENTITY = [
     ('reelInsetWrong', IG, 'Reel', 'inset_author wrong_result', 'reject', 1),
     ('reelHiddenWrong', IG, 'Reel', 'hide_author wrong_result', 'reject', 1),
-    ('reelInsetChanged', IG, 'Reel', 'inset_author move_after_share', 'reject', 1),
-    ('reelHiddenChanged', IG, 'Reel', 'hide_author move_after_share', 'reject', 1),
+    ('reelInsetChanged', IG, 'Reel', 'inset_author move_after_share', 'reject', 0),
+    ('reelHiddenChanged', IG, 'Reel', 'hide_author move_after_share', 'reject', 0),
     ('reelDescribedWrong', IG, 'Reel', 'inset_author described wrong_result', 'reject', 1),
     ('reelConflicting', IG, 'Reel', 'inset_author conflicting_identity', 'reject', 0),
     ('reelHidden', IG, 'Reel', 'hide_author', 'ok', 1),
@@ -157,7 +165,7 @@ def main():
     args.add_argument('--single-copy', action='store_true',
                       help='Exercise a single labelled button while another tile overlaps it')
     args.add_argument('--reel-return', action='store_true',
-                      help='Require independent post identity after a retained Reel sheet closes')
+                      help='Verify original link acceptance before the retained Copy sheet closes')
     args.add_argument('--reel-identity', action='store_true',
                       help='Check Reel selection with absent, covered and conflicting metadata')
     options = args.parse_args()
@@ -200,6 +208,10 @@ def main():
         try:
             device.shell('am', 'force-stop', app)
             extras = [arg for name in switch.split() for arg in ('--ez', name, 'true')]
+            # Only Instagram stops on a visible selection change before Copy.
+            # The covered case independently checks B against A's original ID.
+            if 'move_after_share' in switch and activity != 'Story' and case != 'reelCoveredWrong':
+                extras += ['--ez', 'expose_change', 'true']
             if case == 'leftChanged':
                 extras += ['--ez', 'scroll_left', 'true']
             if options.arabic_story:
@@ -233,11 +245,35 @@ def main():
                 if 'hide_author' in switch:
                     assert not any(n['resource-id'].endswith(':id/clips_author_username') for n in rows)
                 time.sleep(.45)
+            stamp = device.mark_log()
             log = device.capture(*TAGS, position=point)
+            if options.reel_return:
+                # Sheet cleanup now runs independently of handoff. Observe the
+                # later UI outcome without making the transfer wait for it.
+                time.sleep(1.12)
+                log = device.log(*TAGS, since=stamp)
             (directory / (case + '.txt')).write_text(log, 'utf-8')
             result = re.search(r'Capture source=.*? result=(\w+)', log).group(1)
             copied = log.count('copied=')
             print(case, result, 'copies', copied, 'queued', log.count('Accepted job='), flush=True)
+            if 'scroll_after_copy' in switch:
+                assert log.count('scroll_after_copy=second') == 1 and copied == 1
+                assert log.index('copied=') < log.index('scroll_after_copy=second')
+            if 'expose_change' in extras:
+                movement, original = {
+                    'Main': ('changed_visible_post=second', 'copied=first') if app == TT else
+                            ('movedLeftAfterShare', 'copied=left1'),
+                    'Landscape': ('pager_moved=second', 'copied=first'),
+                    'Reel': ('replaced=B', 'copied=A'),
+                }[activity]
+                if app == IG:
+                    assert result == 'media_changed' and copied == 0
+                    assert log.index(movement) < log.index('Capture source=')
+                    assert 'Acquired screen=' not in log and 'Accepted job=' not in log
+                    assert 'saved=true verified=true' not in log
+                    continue
+                assert log.index(movement) < log.index(original) < log.index('Acquired screen=')
+                assert copied == 1 and result in ('accepted', 'active', 'saved')
             if outcome == 'ok':
                 assert result in ['accepted', 'saved', 'active'] and log.count('Acquired screen=') == 1
                 assert log.count('Accepted job=') <= 1
@@ -249,16 +285,20 @@ def main():
                 assert 'clicked=left' in log and 'clicked=right' not in log
             if case.startswith('reel'):
                 assert 'screen=INSTAGRAM_REEL ' in log and 'WRONG' not in log
-                assert log.count('clicked=reel') == copies
+                assert log.count('clicked=reel') == int(case not in ('reelSwapped', 'reelConflicting'))
                 if options.reel_return:
                     assert log.count('viewer hidden') == log.count('sheet closed') == 1
                     assert log.count('copied=') == 1
-                    if case == 'reelReturning':
-                        assert log.index('viewer returned') < log.index('Acquired screen=')
+                    if outcome == 'ok':
+                        assert 'copied=A' in log and log.index('Acquired screen=') < log.index('sheet closed')
                     else:
                         assert result == 'media_changed' and ' saved=true verified=true' not in log
                     if case == 'reelUnavailable':
                         assert 'viewer returned' not in log and 'copied=A' in log
+                        continue
+                    assert 'viewer returned' in log
+                    if case == 'reelReturnChanged':
+                        assert log.index('Acquired screen=') < log.index('replaced=B')
                         continue
                 if case.endswith('Wrong'):
                     assert 'copied=B' in log and result == 'media_changed'
@@ -266,15 +306,14 @@ def main():
                     assert result == 'ambiguous_target' and 'result=dispatched' not in log
                 elif case == 'reelSwapped':
                     assert 'result=dispatched' not in log
-                elif case.endswith('Changed'):
-                    assert 'replaced=B' in log and result == 'media_changed'
                 else:
                     assert 'copied=A' in log
                     time.sleep(.4)
                     active = device.shell('dumpsys', 'window')
                     assert any('mCurrentFocus' in s and 'ReelActivity' in s for s in active.splitlines()), 'Exited Reel'
                     rows = device.nodes()
-                    assert any('Selected item A' in n['text'] for n in rows), 'Missing original Reel'
+                    expected = 'Selected item B' if case == 'reelSwipe' or case.endswith('Changed') else 'Selected item A'
+                    assert any(expected in n['text'] for n in rows), 'Unexpected Reel after capture'
                     assert not any(n['text'] == 'Copy link' for n in rows), 'Share still open'
             if case == 'player':
                 assert log.count('share_clicked=first') == log.count('copied=first') == 1
@@ -293,8 +332,10 @@ def main():
                 if outcome == 'reject':
                     assert 'role=COPY' not in log or not re.search(r'role=COPY [^\n]+result=dispatched', log)
                     assert result == 'ambiguous_target'
-            elif 'story' in case.lower():
-                assert log.count('share_clicked=') == copies
+            elif app == IG and activity == 'Story':
+                assert log.count('share_clicked=') == log.count('copied=one') == 1
+                if 'wrong_account' in switch:
+                    assert result == 'media_changed'
         except Exception as problem:
             failed.append(case)
             print('FAIL', case, str(problem)[:360], flush=True)

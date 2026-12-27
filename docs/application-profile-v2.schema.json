@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Media Downloader portable application profile v2",
+  "description": "The application also checks package resource ownership, route transitions, scope references, revision conflicts and Complete coverage. This file describes portable input only.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": 2
+    },
+    "profileId": {
+      "type": "string",
+      "pattern": "^media\\."
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+    },
+    "package": {
+      "type": "string",
+      "maxLength": 160,
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(?:\\.[a-zA-Z][a-zA-Z0-9_]*)+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^(?!.*://)(?!\\s*$)[^<>\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069]+$"
+    },
+    "minVersion": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "maxVersion": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "type": {
+      "enum": [
+        "Minimal",
+        "Partial",
+        "Complete",
+        "MINIMAL",
+        "PARTIAL",
+        "COMPLETE",
+        "minimal",
+        "partial",
+        "complete"
+      ]
+    },
+    "scope": {
+      "type": "array",
+      "maxItems": 24,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "exclude": {
+      "type": "array",
+      "maxItems": 24,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "remove": {
+      "type": "array",
+      "maxItems": 24,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "replace": {
+      "type": "boolean"
+    },
+    "screens": {
+      "type": "array",
+      "maxItems": 24,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/workflow"
+      }
+    }
+  },
+  "required": [
+    "name",
+    "package"
+  ],
+  "if": {
+    "required": [
+      "type"
+    ],
+    "properties": {
+      "type": {
+        "enum": [
+          "Complete",
+          "COMPLETE",
+          "complete"
+        ]
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "scope",
+      "screens"
+    ],
+    "properties": {
+      "scope": {
+        "minItems": 1
+      },
+      "screens": {
+        "minItems": 1
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,47}$"
+    },
+    "resource": {
+      "type": "string",
+      "maxLength": 220,
+      "pattern": "^(?:(?:(?:[a-zA-Z][a-zA-Z0-9_]*\\.)*[a-zA-Z][a-zA-Z0-9_]*:id/)?[a-zA-Z_][a-zA-Z_0-9]{0,80})?$"
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "SHARE",
+            "MORE",
+            "VIA",
+            "COPY",
+            "RECEIVE"
+          ]
+        },
+        "resource": {
+          "$ref": "#/$defs/resource"
+        },
+        "parent": {
+          "$ref": "#/$defs/resource"
+        },
+        "alternatives": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/resource"
+          }
+        },
+        "method": {
+          "enum": [
+            "DYNAMIC",
+            "STATIC",
+            "ANCHORED"
+          ]
+        },
+        "fallback": {
+          "const": "DYNAMIC"
+        },
+        "expect": {
+          "enum": [
+            "SHARE",
+            "MORE",
+            "VIA",
+            "COPY",
+            "RECEIVE",
+            "AUTO",
+            "PAYLOAD"
+          ]
+        }
+      },
+      "required": [
+        "role"
+      ]
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "screen": {
+          "enum": [
+            "VIEWER",
+            "FEED",
+            "STORY",
+            "PLAYER",
+            "UNKNOWN"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "origin": {
+          "enum": [
+            "SUPPLIED",
+            "DISCOVERED",
+            "REPAIRED"
+          ]
+        },
+        "ownership": {
+          "enum": [
+            "AUTO",
+            "ROW",
+            "VIEWER"
+          ]
+        },
+        "layout": {
+          "enum": [
+            "FIXED_VIEWER",
+            "MOVING_ROW",
+            "LIVE"
+          ]
+        },
+        "route": {
+          "enum": [
+            "AUTO",
+            "SHARE_COPY",
+            "MORE_COPY",
+            "MORE_SHARE_COPY",
+            "SHARE_VIA_COPY",
+            "SHARE_RECEIVE",
+            "SHARE_VIA_RECEIVE",
+            "MORE_SHARE_RECEIVE"
+          ]
+        },
+        "media": {
+          "$ref": "#/$defs/resource"
+        },
+        "container": {
+          "$ref": "#/$defs/resource"
+        },
+        "marker": {
+          "$ref": "#/$defs/resource"
+        },
+        "structure": {
+          "type": "string",
+          "pattern": "^(?:s[0-9]-[a-f0-9]{8,32})?$"
+        },
+        "mediaTypes": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "PHOTO",
+              "VIDEO",
+              "ALBUM"
+            ]
+          }
+        },
+        "mediaType": {
+          "enum": [
+            "AUTO",
+            "PHOTO",
+            "VIDEO",
+            "ALBUM"
+          ]
+        },
+        "resolver": {
+          "type": "string",
+          "pattern": "^(?:[A-Z][A-Z0-9_]{0,47})?$"
+        },
+        "controls": {
+          "type": "array",
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/control"
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "screen"
+          ],
+          "properties": {
+            "screen": {
+              "not": {
+                "const": "UNKNOWN"
+              }
+            }
+          }
+        }
+      ],
+      "not": {
+        "required": [
+          "mediaType",
+          "mediaTypes"
+        ]
+      }
+    }
+  }
+}

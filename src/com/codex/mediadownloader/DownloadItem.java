@@ -15,6 +15,7 @@ final class DownloadItem {
     final String thumbnailPath, savedUri, error, videoMime, audioMime;
     final String mediaType, sourceUrl, postTitle, caption, hashtags;
     final boolean savedFilePresent, story;
+    final VideoRefresh refresh;
     final List<PhotoItem> photos;
 
     static final class PhotoItem {
@@ -77,7 +78,7 @@ final class DownloadItem {
         this(id, createdAt, updatedAt, finishedAt, publishTimeSeconds, downloadedBytes, totalBytes,
             speedBytesPerSecond, durationMs, width, height, streamOption, state, stage, profileName,
             accountId, videoId, shareUrl, fileName, thumbnailPath, savedUri, error, videoMime, audioMime,
-            mediaType, sourceUrl, postTitle, caption, hashtags, photos, savedFilePresent, false);
+            mediaType, sourceUrl, postTitle, caption, hashtags, photos, savedFilePresent, false, null);
     }
 
     DownloadItem(int id, long createdAt, long updatedAt, long finishedAt, long publishTimeSeconds,
@@ -86,7 +87,8 @@ final class DownloadItem {
                  String accountId, String videoId, String shareUrl, String fileName, String thumbnailPath, String savedUri,
                  String error, String videoMime, String audioMime, String mediaType, String sourceUrl,
                  String postTitle, String caption, String hashtags, List<PhotoItem> photos,
-                 boolean savedFilePresent, boolean story) {
+                 boolean savedFilePresent, boolean story, VideoRefresh refresh) {
+        this.refresh = refresh;
         this.id = id;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -144,13 +146,37 @@ final class DownloadItem {
         return "";
     }
 
+    private PublicLink publicLink() {
+        PublicLink post = PublicLink.parse(sourceUrl);
+        return post != null ? post : PublicLink.parse(shareUrl);
+    }
+
     String postUrl() {
+        PublicLink post = publicLink();
+        if (post != null) return post.url;
+        if (YouTubeLinks.accepts(sourceUrl)) return YouTubeLinks.clean(sourceUrl);
+        if (YouTubeLinks.accepts(shareUrl)) return YouTubeLinks.clean(shareUrl);
+        if (FacebookLinks.accepts(sourceUrl)) return FacebookLinks.clean(sourceUrl);
+        if (FacebookLinks.accepts(shareUrl)) return FacebookLinks.clean(shareUrl);
         String preferred = isRedNoteUrl(sourceUrl) ? sourceUrl :
             isRedNoteUrl(shareUrl) ? shareUrl :
             isInstagramUrl(sourceUrl) ? sourceUrl :
             isInstagramUrl(shareUrl) ? shareUrl : tiktokUrl();
         String publicUrl = DiagnosticsFormat.publicPostUrl(preferred);
         return "unavailable".equals(publicUrl) ? "" : publicUrl;
+    }
+
+    boolean fromFacebook() {
+        return FacebookLinks.accepts(sourceUrl) || FacebookLinks.accepts(shareUrl);
+    }
+
+    String sourceName() {
+        PublicLink post = publicLink();
+        if (post != null) return post.source.name;
+        if (YouTubeLinks.accepts(sourceUrl) || YouTubeLinks.accepts(shareUrl)) return "YouTube";
+        if (fromFacebook()) return "Facebook";
+        if (fromInstagram()) return "Instagram";
+        return fromRedNote() ? "RedNote" : "TikTok";
     }
 
     boolean fromInstagram() {

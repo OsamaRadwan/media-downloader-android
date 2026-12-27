@@ -22,6 +22,17 @@ public final class DownloadIdentityTest {
             "unknown post");
         check(!DownloadIdentity.fromUrl(tiktok).equals(DownloadIdentity.fromUrl(
             "https://www.instagram.com/p/ABCdef123/")), "platform separation");
+        String alias = DownloadIdentity.fromUrl("https://www.reddit.com/r/example/s/AbC1234567");
+        String target = DownloadIdentity.fromResolved("reddit", "1fixture");
+        String post = "https://www.reddit.com/comments/1fixture/";
+        check(!alias.isEmpty() && !alias.equals(target), "short alias starts without an ID");
+        check(DownloadIdentity.matches(alias, target, "", post, ""), "canonical lookup still in progress");
+        check(DownloadIdentity.matches(alias, target, post, post, "1fixture"), "complete gallery");
+        check(!DownloadIdentity.matches(alias, target, post, post, "1other"),
+            "a different recorded ID overrides a stale canonical link");
+        check(!DownloadIdentity.matches("", target, "", "", ""), "unknown media never match");
+        check(!DownloadIdentity.matches(alias, target, "", "https://www.reddit.com/comments/1other/", ""),
+            "different canonical request");
         System.out.println("Download identity tests passed");
     }
 

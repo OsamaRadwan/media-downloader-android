@@ -123,16 +123,17 @@ public final class MainActivity extends Activity {
         column.addView(media, new LinearLayout.LayoutParams(-1, mediaHeight));
 
         Button share = new Button(this);
-        share.setId(R.id.row_feed_button_share);
+        boolean changed = getIntent().getBooleanExtra("changed_button", false);
+        share.setId(changed ? R.id.alternate_control : R.id.row_feed_button_share);
         share.setText("Share " + side);
-        share.setContentDescription("Send post. " + side);
+        share.setContentDescription(changed && getIntent().getBooleanExtra("generic_action", false) ?
+            "Share" : "Send post. " + side);
         share.setOnClickListener(view -> {
             Log.i(TAG, "clicked=" + side);
-            if (moveAfterShare && leftScroll != null && side.startsWith("left"))
-                leftScroll.postDelayed(() -> {
-                    leftScroll.scrollTo(0, height / 2);
-                    Log.i(TAG, "movedLeftAfterShare scrollY=" + leftScroll.getScrollY());
-                }, 200);
+            if (moveAfterShare && leftScroll != null && side.startsWith("left")) {
+                leftScroll.scrollTo(0, height / 2);
+                Log.i(TAG, "movedLeftAfterShare scrollY=" + leftScroll.getScrollY());
+            }
             if (getIntent().getBooleanExtra("tile", false)) {
                 LinearLayout tile = new LinearLayout(this);
                 tile.setOrientation(LinearLayout.VERTICAL);
@@ -160,14 +161,20 @@ public final class MainActivity extends Activity {
                 dialog.show();
                 return;
             }
-            new AlertDialog.Builder(this).setItems(new String[]{"Copy link"},
+            AlertDialog sheet = new AlertDialog.Builder(this).setItems(new String[]{"Copy link"},
                 (dialog, which) -> {
                     ClipboardManager clipboard = (ClipboardManager)
                         getSystemService(Context.CLIPBOARD_SERVICE);
                     clipboard.setPrimaryClip(ClipData.newPlainText("post",
-                        "https://www.instagram.com/p/" + side + "12345/"));
+                        "https://www.instagram.com/p/" + side + (changed ? "Replaced123/" : "12345/")));
                     Log.i(TAG, "copied=" + side);
-                }).show();
+                    if (getIntent().getBooleanExtra("scroll_after_copy", false) && leftScroll != null) {
+                        leftScroll.scrollTo(0, height / 2);
+                        Log.i(TAG, "scroll_after_copy=second");
+                    }
+                }).create();
+            if (getIntent().getBooleanExtra("expose_change", false)) share.postDelayed(sheet::show, 300);
+            else sheet.show();
         });
         column.addView(share, new LinearLayout.LayoutParams(
             getResources().getDisplayMetrics().widthPixels / 6, height / 10));

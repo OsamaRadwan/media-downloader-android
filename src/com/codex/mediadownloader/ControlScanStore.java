@@ -175,12 +175,13 @@ final class ControlScanStore {
     }
 
     void clearResult(String app) {
+        if (!ApplicationRegistry.get(context).invalidate(app, "")) return;
         ControlCalibration.reset(context, app, "", "");
         preferences.edit().remove("result|" + app).apply();
     }
 
     void resetAll() {
-        ControlCalibration.reset(context, "", "", "");
+        ApplicationRegistry.get(context).resetAllControls();
         preferences.edit().clear().apply();
     }
 

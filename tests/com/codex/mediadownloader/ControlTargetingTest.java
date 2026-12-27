@@ -52,6 +52,7 @@ public final class ControlTargetingTest {
         layout();
         failures();
         verifiedReentry();
+        rememberedFallback();
         System.out.println("ControlTargetingTest passed");
     }
 
@@ -180,6 +181,32 @@ public final class ControlTargetingTest {
         }
         check(engine.size() == MAX_VARIANTS, "Bounded history");
         check(!engine.geometry().isEmpty(), "Serializable");
+    }
+
+    private static void rememberedFallback() throws Exception {
+        ControlTargeting policy = new ControlTargeting();
+        Screen button = new Screen(true);
+        verify(policy, button, "first", Method.DYNAMIC);
+        verify(policy, button, "second", Method.DYNAMIC);
+        for (int change = 0; change < 3; change++) {
+            if (change != 1) button.id = "new" + change;
+            if (change != 0) button.x -= 92;
+            String original = policy.geometry();
+            Decision first = locate(policy, button);
+            check(first.allowed() && first.recovered && first.method == Method.DYNAMIC,
+                "A changed ID or position must trigger a live fallback");
+            policy.outcome(first, "wrong", "wrong", false, 100, 1);
+            check(policy.geometry().equals(original), "Rejected payload cannot replace a known target");
+            verify(policy, button, "A" + change, Method.DYNAMIC);
+            check(policy.geometry().contains(button.id), "First success saves the new selector");
+            check(locate(policy, button).method == Method.DYNAMIC, "One success cannot activate coordinates");
+            verify(policy, button, "B" + change, Method.DYNAMIC);
+            policy = new ControlTargeting(2, policy.geometry(), policy.metrics());
+            int scans = button.scans;
+            Decision restored = locate(policy, button);
+            check(restored.method == Method.STATIC && restored.probes == 1 && button.scans == scans &&
+                button.dispatch(restored), "Restored selector and verified bounds used first");
+        }
     }
 
     private static void failures() {

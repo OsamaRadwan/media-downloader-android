@@ -14,6 +14,13 @@ public final class HttpDeadlineTest {
         check(stalled.disconnected.await(2, TimeUnit.SECONDS), "Stalled connection was not closed");
         check(deadline.translate(new IOException("closed")) instanceof SocketTimeoutException,
             "Expired request was not identified as a timeout");
+        IOException missing = new IOException("nested", new java.net.UnknownHostException("secret.example"));
+        Exception reason = deadline.translate(missing);
+        check(reason instanceof java.net.UnknownHostException && reason.getCause() == missing &&
+            reason.getMessage().contains("DNS") && !reason.getMessage().contains("secret"),
+            "Late DNS failure was masked by a generic HTTP timeout or leaked a host");
+        check(HttpDeadline.nameLookupFailed(reason) && !HttpDeadline.nameLookupFailed(null) &&
+            !HttpDeadline.nameLookupFailed(new SocketTimeoutException()), "Incorrect network classification");
         deadline.close();
 
         FakeConnection completed = new FakeConnection();

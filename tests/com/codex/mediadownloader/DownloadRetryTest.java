@@ -3,6 +3,32 @@ package com.codex.mediadownloader;
 public final class DownloadRetryTest {
     public static void main(String[] args) {
         String url = "https://www.tiktok.com/@account/video/1234567890123456789";
+        String id = "1234567890123456789";
+        check(DownloadRetry.canReplace("complete", "video", 0, true, url, "", id),
+            "explicit download again can replace a present video");
+        check(DownloadRetry.canReplace("complete", "video", 0, true, "", "", id),
+            "legacy saved video with original ID");
+        check(DownloadRetry.canReplace("complete", "video", 0, true, "",
+            "https://www.instagram.com/reel/ABCdef12345/", "12345678"), "other video sources");
+        check(!DownloadRetry.canReplace("complete", "video", 0, true, url, "", ""),
+            "no confirmed post identity");
+        check(!DownloadRetry.canReplace("complete", "video", 0, false, url, "", id),
+            "a missing file uses ordinary redownload");
+        check(!DownloadRetry.canReplace("complete", "album", 1, true, url, "", id),
+            "no overwrite of an album");
+        String downgrade = DownloadRetry.replacementIssue(1920, 1080, true, 1024, 576, true, false);
+        check(downgrade.contains("1920 × 1080") && downgrade.contains("1024 × 576"),
+            "show both resolutions when keeping the better file");
+        check(DownloadRetry.replacementIssue(720, 1280, true, 1080, 1920, false, false).contains("audio"),
+            "a larger silent picture cannot overwrite sound");
+        check(DownloadRetry.replacementIssue(720, 1280, true, 1080, 1920, true, true).contains("watermark"),
+            "a larger export cannot replace playback");
+        check(DownloadRetry.replacementIssue(720, 1280, true, 1080, 1920, true, false).isEmpty() &&
+            DownloadRetry.replacementIssue(720, 1280, true, 720, 1280, true, false).isEmpty() &&
+            DownloadRetry.replacementIssue(720, 1280, false, 720, 1280, false, false).isEmpty(),
+            "equal or better playback remains eligible, including source-silent videos");
+        for (String state : new String[]{"queued", "saving", "failed", "interrupted", "partial"})
+            check(!DownloadRetry.canReplace(state, "video", 0, true, url, "", id), state);
         check(DownloadRetry.allowed("failed", "video", 0, 0, false, url, "", ""), "failed video");
         check(DownloadRetry.allowed("failed", "video", 0, 0, false, "", url, ""), "source URL fallback");
         check(DownloadRetry.allowed("failed", "album", 0, 0, false, url, "", ""),
@@ -52,6 +78,26 @@ public final class DownloadRetryTest {
             "complete matching post blocks a fresh duplicate");
         check(!DownloadRetry.blockedByOther(false, true, true),
             "explicit retry may restore its own recorded missing file");
+        check(DownloadRetry.firstResolution(false, "", "", 0), "fresh link");
+        String ig = "instagram:post:ABCDEF12345";
+        check(DownloadRetry.matchesAlbum(ig, 3, 0, 0, "failed", "", "", ""),
+            "a matching unresolved failed post learns the album total on the next tap");
+        check(DownloadRetry.matchesAlbum(ig, 3, 3, 0, "interrupted", "", "", ""),
+            "the same known album resumes even before items are resolved");
+        check(!DownloadRetry.matchesAlbum(ig, 3, 2, 0, "failed", "", "", "") &&
+            !DownloadRetry.matchesAlbum(ig, 3, 0, 2, "partial", "", "", "") &&
+            !DownloadRetry.matchesAlbum(ig, 3, 0, 0, "failed", "123", "", "") &&
+            !DownloadRetry.matchesAlbum(ig, 3, 0, 0, "failed", "", "saved.mp4", "") &&
+            !DownloadRetry.matchesAlbum(ig, 3, 0, 0, "failed", "", "", "content://saved") &&
+            !DownloadRetry.matchesAlbum("other:post:ABC", 3, 0, 0, "failed", "", "", ""),
+            "never conflate different totals, existing files, partial albums or unrelated sources");
+        check(DownloadRetry.matchesAlbum(ig, 3, 3, 3, "complete", "123", "file", "content://saved"),
+            "a complete album remains subject to file duplicate validation");
+        check(DownloadRetry.firstResolution(true, "", "", 0),
+            "retry after a failed short-link lookup must check the resolved post");
+        check(!DownloadRetry.firstResolution(true, "1fixture", "", 0), "known post already checked");
+        check(!DownloadRetry.firstResolution(true, "", "", 3), "keep partial album history");
+        check(!DownloadRetry.firstResolution(true, "", "old.mp4", 0), "keep missing file history");
         System.out.println("Download retry policy passed");
     }
 

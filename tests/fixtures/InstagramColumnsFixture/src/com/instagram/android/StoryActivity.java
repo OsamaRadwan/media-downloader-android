@@ -70,8 +70,15 @@ public final class StoryActivity extends Activity {
                 (dialog, which) -> {
                     ClipboardManager clipboard = (ClipboardManager)
                         getSystemService(Context.CLIPBOARD_SERVICE);
-                    clipboard.setPrimaryClip(ClipData.newPlainText("story", link));
+                    String result = getIntent().getBooleanExtra("wrong_account", false)
+                        ? link.replace("fixture.account", "another.account") : link;
+                    clipboard.setPrimaryClip(ClipData.newPlainText("story", result));
                     Log.i(TAG, "copied=" + tab);
+                    if (getIntent().getBooleanExtra("scroll_after_copy", false)) {
+                        secondTab = true;
+                        scene.setText("Instagram Story tab two");
+                        Log.i(TAG, "scroll_after_copy=second");
+                    }
                 }).show();
         });
         Log.i(TAG, "ready moveBehindSheet=" +

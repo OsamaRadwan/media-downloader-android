@@ -6,6 +6,8 @@
 *.jks
 *.p12
 *.log
+__pycache__/
+*.pyc
 .idea/
 .vscode/
 local.properties

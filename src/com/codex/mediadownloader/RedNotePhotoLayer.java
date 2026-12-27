@@ -71,8 +71,12 @@ final class RedNotePhotoLayer {
     }
 
     static boolean sameDetail(AccessibilityNodeInfo root, String clue) {
-        return !clue.isEmpty() && one(root, REDNOTE + ":id/noteDetailRoot") != null &&
-            clue.equals(RedNotePostIdentity.visibleTitleAndAccount(root));
+        return !clue.isEmpty() && clue.equals(detailClue(root));
+    }
+
+    static String detailClue(AccessibilityNodeInfo root) {
+        return one(root, REDNOTE + ":id/noteDetailRoot") == null ? "" :
+            RedNotePostIdentity.visibleTitleAndAccount(root);
     }
 
     static AccessibilityNodeInfo embedded(AccessibilityNodeInfo root) {
@@ -87,13 +91,18 @@ final class RedNotePhotoLayer {
         return inFront(root, image) ? image : null;
     }
 
-    /** This specific, normally empty photo slot is drawn over the list even
-     * when it contains no badges. A populated or interactive slot is a cover. */
-    private static boolean emptyPhotoSlot(AccessibilityNodeInfo list, AccessibilityNodeInfo other) {
-        return resource(list).equals(REDNOTE + ":id/imageListView") &&
-            resource(other).equals(REDNOTE + ":id/floatContainer") &&
+    /** Some notes keep an empty badge slot over the list and an empty sticker
+     * slot over the image. A populated or interactive slot is still a cover. */
+    private static boolean emptyPhotoSlot(AccessibilityNodeInfo parent, AccessibilityNodeInfo branch,
+                                          AccessibilityNodeInfo other) {
+        boolean badge = resource(branch).equals(REDNOTE + ":id/imageListView") &&
+            resource(other).equals(REDNOTE + ":id/floatContainer");
+        boolean sticker = resource(parent).equals(LAYOUT) &&
+            resource(branch).equals(REDNOTE + ":id/mediaContainer") &&
+            resource(other).equals(REDNOTE + ":id/floatingStickerViewV2");
+        return (badge || sticker) &&
             "android.widget.FrameLayout".contentEquals(string(other.getClassName())) &&
-            box(list).same(box(other)) && other.getChildCount() == 0 &&
+            box(branch).same(box(other)) && other.getChildCount() == 0 &&
             !other.isClickable() && !other.isLongClickable() && !other.isFocusable() &&
             !other.isScrollable() && string(other.getContentDescription()).isEmpty() &&
             string(other.getText()).isEmpty() && !other.getActionList().contains(
@@ -119,7 +128,7 @@ final class RedNotePhotoLayer {
                     return false;
                 }
                 if (other.equals(node) || !other.isVisibleToUser() || !box(other).contains(point)) continue;
-                if (emptyPhotoSlot(node, other)) continue;
+                if (emptyPhotoSlot(parent, node, other)) continue;
                 if (other.getDrawingOrder() <= 0 || other.getDrawingOrder() >= node.getDrawingOrder()) {
                     Log.d("MediaDownloader", "Photo overlap depth=" + depth + " branch=" +
                         node.getDrawingOrder() + " peer=" + other.getDrawingOrder() +

@@ -1,8 +1,10 @@
 package com.codex.mediadownloader;
 
+import android.media.MediaFormat;
 import androidx.media3.common.C;
 import androidx.media3.common.DataReader;
 import androidx.media3.common.Format;
+import androidx.media3.common.MimeTypes;
 import androidx.media3.common.util.ParsableByteArray;
 import androidx.media3.extractor.DefaultExtractorInput;
 import androidx.media3.extractor.DiscardingTrackOutput;
@@ -11,7 +13,9 @@ import androidx.media3.extractor.ExtractorOutput;
 import androidx.media3.extractor.PositionHolder;
 import androidx.media3.extractor.SeekMap;
 import androidx.media3.extractor.TrackOutput;
+import androidx.media3.extractor.mkv.MatroskaExtractor;
 import androidx.media3.extractor.mp4.FragmentedMp4Extractor;
+import androidx.media3.extractor.mp4.Mp4Extractor;
 import androidx.media3.muxer.BufferInfo;
 import androidx.media3.muxer.Mp4Muxer;
 import java.io.ByteArrayOutputStream;
@@ -23,22 +27,30 @@ import java.nio.ByteBuffer;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 
-/** Joins an exact manifest's fragmented video and audio tracks into one MP4 file. */
+/** Preserves encoded DASH tracks while writing one MP4 file. */
 final class DashMp4Mux {
     private static final int MAX_QUEUED_BYTES = 16 * 1024 * 1024;
 
     private DashMp4Mux() { }
 
     static void join(File video, File audio, File output) throws Exception {
+        join(video, audio, output, false);
+    }
+
+    static void join(File video, File audio, File output, boolean webmVp9) throws Exception {
         if (video.length() == 0 || audio.length() == 0)
             throw new IOException("DASH video or audio is empty");
-        try (Cursor visual = new Cursor(video, C.TRACK_TYPE_VIDEO);
-             Cursor audible = new Cursor(audio, C.TRACK_TYPE_AUDIO);
+        Extractor videoReader = webmVp9 ?
+            new MatroskaExtractor(MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES) : new FragmentedMp4Extractor();
+        try (Cursor visual = new Cursor(video, C.TRACK_TYPE_VIDEO, videoReader);
+             Cursor audible = new Cursor(audio, C.TRACK_TYPE_AUDIO, new FragmentedMp4Extractor());
              FileOutputStream stream = new FileOutputStream(output)) {
             Sample v = visual.next();
             Sample a = audible.next();
             if (v == null || a == null || visual.format == null || audible.format == null)
                 throw new IOException("DASH video or audio has no samples");
+            if (webmVp9 && !MimeTypes.VIDEO_VP9.equals(visual.format.sampleMimeType))
+                throw new IOException("The selected WebM track is not VP9");
             Mp4Muxer muxer = new Mp4Muxer.Builder(stream).build();
             boolean closed = false;
             try {
@@ -68,6 +80,29 @@ final class DashMp4Mux {
         }
     }
 
+    // Some Android extractors expose only AAC in the VP9 MP4 we just muxed.
+    // Read the output sample table and an actual keyframe, never the player listing.
+    static MediaFormat readVp9Output(File output) throws IOException {
+        Mp4Extractor mp4 = new Mp4Extractor();
+        try (Cursor video = new Cursor(output, C.TRACK_TYPE_VIDEO, mp4)) {
+            Sample first = video.next();
+            Format f = video.format;
+            if (first == null || (first.flags & C.BUFFER_FLAG_KEY_FRAME) == 0 ||
+                f == null || !MimeTypes.VIDEO_VP9.equals(f.sampleMimeType) ||
+                f.width <= 0 || f.height <= 0 || video.trackCount != 1 ||
+                video.trackId < 0 || video.durationUs <= 0)
+                throw new IOException("MP4 has no usable VP9 video track");
+            long[] times = mp4.getSampleTimestampsUs(video.trackId);
+            if (times.length == 0 || times[0] != first.timeUs ||
+                times[times.length - 1] < first.timeUs ||
+                Math.abs(video.durationUs - times[times.length - 1]) > 1_500_000L)
+                throw new IOException("Incomplete VP9 track in MP4");
+            MediaFormat format = MediaFormat.createVideoFormat(f.sampleMimeType, f.width, f.height);
+            format.setLong(MediaFormat.KEY_DURATION, video.durationUs);
+            return format;
+        }
+    }
+
     private static final class Sample {
         final byte[] bytes;
         final long timeUs;
@@ -82,22 +117,29 @@ final class DashMp4Mux {
 
     private static final class Cursor implements AutoCloseable {
         final RandomAccessFile file;
-        final FragmentedMp4Extractor extractor = new FragmentedMp4Extractor();
+        final Extractor extractor;
         final PositionHolder position = new PositionHolder();
         final Samples samples = new Samples();
         DefaultExtractorInput input;
         Format format;
+        int trackCount;
+        int trackId = -1;
+        long durationUs;
         boolean ended;
 
-        Cursor(File source, int trackType) throws IOException {
+        Cursor(File source, int trackType, Extractor extractor) throws IOException {
+            this.extractor = extractor;
             file = new RandomAccessFile(source, "r");
             input = at(0);
             extractor.init(new ExtractorOutput() {
                 @Override public TrackOutput track(int id, int type) {
-                    return type == trackType ? samples : new DiscardingTrackOutput();
+                    if (type != trackType) return new DiscardingTrackOutput();
+                    trackCount++;
+                    trackId = id;
+                    return samples;
                 }
                 @Override public void endTracks() { }
-                @Override public void seekMap(SeekMap map) { }
+                @Override public void seekMap(SeekMap map) { durationUs = map.getDurationUs(); }
             });
         }
 

@@ -1,0 +1,136 @@
+{
+  "apk": "b1a313614fa243097f59637a1ae1de36f135b16484347898faae09aac1a5690b",
+  "companionByApi": {
+    "api29": {
+      "1": "80b2d4fee6d51032132e9c4890454bf2c360e63738c365b39f6436b4829cebba",
+      "2": "7e399c7c082fabea7f78cd19988f7ee3d54e49fbfbc9d9978e8e5ac26439038d"
+    },
+    "api35": {
+      "1": "b6f6b9ab97fa79c04e35c5496444ccefbcddf71c3187028a38bf507be94d145e",
+      "2": "45f912e039af9400e5f079e87d9f4a4912417d83d900b3f482c55ef55b525bcc"
+    }
+  },
+  "companionDexSha256": "8d5dac3e91ce458e213f768d36ea2f798edfdb0269187618bd39e6bf1ecc3320",
+  "previousUiCompanion": "80b2d4fee6d51032132e9c4890454bf2c360e63738c365b39f6436b4829cebba",
+  "bench": "eee6866c1191343a193bd08c1e3924eac5ee8d7a52252b41e01c704a30caa11f",
+  "runs": {
+    "api29": {
+      "sameVersion": {
+        "interruptedAt": [
+          "profile_migration",
+          "profile_migration",
+          "partial_profile",
+          "profile_commit",
+          "before_commit",
+          "after_commit_before_ack"
+        ],
+        "migration": "result=passed upgrade, two interruptions, rollback, exact backup and removal",
+        "profiles": "result=passed active=1 staged=2 lazyReads=1 removed=true late=4",
+        "acceptance": "result=passed job=6700 replays=3 extraTransfers=0"
+      },
+      "acrossUpdate": {
+        "interruptedAt": [
+          "profile_migration",
+          "profile_migration",
+          "partial_profile",
+          "profile_commit",
+          "before_commit",
+          "after_commit_before_ack"
+        ],
+        "migration": "result=passed upgrade, two interruptions, rollback, exact backup and removal",
+        "profiles": "result=passed active=1 staged=2 lazyReads=1 removed=true late=4",
+        "acceptance": "result=passed job=6700 replays=3 extraTransfers=0"
+      },
+      "offlineTransfers": [
+        "result=passed provider change (photo + video), standalone album, single Story photo + video, mixed album with audio and silent video, 3 concurrent requests, active/saved/replayed duplicates, silent notifications and focused Downloads entry, repair one member"
+      ],
+      "media": [
+        "movie2=128x96 video/avc audio/mp4a-latm",
+        "movie3=192x144 video/avc source-silent",
+        "result=passed PNG + muxed + source-silent, retry=2, changed child rejected"
+      ],
+      "windows": [
+        "calibration=PASS identical clues ambiguous, distinct columns stable",
+        "columns=PASS same clues, left then right Share, ambiguous pair rejected",
+        "feed=PASS preview only, ordinary, overlap, unselected tab",
+        "labels=PASS labeled, legacy rescan, removed label",
+        "noClueReturn=PASS single Close, same viewer, changed view and missing clue",
+        "portrait=PASS no creator or caption, live Share and Copy, stable return",
+        "recommendation=PASS hidden title, list only and clipped media",
+        "scope=PASS same, other and missing device, unknown version",
+        "sheet=PASS covered, close once, match and mismatch"
+      ],
+      "upgrade": [
+        "calibration=PASS identical clues ambiguous, distinct columns stable",
+        "columns=PASS same clues, left then right Share, ambiguous pair rejected",
+        "feed=PASS preview only, ordinary, overlap, unselected tab",
+        "labels=PASS labeled, legacy rescan, removed label",
+        "noClueReturn=PASS single Close, same viewer, changed view and missing clue",
+        "portrait=PASS no creator or caption, live Share and Copy, stable return",
+        "recommendation=PASS hidden title, list only and clipped media",
+        "scope=PASS same, other and missing device, unknown version",
+        "sheet=PASS covered, close once, match and mismatch",
+        "upgrade=PASS previous scan and capture invalidated"
+      ]
+    },
+    "api35": {
+      "sameVersion": {
+        "interruptedAt": [
+          "profile_migration",
+          "profile_migration",
+          "partial_profile",
+          "profile_commit",
+          "before_commit",
+          "after_commit_before_ack"
+        ],
+        "migration": "result=passed upgrade, two interruptions, rollback, exact backup and removal",
+        "profiles": "result=passed active=1 staged=2 lazyReads=1 removed=true late=4",
+        "acceptance": "result=passed job=6700 replays=3 extraTransfers=0"
+      },
+      "acrossUpdate": {
+        "interruptedAt": [
+          "profile_migration",
+          "profile_migration",
+          "partial_profile",
+          "profile_commit",
+          "before_commit",
+          "after_commit_before_ack"
+        ],
+        "migration": "result=passed upgrade, two interruptions, rollback, exact backup and removal",
+        "profiles": "result=passed active=1 staged=2 lazyReads=1 removed=true late=4",
+        "acceptance": "result=passed job=6700 replays=3 extraTransfers=0"
+      },
+      "offlineTransfers": [
+        "result=passed provider change (photo + video), standalone album, single Story photo + video, mixed album with audio and silent video, 3 concurrent requests, active/saved/replayed duplicates, silent notifications and focused Downloads entry, repair one member"
+      ],
+      "media": [
+        "movie2=128x96 video/avc audio/mp4a-latm",
+        "movie3=192x144 video/avc source-silent",
+        "result=passed PNG + muxed + source-silent, retry=2, changed child rejected"
+      ],
+      "windows": [
+        "calibration=PASS identical clues ambiguous, distinct columns stable",
+        "columns=PASS same clues, left then right Share, ambiguous pair rejected",
+        "feed=PASS preview only, ordinary, overlap, unselected tab",
+        "labels=PASS labeled, legacy rescan, removed label",
+        "noClueReturn=PASS single Close, same viewer, changed view and missing clue",
+        "portrait=PASS no creator or caption, live Share and Copy, stable return",
+        "recommendation=PASS hidden title, list only and clipped media",
+        "scope=PASS same, other and missing device, unknown version",
+        "sheet=PASS covered, close once, match and mismatch"
+      ],
+      "upgrade": [
+        "calibration=PASS identical clues ambiguous, distinct columns stable",
+        "columns=PASS same clues, left then right Share, ambiguous pair rejected",
+        "feed=PASS preview only, ordinary, overlap, unselected tab",
+        "labels=PASS labeled, legacy rescan, removed label",
+        "noClueReturn=PASS single Close, same viewer, changed view and missing clue",
+        "portrait=PASS no creator or caption, live Share and Copy, stable return",
+        "recommendation=PASS hidden title, list only and clipped media",
+        "scope=PASS same, other and missing device, unknown version",
+        "sheet=PASS covered, close once, match and mismatch",
+        "upgrade=PASS previous scan and capture invalidated"
+      ]
+    }
+  }
+}

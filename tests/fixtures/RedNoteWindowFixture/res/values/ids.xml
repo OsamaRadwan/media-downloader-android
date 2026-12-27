@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <item name="alternate_control" type="id" />
     <item name="noteDetailRoot" type="id" />
     <item name="nickNameTV" type="id" />
     <item name="noteTitleTV" type="id" />
@@ -22,4 +23,6 @@
     <item name="photoImageView" type="id" />
     <item name="imageListView" type="id" />
     <item name="floatContainer" type="id" />
+    <item name="mediaContainer" type="id" />
+    <item name="floatingStickerViewV2" type="id" />
 </resources>

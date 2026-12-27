@@ -18,7 +18,7 @@ import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.helpers.DefaultHandler;
 
-/** Exact-post DASH representations exposed in Instagram's own public media record. */
+/** Shared bounded DASH reader. Each public player supplies its own media-address policy. */
 final class InstagramDashManifest {
     static final class Rendition {
         final String videoUrl;
@@ -38,7 +38,15 @@ final class InstagramDashManifest {
 
     private InstagramDashManifest() { }
 
-    static List<Rendition> parse(String xml) {
+    static List<Rendition> parse(String xml) { return parse(xml, false); }
+
+    static List<Rendition> parse(String xml, boolean sourceSilent) {
+        return parse(xml, sourceSilent, url -> url);
+    }
+
+    interface Address { String resolve(String baseUrl); }
+
+    static List<Rendition> parse(String xml, boolean sourceSilent, Address address) {
         if (xml == null || xml.length() < 20 || xml.length() > 1_000_000) return Collections.emptyList();
         // Android's parser does not support the disallow-doctype-decl feature.
         // Reject markup declarations before parsing so it cannot see a DTD or entity.
@@ -59,28 +67,34 @@ final class InstagramDashManifest {
             });
             Document document = builder.parse(new InputSource(new StringReader(xml)));
             if (!"MPD".equals(document.getDocumentElement().getLocalName())) return Collections.emptyList();
+            // This transfer path saves one complete video and audio pair. Never
+            // combine streams from different periods or a separate inserted clip.
+            if (document.getElementsByTagNameNS("*", "Period").getLength() > 1)
+                return Collections.emptyList();
             NodeList adaptations = document.getElementsByTagNameNS("*", "AdaptationSet");
             if (adaptations.getLength() > 16) return Collections.emptyList();
             String audio = "";
             int audioBitrate = -1;
+            boolean declaresAudio = false;
             List<Rendition> videos = new ArrayList<>();
             for (int i = 0; i < adaptations.getLength(); i++) {
                 Element adaptation = (Element) adaptations.item(i);
                 String kind = adaptation.getAttribute("contentType");
                 if (kind.isEmpty()) kind = adaptation.getAttribute("mimeType").split("/", 2)[0];
+                if ("audio".equals(kind)) declaresAudio = true;
                 NodeList representations = adaptation.getElementsByTagNameNS("*", "Representation");
                 if (representations.getLength() > 32) return Collections.emptyList();
                 for (int j = 0; j < representations.getLength(); j++) {
                     Element representation = (Element) representations.item(j);
-                    String url = baseUrl(representation);
+                    String url = address.resolve(baseUrl(representation));
                     if (!https(url)) continue;
-                    int bandwidth = positive(representation.getAttribute("bandwidth"), 0);
+                    int bandwidth = positive(representation.getAttribute("bandwidth"), Integer.MAX_VALUE);
                     if ("audio".equals(kind)) {
                         if (bandwidth >= audioBitrate) {
                             audio = url;
                             audioBitrate = bandwidth;
                         }
-                    } else if ("video".equals(kind) && videos.size() < 16) {
+                    } else if ("video".equals(kind)) {
                         int width = positive(representation.getAttribute("width"), 8192);
                         int height = positive(representation.getAttribute("height"), 8192);
                         if (width > 0 && height > 0)
@@ -88,12 +102,15 @@ final class InstagramDashManifest {
                     }
                 }
             }
-            if (audio.isEmpty()) return Collections.emptyList();
+            if (audio.isEmpty() && (!sourceSilent || declaresAudio)) return Collections.emptyList();
             List<Rendition> paired = new ArrayList<>();
             for (Rendition video : videos)
                 paired.add(new Rendition(video.videoUrl, audio, video.width, video.height, video.bitrate));
-            paired.sort((a, b) -> Long.compare((long) b.width * b.height, (long) a.width * a.height));
-            return paired;
+            paired.sort((a, b) -> {
+                int size = Long.compare((long) b.width * b.height, (long) a.width * a.height);
+                return size != 0 ? size : Integer.compare(b.bitrate, a.bitrate);
+            });
+            return paired.size() <= 16 ? paired : new ArrayList<>(paired.subList(0, 16));
         } catch (Exception invalid) {
             return Collections.emptyList();
         }

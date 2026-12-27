@@ -81,21 +81,29 @@ class Device:
             time.sleep(.22)
         raise AssertionError('Missing overlay on ' + self.serial)
 
-    def log(self, *tags):
-        return self.adb('logcat', '-d', '-v', 'brief', '-s', 'MediaDownloader:I',
+    def mark_log(self):
+        # Anchor the capture on the emulator clock before the tap. Reading
+        # the entire ring buffer on every poll can dominate the measurement.
+        anchor = self.shell('date', '+%s.%N').strip()
+        if not re.fullmatch(r'[0-9]{10,}\.[0-9]{1,9}', anchor):
+            raise RuntimeError('Emulator did not provide a log timestamp')
+        return anchor
+
+    def log(self, *tags, since=None):
+        args = ('-T', since) if since else ()
+        return self.adb('logcat', '-d', *args, '-v', 'brief', '-s', 'MediaDownloader:I',
                         'AndroidRuntime:E', *[t + ':I' for t in tags])
 
     def capture(self, *tags, timeout=13, position=None, double=False):
         point = position or self.wait_overlay()
-        before = self.log(*tags)
+        before = self.mark_log()
         self.tap(point)
         if double:
             self.tap(point)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             time.sleep(.25)
-            log = self.log(*tags)
-            data = log[len(before):] if log.startswith(before) else log.rsplit(before[-160:], 1)[-1]
+            data = self.log(*tags, since=before)
             if 'FATAL EXCEPTION' in data:
                 raise RuntimeError(data[-2000:])
             if 'Capture source=' in data:

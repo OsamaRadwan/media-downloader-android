@@ -1,0 +1,81 @@
+{
+  "name": "Example Media App",
+  "package": "com.example.media",
+  "schema": 2,
+  "revision": 3,
+  "type": "Complete",
+  "scope": [
+    "home",
+    "detail",
+    "stories"
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "screen": "FEED",
+      "mediaTypes": [
+        "PHOTO",
+        "VIDEO",
+        "ALBUM"
+      ],
+      "ownership": "ROW",
+      "route": "SHARE_COPY",
+      "controls": [
+        {
+          "role": "SHARE",
+          "method": "DYNAMIC",
+          "expect": "COPY"
+        },
+        {
+          "role": "COPY",
+          "method": "DYNAMIC",
+          "expect": "PAYLOAD"
+        }
+      ]
+    },
+    {
+      "id": "detail",
+      "screen": "VIEWER",
+      "mediaTypes": [
+        "PHOTO",
+        "VIDEO"
+      ],
+      "ownership": "VIEWER",
+      "route": "SHARE_COPY",
+      "controls": [
+        {
+          "role": "SHARE",
+          "method": "DYNAMIC",
+          "expect": "COPY"
+        },
+        {
+          "role": "COPY",
+          "method": "DYNAMIC",
+          "expect": "PAYLOAD"
+        }
+      ]
+    },
+    {
+      "id": "stories",
+      "screen": "STORY",
+      "mediaTypes": [
+        "PHOTO",
+        "VIDEO"
+      ],
+      "ownership": "VIEWER",
+      "route": "SHARE_COPY",
+      "controls": [
+        {
+          "role": "SHARE",
+          "method": "DYNAMIC",
+          "expect": "COPY"
+        },
+        {
+          "role": "COPY",
+          "method": "DYNAMIC",
+          "expect": "PAYLOAD"
+        }
+      ]
+    }
+  ]
+}

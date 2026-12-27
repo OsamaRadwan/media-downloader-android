@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102330">
-  <meta name="description" content="Download Media Downloader for Android and read the notes for every published version.">
+  <meta name="description" content="Download Media Downloader v2.3.0 for Android 10 or later. Check the APK, explore 15 enabled sources and browse release notes for every version.">
   <title>Media Downloader · Android releases</title>
   <style>
     :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -48,6 +48,8 @@
     details { margin-top: 14px; font-size: .88rem; color: #b8cbcf; }
     summary { cursor: pointer; color: #91ead9; width: fit-content; }
     details code { display: block; overflow-wrap: anywhere; margin: 10px 0; user-select: all; }
+    details p { max-width: 680px; margin: 10px 0 0; line-height: 1.6; }
+    details a { color: #91ead9; text-underline-offset: 3px; }
     .note { line-height: 1.6; max-width: 690px; }
     .note a { color: #91ead9; text-underline-offset: 3px; }
     .release:first-child { border-color: #397974; }
@@ -69,30 +71,39 @@
       <nav class="nav" aria-label="Main navigation"><a href="#releases">Releases</a><a href="https://github.com/OsamaRadwan/media-downloader-android">Source code</a></nav>
     </header>
     <main>
-      <p class="eyebrow">Stable release · v2.1.0 · Android 10+</p>
+      <p class="eyebrow">Stable release · v2.3.0 · Android 10+</p>
       <h1>Save the post<br>you’re viewing.</h1>
-      <p class="intro">Download videos, photos, and albums from TikTok, Instagram, and RedNote. Version 2.1 lets you add compatible apps in Settings, test a download, and move your setup to another phone.</p>
+      <p class="intro">Save videos, photos and albums from 15 apps. Version 2.3.0 adds automatic setup, optional full-resolution TikTok video and a way to replace a saved video without creating a second copy.</p>
       <div class="hero-actions">
-        <a class="button" id="latest-download" href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.1.0/MediaDownloader-v2.1.0.apk">Download v2.1.0 APK <span aria-hidden="true">↓</span></a>
-        <a class="button secondary" href="https://github.com/OsamaRadwan/media-downloader-android/releases/tag/v2.1.0">Read release notes</a>
+        <a class="button" id="latest-download" href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.3.0/MediaDownloader-v2.3.0.apk">Download v2.3.0 APK <span aria-hidden="true">↓</span></a>
+        <a class="button secondary" href="https://github.com/OsamaRadwan/media-downloader-android/releases/tag/v2.3.0">Read release notes</a>
       </div>
-      <p class="note">1.98 MiB · Debug-signed APK · Install over your existing copy to keep your history.<br>The floating arrow uses Accessibility and display over other apps.</p>
+      <p class="note">2.28 MiB · Build 88 · Debug-signed APK · Install over your existing copy to keep your history.<br>The floating arrow uses Accessibility and display over other apps. You can also use Android’s Share menu.</p>
+      <details><summary>Which apps are supported?</summary>
+        <p>TikTok, Instagram, RedNote, Facebook, YouTube Shorts and image posts, Likee, Pinterest, Threads, X, Douyin, Weibo, Bluesky, Reddit, Snapchat Spotlight and 9GAG.</p>
+        <p>Available media and arrow support vary by source. Kwai is a separate draft, disabled by default. <a href="https://github.com/OsamaRadwan/media-downloader-android/blob/v2.3.0/docs/SUPPORTED_APP_TESTS.md#at-a-glance">See results for each app</a>.</p>
+      </details>
       <details><summary>Verify the APK with SHA-256</summary>
-        <code>337acb8451c57e8bb0279f3767b038ce0e06ff00c0e1473301f79fb095a5690e</code>
-        <a href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.1.0/MediaDownloader-v2.1.0.apk.sha256">Download checksum</a>
+        <code>44c568f481dac45341373403761d072758f1cba5ca2c38f3303234e42f2e6f0b</code>
+        <a href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.3.0/MediaDownloader-v2.3.0.apk.sha256">Download checksum</a>
       </details>
       <section id="releases" aria-labelledby="releases-heading">
         <div class="section-head"><h2 id="releases-heading">All published versions</h2><p>APK and notes for each release</p></div>
         <div class="releases" id="release-list" aria-live="polite">
           <article class="release">
+            <div class="release-top"><div><span class="version">v2.3.0</span><h3>Media Downloader v2.3.0</h3></div><time datetime="2026-12-27">27 December 2026</time></div>
+            <p class="summary">Twelve new sources join TikTok, Instagram and RedNote. Try automatic setup, enable full-resolution TikTok video in Settings, or use Download again to replace a video and compare its saved details. The app keeps the existing file if the replacement has fewer pixels or loses audio.</p>
+            <div class="links"><a class="button" href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.3.0/MediaDownloader-v2.3.0.apk">Download APK ↓</a><a href="https://github.com/OsamaRadwan/media-downloader-android/releases/tag/v2.3.0">Release notes</a><a href="https://github.com/OsamaRadwan/media-downloader-android/archive/refs/tags/v2.3.0.zip">Source ZIP</a><a href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.3.0/MediaDownloader-v2.3.0.apk.sha256">SHA-256</a></div>
+          </article>
+          <article class="release">
             <div class="release-top"><div><span class="version">v2.1.0</span><h3>Media Downloader v2.1.0</h3></div><time datetime="2026-12-14">14 December 2026</time></div>
             <p class="summary">Add compatible apps from Settings and transfer profiles between phones. This update improves Copy link on TikTok Stories, checks the returning Instagram Reel, and handles RedNote Share sheets that stay open.</p>
-            <div class="links"><a class="button" href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.1.0/MediaDownloader-v2.1.0.apk">Download APK ↓</a><a href="https://github.com/OsamaRadwan/media-downloader-android/releases/tag/v2.1.0">Release notes</a><a href="https://github.com/OsamaRadwan/media-downloader-android/archive/refs/tags/v2.1.0.zip">Source ZIP</a></div>
+            <div class="links"><a class="button" href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.1.0/MediaDownloader-v2.1.0.apk">Download APK ↓</a><a href="https://github.com/OsamaRadwan/media-downloader-android/releases/tag/v2.1.0">Release notes</a><a href="https://github.com/OsamaRadwan/media-downloader-android/archive/refs/tags/v2.1.0.zip">Source ZIP</a><a href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.1.0/MediaDownloader-v2.1.0.apk.sha256">SHA-256</a></div>
           </article>
           <article class="release">
             <div class="release-top"><div><span class="version">v2.0.0</span><h3>Media Downloader v2.0.0</h3></div><time datetime="2026-12-12">12 December 2026</time></div>
             <p class="summary">Calibrate Share controls on your phone, save just the TikTok Story tab you’re viewing, and choose the right post more reliably in scrolling feeds.</p>
-            <div class="links"><a class="button" href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.0.0/MediaDownloader-v2.0.0.apk">Download APK ↓</a><a href="https://github.com/OsamaRadwan/media-downloader-android/releases/tag/v2.0.0">Release notes</a><a href="https://github.com/OsamaRadwan/media-downloader-android/archive/refs/tags/v2.0.0.zip">Source ZIP</a></div>
+            <div class="links"><a class="button" href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.0.0/MediaDownloader-v2.0.0.apk">Download APK ↓</a><a href="https://github.com/OsamaRadwan/media-downloader-android/releases/tag/v2.0.0">Release notes</a><a href="https://github.com/OsamaRadwan/media-downloader-android/archive/refs/tags/v2.0.0.zip">Source ZIP</a><a href="https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.0.0/MediaDownloader-v2.0.0.apk.sha256">SHA-256</a></div>
           </article>
           <article class="release">
             <div class="release-top"><div><span class="version">v1.80</span><span class="prerelease">Prerelease</span><h3>Media Downloader v1.80</h3></div><time datetime="2026-12-05">5 December 2026</time></div>
@@ -238,9 +249,11 @@
       const links = document.createElement('div');
       links.className = 'links';
       const apk = (release.assets || []).find(asset => asset.name.toLowerCase().endsWith('.apk'));
+      const checksum = apk && release.assets.find(asset => asset.name === apk.name + '.sha256');
       if (apk) links.append(makeLink('Download APK ↓', apk.browser_download_url, true));
       links.append(makeLink('Release notes', release.html_url));
       links.append(makeLink('Source ZIP', 'https://github.com/' + repository + '/archive/refs/tags/' + encodeURIComponent(release.tag_name) + '.zip'));
+      if (checksum) links.append(makeLink('SHA-256', checksum.browser_download_url));
       article.append(top, summary, links);
       return article;
     }
@@ -255,7 +268,9 @@
           if (batch.length < 100) break;
         }
         // Keep the featured APK, notes and digest pinned to the same stable build.
-        if (releases.some(release => release.tag_name === 'v2.1.0' && !release.prerelease)) {
+        const featured = releases.find(release => release.tag_name === 'v2.3.0' && !release.prerelease);
+        if (featured && featured.assets.some(asset => asset.browser_download_url === document.getElementById('latest-download').href)
+            && Array.from(summaries.keys()).every(tag => releases.some(release => release.tag_name === tag))) {
           list.replaceChildren(...releases.map(renderRelease));
         }
       } catch (error) {

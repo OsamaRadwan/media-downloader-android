@@ -7,6 +7,16 @@ final class InstagramFeedSharePolicy {
 
     private InstagramFeedSharePolicy() { }
 
+    /** A changed resource is recoverable only with a post-specific action.
+     * A generic Share on an embedded recommendation must not select a post. */
+    static boolean postAction(String id, String description, String text) {
+        if (id == null || !id.startsWith("com.instagram.android:id/") ||
+            id.contains(":id/clips_") || id.contains(":id/toolbar_") ||
+            id.endsWith(":id/reel_viewer_root")) return false;
+        int role = GenericSharePolicy.buttonScore(description, text, id);
+        return role == GenericSharePolicy.SEND || role > 0 && SHARE_ID.equals(id);
+    }
+
     /** Still visible between posts when the Home title and footer are both offscreen. */
     static boolean isHomeListId(String id) {
         return "com.instagram.android:id/sticky_header_list".equals(id);
@@ -35,30 +45,43 @@ final class InstagramFeedSharePolicy {
         return "com.instagram.android:id/cta_container".equals(id);
     }
 
-    static boolean matches(String id, int shareTop, int windowTop, int windowBottom,
+    /** The visible tree is visited parent first. A slide belongs to the outer
+     * carousel even when both report identical bounds. Siblings remain distinct. */
+    static <T> void addMediaGroup(java.util.List<T> groups, T node,
+            java.util.function.Function<T, String> resource,
+            java.util.function.BiPredicate<T, T> contains) {
+        if (!groups.isEmpty()) {
+            T previous = groups.get(groups.size() - 1);
+            if ("com.instagram.android:id/carousel_media_group".equals(resource.apply(previous)) &&
+                    contains.test(previous, node)) return;
+        }
+        groups.add(node);
+    }
+
+    static boolean matches(boolean postAction, int shareTop, int windowTop, int windowBottom,
                            int mediaTop, int mediaBottom) {
         int height = windowBottom - windowTop;
         int visibleMedia = Math.min(mediaBottom, windowBottom) -
             Math.max(mediaTop, windowTop);
-        return SHARE_ID.equals(id) && height > 0 &&
+        return postAction && height > 0 &&
             visibleMedia >= height / 7 &&
             mediaBottom <= shareTop + height / 20 &&
             shareTop - mediaBottom <= height / 12;
     }
 
     /** Calibration must not borrow media from a neighboring feed column. */
-    static boolean matchesMediaColumn(String id, int shareX, int shareTop,
+    static boolean matchesMediaColumn(boolean postAction, int shareX, int shareTop,
                                       int windowTop, int windowBottom,
                                       int mediaLeft, int mediaTop,
                                       int mediaRight, int mediaBottom) {
         return mediaRight > mediaLeft && shareX >= mediaLeft &&
             shareX < mediaRight &&
-            matches(id, shareTop, windowTop, windowBottom,
+            matches(postAction, shareTop, windowTop, windowBottom,
                 mediaTop, mediaBottom);
     }
 
     /** Match the live Share row to the media at the download button's height. */
-    static boolean matchesCurrentPost(String id, int shareTop,
+    static boolean matchesCurrentPost(boolean postAction, int shareTop,
                                       int windowTop, int windowBottom,
                                       int mediaTop, int mediaBottom,
                                       int buttonY, int tolerance) {
@@ -66,18 +89,18 @@ final class InstagramFeedSharePolicy {
             buttonY >= mediaTop - tolerance &&
             buttonY <= mediaBottom + tolerance &&
             Math.abs(shareTop - mediaBottom) <= tolerance &&
-            matches(id, shareTop, windowTop, windowBottom, mediaTop, mediaBottom);
+            matches(postAction, shareTop, windowTop, windowBottom, mediaTop, mediaBottom);
     }
 
     /** A caption can sit below the media while remaining inside that post's footer. */
-    static boolean matchesCurrentPostFooter(String id, int shareTop,
+    static boolean matchesCurrentPostFooter(boolean postAction, int shareTop,
                                             int windowTop, int windowBottom,
                                             int mediaTop, int mediaBottom,
                                             int buttonY, int tolerance,
                                             int footerTop, int footerBottom) {
         int height = windowBottom - windowTop;
         return tolerance >= 0 && height > 0 &&
-            matches(id, shareTop, windowTop, windowBottom, mediaTop, mediaBottom) &&
+            matches(postAction, shareTop, windowTop, windowBottom, mediaTop, mediaBottom) &&
             footerTop >= mediaBottom - tolerance &&
             footerTop <= shareTop + tolerance &&
             footerBottom > shareTop && footerBottom <= shareTop + height / 3 &&
@@ -85,7 +108,7 @@ final class InstagramFeedSharePolicy {
     }
 
     /** A post's call-to-action row may sit between its media and Share row. */
-    static boolean matchesCurrentPostActionRow(String id, int shareTop,
+    static boolean matchesCurrentPostActionRow(boolean postAction, int shareTop,
                                                int windowTop, int windowBottom,
                                                int mediaTop, int mediaBottom,
                                                int buttonY, int tolerance,
@@ -94,7 +117,7 @@ final class InstagramFeedSharePolicy {
         int height = windowBottom - windowTop;
         int visibleMedia = Math.min(mediaBottom, windowBottom) -
             Math.max(mediaTop, windowTop);
-        return SHARE_ID.equals(id) && tolerance >= 0 && height > 0 &&
+        return postAction && tolerance >= 0 && height > 0 &&
             visibleMedia >= height / 7 &&
             buttonY >= mediaTop - tolerance && buttonY <= mediaBottom + tolerance &&
             rowTop >= mediaBottom - tolerance && rowTop <= mediaBottom + tolerance &&
@@ -138,11 +161,11 @@ final class InstagramFeedSharePolicy {
     }
 
     /** After a reveal scroll, the original media may no longer be under the arrow. */
-    static boolean matchesRevealedMedia(String id, int shareX, int shareTop,
+    static boolean matchesRevealedMedia(boolean postAction, int shareX, int shareTop,
                                         int windowTop, int windowBottom,
                                         int mediaLeft, int mediaTop,
                                         int mediaRight, int mediaBottom, int tolerance) {
-        return SHARE_ID.equals(id) && tolerance >= 0 && windowBottom > windowTop &&
+        return postAction && tolerance >= 0 && windowBottom > windowTop &&
             mediaRight > mediaLeft && mediaBottom > mediaTop &&
             mediaBottom > windowTop && mediaTop < windowBottom &&
             shareX >= mediaLeft && shareX < mediaRight &&
@@ -151,7 +174,7 @@ final class InstagramFeedSharePolicy {
     }
 
     /** The same revealed media may have a visible call-to-action row before Share. */
-    static boolean matchesRevealedMediaActionRow(String id, int shareX, int shareTop,
+    static boolean matchesRevealedMediaActionRow(boolean postAction, int shareX, int shareTop,
                                                   int windowTop, int windowBottom,
                                                   int mediaLeft, int mediaTop,
                                                   int mediaRight, int mediaBottom,
@@ -159,7 +182,7 @@ final class InstagramFeedSharePolicy {
                                                   int rowRight, int rowBottom,
                                                   int nextMediaTop, int tolerance) {
         int height = windowBottom - windowTop;
-        return SHARE_ID.equals(id) && tolerance >= 0 && height > 0 &&
+        return postAction && tolerance >= 0 && height > 0 &&
             mediaRight > mediaLeft && mediaBottom > mediaTop &&
             mediaBottom > windowTop && mediaTop < windowBottom &&
             shareX >= mediaLeft && shareX < mediaRight &&

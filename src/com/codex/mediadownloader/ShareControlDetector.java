@@ -73,7 +73,8 @@ final class ShareControlDetector {
             Rect bounds = new Rect();
             node.getBoundsInScreen(bounds);
             ShareControlPolicy.Candidate candidate = new ShareControlPolicy.Candidate(
-                string(node.getContentDescription()), string(node.getText()),
+                screen == ShareControlPolicy.Screen.COPY_LINK ? string(node.getContentDescription()) :
+                    ShareButton.description(node), string(node.getText()),
                 node.getViewIdResourceName(), string(node.getClassName()),
                 bounds.left, bounds.top, bounds.right, bounds.bottom, true,
                 node.isClickable() || node.getActionList().contains(
@@ -101,7 +102,8 @@ final class ShareControlDetector {
             Rect bounds = new Rect();
             node.getBoundsInScreen(bounds);
             ShareControlPolicy.Candidate candidate = new ShareControlPolicy.Candidate(
-                string(node.getContentDescription()), string(node.getText()),
+                screen == ShareControlPolicy.Screen.COPY_LINK ? string(node.getContentDescription()) :
+                    ShareButton.description(node), string(node.getText()),
                 node.getViewIdResourceName(), string(node.getClassName()),
                 bounds.left, bounds.top, bounds.right, bounds.bottom, true,
                 node.isClickable() || node.getActionList().contains(
@@ -169,7 +171,8 @@ final class ShareControlDetector {
         Rect bounds = new Rect();
         node.getBoundsInScreen(bounds);
         ShareControlPolicy.Candidate candidate = new ShareControlPolicy.Candidate(
-            string(node.getContentDescription()), string(node.getText()),
+            screen == ShareControlPolicy.Screen.COPY_LINK ? string(node.getContentDescription()) :
+                    ShareButton.description(node), string(node.getText()),
             node.getViewIdResourceName(), string(node.getClassName()),
             bounds.left, bounds.top, bounds.right, bounds.bottom, true,
             node.isClickable() || node.getActionList().contains(
@@ -221,7 +224,8 @@ final class ShareControlDetector {
                 continue;
             }
             ShareControlPolicy.Candidate parent = new ShareControlPolicy.Candidate(
-                string(node.getContentDescription()), string(node.getText()),
+                screen == ShareControlPolicy.Screen.COPY_LINK ? string(node.getContentDescription()) :
+                    ShareButton.description(node), string(node.getText()),
                 string(node.getViewIdResourceName()), string(node.getClassName()),
                 action.left, action.top, action.right, action.bottom, true, true);
             int parentScore = ShareControlPolicy.score(screen, parent, window.left,

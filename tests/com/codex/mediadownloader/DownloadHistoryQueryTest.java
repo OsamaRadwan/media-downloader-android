@@ -45,6 +45,19 @@ public final class DownloadHistoryQueryTest {
         DownloadsState focused = controller.load("", 0, 3);
         check(focused.items.size() == 5 && focused.items.get(2).id == 3 && focused.pageIndex == 4,
             "Notification focus must reach a later page");
+        String shared = "https://www.instagram.com/p/Abcdef12345/?igsh=private&gwpx=private";
+        check("Abcdef12345".equals(DownloadHistoryQuery.searchInput(shared)) &&
+            controller.load(shared, 0, 0).matchedCount == 2, "Instagram share codes stay out of search");
+        check("1234567890123456789".equals(DownloadHistoryQuery.searchInput(
+            "https://www.tiktok.com/@maker/video/1234567890123456789?_t=private")),
+            "Keep the TikTok media ID");
+        check("65512a56000000001f007abc".equals(DownloadHistoryQuery.searchInput(
+            "https://www.xiaohongshu.com/explore/65512a56000000001f007abc?xsec_token=private")),
+            "Keep the RedNote media ID");
+        check("123456789012345".equals(DownloadHistoryQuery.searchInput(
+            "https://www.facebook.com/watch/?v=123456789012345&ref=private")),
+            "Keep the Facebook media ID, including in a watch link");
+        check("custom text".equals(DownloadHistoryQuery.searchInput("custom text")), "Keep normal search terms");
         DownloadsState matching = controller.load("moon NASA", 0, 0);
         check(matching.items.size() == 1 && matching.items.get(0).id == 47,
             "Search terms must match source account and metadata across the entire history");

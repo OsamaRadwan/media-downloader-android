@@ -6,11 +6,21 @@ import static com.codex.mediadownloader.ApplicationProfileTest.*;
 
 public final class ProfileHistoryTest {
     public static void main(String[] args) throws Exception {
+        for (SourceControlCatalog.Source src : SourceControlCatalog.sources()) {
+            boolean draft = src.packageName.equals(PublicSource.KWAI.packageName);
+            ProfileHistory initial = new ProfileHistory(src.packageName);
+            check(SourceControlCatalog.isDraft(src.packageName) == draft && initial.enabled != draft,
+                "Only draft profiles start disabled");
+            initial.enabled = !initial.enabled;
+            check(ProfileHistory.load(src.packageName, initial.encode()).enabled == initial.enabled,
+                "Remember an explicit selection independent of the profile default");
+        }
         ProfileHistory history = new ProfileHistory(SOURCE);
+        check(history.enabled, "User-added applications keep their default");
         ApplicationProfile profile = profile(SOURCE, 1, Screen.VIEWER);
         history.stage(profile, 10, false);
-        ProfileHistory.Slot slot = history.screens.get(Screen.VIEWER);
-        check(slot.selected(false) == null, "candidate cannot run normally");
+        ProfileHistory.Slot slot = history.screens.get("VIEWER");
+        check(slot.selected(false) == null, "A candidate is not a verified active definition");
         slot.bind(profile, "A");
         check(!slot.finish("other", Kind.PHOTO, true, 10, 1, "device-a", ""), "wrong job");
         check(!slot.finish("A", Kind.PHOTO, false, 10, 1, "device-a", "saved"), "existing file");
@@ -21,7 +31,7 @@ public final class ProfileHistoryTest {
         history.stage(profile(SOURCE, 2, Screen.FEED), 10, true);
         String stable = history.encode();
         check(!history.portable().encode().toString().contains("device-a"), "no device data");
-        check(history.portable().flows.size() == 1, "only active screens");
+        check(history.portable().flows.size() == 2, "active and incomplete definitions are portable");
         try { history.stage(profile, 10, true); throw new AssertionError("old revision"); }
         catch (JSONException expected) { }
         check(stable.equals(history.encode()), "bad input leaves previous state");
@@ -34,7 +44,7 @@ public final class ProfileHistoryTest {
         history.stage(update, 10, true);
         slot.bind(update, "D");
         ProfileHistory interrupted = ProfileHistory.load(SOURCE, history.encode());
-        slot = interrupted.screens.get(Screen.VIEWER);
+        slot = interrupted.screens.get("VIEWER");
         check(slot.active.revision == 1 && slot.candidate.revision == 3, "atomic update");
         check(slot.finish("D", Kind.PHOTO, true, 10, 3, "device-a", ""), "matching job");
         check(slot.active.revision == 3 && slot.previous.revision == 1, "working backup");
@@ -52,7 +62,7 @@ public final class ProfileHistoryTest {
         check(slot.restore(10), "manual restore");
         slot.bind(slot.candidate, "F");
         check(slot.finish("F", Kind.PHOTO, true, 10, 5, "device-a", ""), "manual proof");
-        check(slot.active.revision == 3 && interrupted.screens.get(Screen.FEED).candidate.revision == 2,
+        check(slot.active.revision == 3 && interrupted.screens.get("FEED").candidate.revision == 2,
             "independent workflow");
         check(!slot.finish("F", Kind.PHOTO, true, 10, 6, "device-a", ""), "late callback");
         check(!slot.canRevalidate(1, Kind.PHOTO, 11, 11), "wrong revision");
@@ -70,7 +80,7 @@ public final class ProfileHistoryTest {
         check(!slot.failed(false, "missing_control", 11) && slot.failed(false, "timeout", 11),
             "Begin provisional rollback");
         ProfileHistory reloaded = ProfileHistory.load(SOURCE, interrupted.encode());
-        slot = reloaded.screens.get(Screen.VIEWER);
+        slot = reloaded.screens.get("VIEWER");
         check(slot.automatic && slot.restoring, "Automatic state persisted");
         slot.failed(true, "missing_control", 11);
         check(!slot.restoring && !slot.automatic && slot.candidate == null &&

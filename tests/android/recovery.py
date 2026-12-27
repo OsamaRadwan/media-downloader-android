@@ -41,7 +41,7 @@ def updated(d, data, first, version, mode):
             assert methods[1] == 'DYNAMIC', 'A new control needs two different verified items'
     d.back()
     assert d.visible('Verified revision ' + str(data['revision']))
-    assert d.visible('Fully supported')
+    assert d.visible('Ready')
     print('Revalidated source', version, mode, methods, flush=True)
 
 

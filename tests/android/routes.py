@@ -14,6 +14,8 @@ PATHS = {
     'SHARE_VIA_COPY': 'via_local',
     'SHARE_RECEIVE': 'dest+prepend',
     'MORE_SHARE_RECEIVE': 'overflow+chain+dest+prepend',
+    'MORE_COPY': 'overflow',
+    'SHARE_VIA_RECEIVE': 'via_local+dest+prepend',
 }
 
 
@@ -38,7 +40,8 @@ def profile(route):
                 minVersion=0, maxVersion=0, capabilities=capabilities, screens=[flow])
 
 
-def check(d, route, first):
+def check(d, route, first, receiver_samples=2):
+    assert 2 <= receiver_samples <= 30 and (receiver_samples == 2 or route.endswith('RECEIVE'))
     assert 'Active default network: none' in d.shell('dumpsys', 'connectivity')
     d.applications()
     assert not d.visible(TITLE), 'Use a dedicated unregistered gallery for the route tests'
@@ -58,20 +61,28 @@ def check(d, route, first):
         d.shell('wm', 'density', 240)
         time.sleep(1.45)
     try:
-        for offset, expectation in [(1, 'media_changed'), (2, 'accepted')]:
+        for offset in range(1, receiver_samples + 1):
             n = first + offset
-            layout = mode + ('+wrong' if offset == 1 else '+reorder')
-            log = d.save(n, layout, expected=expectation, check=not receive)
+            mismatch = offset < receiver_samples
+            expectation = 'media_changed' if mismatch else 'accepted'
+            layout = mode + ('+wrong' if mismatch else '+reorder')
+            log = d.save(n, layout, expected=expectation, check=not receive,
+                         observe_after=2.5 if receiver_samples > 2 else 0)
             roles = re.findall(r' role=(\w+) [^\r\n]*result=dispatched', log)
             assert roles == route.split('_'), roles
             if len(roles) == 3:
                 assert re.findall(r'intermediate item=(\d+)', log) == [str(n)]
             if receive:
                 assert 'observed=received_payload' in log and 'manual=' not in log
+                if receiver_samples > 2:
+                    count, = re.findall(r'destinationRechecks=(\d+)', log)
+                    assert 0 <= int(count) <= 6
+                    assert 'role=COPY' not in log
+                    print('Chooser', n, 'destination rechecks', count, flush=True)
             else:
                 assert 'observed=fresh_payload' in log
-                assert 'copy item=' + str(n + (offset == 1)) in log
-                if offset == 2:
+                assert 'copy item=' + str(n + mismatch) in log
+                if not mismatch:
                     assert 'verified=true revision=1' in log
             assert 'WRONG' not in log
     finally:
@@ -92,10 +103,15 @@ if __name__ == '__main__':
     parser.add_argument('--run', required=True)
     parser.add_argument('--first', type=int, required=True)
     parser.add_argument('--only', choices=PATHS)
+    parser.add_argument('--receiver-samples', type=int, default=2,
+                        help='Repeat one receiver route with wrong IDs, then one correct ID')
     args = parser.parse_args()
+    if not 2 <= args.receiver_samples <= 30 or (
+            args.receiver_samples != 2 and not (args.only or '').endswith('RECEIVE')):
+        parser.error('Choose 2 through 30 samples and specify a single receiver route for repeats')
     d = Gallery(args.serial, args.run)
     assert d.shell('getprop', 'ro.build.version.sdk').strip() == '29'
-    assert 1 <= args.first < 59970
+    assert 1 <= args.first < 60000 - 5 * len(PATHS) - args.receiver_samples
     for index, route in enumerate(PATHS):
         if not args.only or args.only == route:
-            check(d, route, args.first + index * 5)
+            check(d, route, args.first + index * 5, args.receiver_samples)

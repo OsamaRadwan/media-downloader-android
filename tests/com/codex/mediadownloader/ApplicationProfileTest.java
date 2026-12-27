@@ -28,7 +28,10 @@ public final class ApplicationProfileTest {
         }
     }
     public static void main(String[] args) throws Exception {
-        String good = profile(SOURCE, 1, Screen.VIEWER).encode().toString();
+        String good = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(
+            "tests/fixtures/PrismGallery/meadow-v1.json")), java.nio.charset.StandardCharsets.UTF_8);
+        good = new JSONObject(good.replace("org.meadow.frames", SOURCE)
+            .replace("Meadow Frames", "Camera")).toString();
         ApplicationProfile parsed = ApplicationProfile.parse(good);
         check(parsed.revision == 1 && parsed.flow().route == ControlRoute.SHARE_COPY &&
             parsed.flow().resolver == MediaLinks.Resolver.SHARED_IMAGE, "portable");

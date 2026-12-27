@@ -46,6 +46,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     private void accessChanged() {
         if (operations == null) return;
         if (!android.provider.Settings.canDrawOverlays(this)) {
+            RedditReplyWindow.reset();
             if (capture != null) capture.fail("permission");
             hideOverlay();
         } else scheduleVisibilityCheck(0);
@@ -61,21 +62,27 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     private ApplicationRegistry applications;
     private final Runnable updateApplications = this::applicationsChanged;
     private void applicationsChanged() {
+        if (!isSourcePackage(PublicSource.REDDIT.packageName)) RedditReplyWindow.reset();
         if (capture != null && !isSourcePackage(sourceApp)) capture.fail("cancelled");
         scheduleVisibilityCheck(0);
     }
     private CaptureFlow capture;
-    private long captureGeneration;
+    private long captureGeneration, sourceScrollVersion;
     private boolean pressPending;
+    private RedditReplyWindow.Attachment replyAttachment;
     private Selection selected;
     private static final class Selection {
         ShareControlPolicy.Screen screen;
-        String clue = "", account, firstStory;
-        boolean pager, reel, redClosed, searchPhoto, zoomPhoto;
-        long epoch = -1;
+        String clue = "", account;
+        boolean reel, searchPhoto, zoomPhoto;
         int detailWindow = -1;
-        RedNotePostReturn.Target red;
+        long scrollAtAction;
+        long instagramEpoch = -1;
+        boolean observedSourceChange, selectionConflict;
         RegisteredPost.Evidence registered;
+        ApplicationRegistry.Choice choice;
+        int reveals;
+        boolean feedReveal;
     }
     private ControlScanStore controlScanStore;
     private GenericShareDetector genericShareDetector;
@@ -91,7 +98,6 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     private static final long SCAN_GEOMETRY_SETTLE_MS = 650;
     private static final int MAX_TIKTOK_SCAN_FEED_SCROLLS = 2;
     private static final int MAX_INSTAGRAM_SCAN_FEED_SCROLLS = 6;
-    private static final int MAX_FACEBOOK_SCAN_FEED_SCROLLS = 4;
     private static final int MAX_THREADS_SCAN_FEED_SCROLLS = 2;
     private GenericShareDetector.Result scanSettlingCandidate;
     private long scanSettlingAt;
@@ -113,17 +119,21 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     private long tikTokPortraitRestoreUntil;
     private boolean visibilityCheckQueued;
     private boolean visibilityCheckImmediate;
-    private final TikTokFeedMotionGuard tiktokFeedMotion = new TikTokFeedMotionGuard();
     private final InstagramPostMotionGuard instagramPostMotion = new InstagramPostMotionGuard();
-    private final RedNotePostMotionGuard redNotePostMotion = new RedNotePostMotionGuard();
     private final Runnable visibilityCheck = () -> {
         visibilityCheckQueued = false;
         visibilityCheckImmediate = false;
         syncVisibility();
     };
 
+    @Override public void onConfigurationChanged(android.content.res.Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        ShareButton.configure(getResources());
+    }
+
     @Override protected void onServiceConnected() {
         super.onServiceConnected();
+        ShareButton.configure(getResources());
         applications = ApplicationRegistry.get(this);
         operations = getSystemService(android.app.AppOpsManager.class);
         try {
@@ -162,34 +172,30 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             return;
         }
         String eventPackage = String.valueOf(event.getPackageName());
-        if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED && TIKTOK.equals(eventPackage)) {
-            AccessibilityNodeInfo scrolled = event.getSource();
-            String sourceId = scrolled == null ? null : scrolled.getViewIdResourceName();
-            if (collecting) Log.d("MediaDownloader", "TikTok capture scroll source=" +
-                sourceId + " deltaX=" + event.getScrollDeltaX() +
-                " deltaY=" + event.getScrollDeltaY());
-            tiktokFeedMotion.observe(eventPackage,
-                sourceId,
-                event.getScrollDeltaX(),
-                event.getScrollDeltaY());
-        }
-        if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED && INSTAGRAM.equals(eventPackage)) {
-            AccessibilityNodeInfo scrolled = event.getSource();
-            if (collecting) Log.d("MediaDownloader", "Instagram capture scroll source=" +
-                (scrolled == null ? "null" : scrolled.getViewIdResourceName()) +
-                " deltaY=" + event.getScrollDeltaY() + " scrollY=" + event.getScrollY());
-            instagramPostMotion.observe(eventPackage,
-                scrolled == null ? null : scrolled.getViewIdResourceName(),
-                event.getScrollDeltaY());
-        }
-        if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED && REDNOTE.equals(eventPackage)) {
-            AccessibilityNodeInfo scrolled = event.getSource();
-            redNotePostMotion.observe(eventPackage,
-                scrolled == null ? null : scrolled.getViewIdResourceName(),
-                event.getScrollDeltaY());
+        // Scrolling after Copy can cancel optional navigation, never acquisition.
+        if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED && sourceApp.equals(eventPackage))
+            sourceScrollVersion++;
+        if (RedditReplyWindow.pending()) {
+            if (collecting || capture != null) RedditReplyWindow.reset();
+            else if (ControlWindow.resolverPackage(eventPackage)) {
+                if (RedditReplyWindow.awaitingPreview()) RedditReplyWindow.chooser(getRootInActiveWindow());
+            } else if (PublicSource.REDDIT.packageName.equals(eventPackage)) {
+                if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED) RedditReplyWindow.reset();
+            } else if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+                !getPackageName().equals(eventPackage) && !SYSTEM_UI.equals(eventPackage))
+                RedditReplyWindow.reset();
         }
         if (capture != null) {
-            capture.event(type, eventPackage);
+            if (INSTAGRAM.equals(eventPackage) && capture.request.needsLiveInstagramSelection()) {
+                if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
+                    AccessibilityNodeInfo scrolled = event.getSource();
+                    instagramPostMotion.observe(eventPackage,
+                        scrolled == null ? null : scrolled.getViewIdResourceName(), event.getScrollDeltaY());
+                } else if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+                    observeInstagramChange(event);
+                }
+            }
+            capture.event(type, eventPackage, event.getWindowId());
             return;
         }
         if (controlScanStore != null && eventPackage.equals(controlScanStore.pending()) &&
@@ -207,6 +213,12 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             return;
         }
         if (collecting) return;
+        if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && overlay != null &&
+            eventPackage.equals(sourceApp) && SourceControlCatalog.profile(sourceApp) != null) {
+            // Playback timestamps are noisy. Recheck the live view synchronously on every tap.
+            scheduleVisibilityCheck(220);
+            return;
+        }
         scheduleVisibilityCheck(type == AccessibilityEvent.TYPE_WINDOWS_CHANGED ||
             type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ? 0 : 50);
     }
@@ -241,8 +253,12 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         return applications != null && applications.recognizes(name);
     }
 
-    @Override public void onInterrupt() { if (capture != null) capture.fail("cancelled"); }
+    @Override public void onInterrupt() {
+        RedditReplyWindow.reset();
+        if (capture != null) capture.fail("cancelled");
+    }
     @Override public void onDestroy() {
+        RedditReplyWindow.reset();
         if (capture != null) capture.fail("destroyed");
         captureGeneration++;
         handler.removeCallbacks(visibilityCheck);
@@ -361,8 +377,8 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                     Rect feed = RepresentativePostNavigator.instagramFeedToReveal(root, pkg);
                     if (feed != null && revealFeedShareForScan(pkg, feed)) return;
                 }
-                if (scanFeedScrolls < MAX_FACEBOOK_SCAN_FEED_SCROLLS) {
-                    Rect feed = RepresentativePostNavigator.facebookFeedToReveal(root, pkg);
+                if (scanFeedScrolls < SourceControlCatalog.feedScanLimit(pkg)) {
+                    Rect feed = RepresentativePostNavigator.profileFeedToReveal(root, pkg);
                     if (feed != null && revealFeedShareForScan(pkg, feed)) return;
                 }
                 if (scanFeedScrolls < MAX_THREADS_SCAN_FEED_SCROLLS) {
@@ -398,18 +414,18 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                         // header or caption. Search a few more feed positions, but
                         // never click or verify that unkeyed Share candidate.
                         if ((INSTAGRAM.equals(pkg) ||
-                             "com.facebook.katana".equals(pkg) ||
+                             SourceControlCatalog.feedScanLimit(pkg) > 0 ||
                              THREADS.equals(pkg)) &&
                             scanFeedScrolls < (INSTAGRAM.equals(pkg) ?
                                 MAX_INSTAGRAM_SCAN_FEED_SCROLLS :
                                 THREADS.equals(pkg) ? MAX_THREADS_SCAN_FEED_SCROLLS :
-                                MAX_FACEBOOK_SCAN_FEED_SCROLLS) &&
+                                SourceControlCatalog.feedScanLimit(pkg)) &&
                             elapsed < MAX_SCAN_VERIFICATION_MS - 1500) {
                             Rect feed = INSTAGRAM.equals(pkg) ?
                                 RepresentativePostNavigator.instagramFeedToReveal(root, pkg) :
                                 THREADS.equals(pkg) ?
                                 RepresentativePostNavigator.threadsFeedToReveal(root, pkg) :
-                                RepresentativePostNavigator.facebookFeedToReveal(root, pkg);
+                                RepresentativePostNavigator.profileFeedToReveal(root, pkg);
                             if (feed != null && revealFeedShareForScan(pkg, feed)) return;
                         }
                         finishControlScan(pkg, "discovered", result);
@@ -777,7 +793,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                 "复制链接".equals(description) || "复制链接".equals(text) ||
                 "نسخ الرابط".equals(description) || "نسخ الرابط".equals(text);
             if (!namedCopy && (!node.isClickable() ||
-                !GenericSharePolicy.isCopyLinkId(node.getViewIdResourceName()))) return;
+                !GenericSharePolicy.isCopyLinkId(node.getViewIdResourceName()) && !LiveControl.copyChannel(node))) return;
             Rect bounds = new Rect();
             node.getBoundsInScreen(bounds);
             if (Rect.intersects(window, bounds)) match[0] = node;
@@ -891,6 +907,20 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                 OverlayPlacement instagramPlacement = isInstagramReelViewer(root) ?
                     OverlayPlacement.INSTAGRAM_REEL : OverlayPlacement.INSTAGRAM_FEED;
                 showOverlay(INSTAGRAM, instagramPlacement);
+            } else if (SourceControlCatalog.profile(topApp) != null) {
+                RedditReplyWindow.Attachment[] reply = PublicSource.REDDIT.packageName.equals(topApp)
+                    ? new RedditReplyWindow.Attachment[1] : null;
+                ControlProfile.LayoutRule view = GenericControlResolver.screen(root,
+                    SourceControlCatalog.profile(topApp), reply != null
+                        ? sheet -> reply[0] = RedditReplyWindow.observe(sheet, root.getWindowId()) : null);
+                if (reply != null && reply[0] != null && activePane == null && !collecting) {
+                    showReplyAttachment(topApp, reply[0]);
+                } else if (view == null) hideOverlay();
+                else if (view.flow.screen == ApplicationProfile.Screen.PLAYER) {
+                    Rect screen = new Rect();
+                    root.getBoundsInScreen(screen);
+                    showOverlay(topApp, view.placement, null, screen, null);
+                } else showOverlay(topApp, view.placement);
             } else if (REDNOTE.equals(topApp)) {
                 if (isRedNoteLandscapePlayer(root)) {
                     Rect screen = new Rect();
@@ -917,17 +947,33 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         return false;
     }
 
+    private void showReplyAttachment(String app, RedditReplyWindow.Attachment attachment) {
+        // Leave the comment's actions unobstructed. The existing feed placement
+        // is used only when it lands on the menu's selected image header.
+        WindowManager.LayoutParams placementParams = new WindowManager.LayoutParams();
+        OverlaySettings.place(placementParams, this, settings, OverlayPlacement.REDDIT_FEED);
+        if (!attachment.covers(placementParams.y, placementParams.y + placementParams.height)) {
+            hideOverlay();
+            return;
+        }
+        showOverlay(app, OverlayPlacement.REDDIT_FEED);
+        if (overlay != null) replyAttachment = attachment;
+    }
+
     private void showOverlay(String app, OverlayPlacement newPlacement) {
         showOverlay(app, newPlacement, null, null, null);
     }
 
     private void showOverlay(String app, OverlayPlacement newPlacement, Rect videoBounds,
                              Rect screenBounds, Rect rightControlBounds) {
+        replyAttachment = null;
         // A display rotation can leave the old overlay surface visible to WindowManager
         // but empty on screen. Give portrait and landscape their own fresh view surface.
         if (overlay != null && app.equals(sourceApp) && newPlacement != placement &&
             ((TIKTOK.equals(app) && (newPlacement == OverlayPlacement.TIKTOK ||
                 newPlacement == OverlayPlacement.TIKTOK_LANDSCAPE)) ||
+             SourceControlCatalog.landscape(app, newPlacement) ||
+             SourceControlCatalog.landscape(app, placement) ||
              (REDNOTE.equals(app) && (newPlacement == OverlayPlacement.REDNOTE_VIDEO ||
                 newPlacement == OverlayPlacement.REDNOTE_LANDSCAPE)))) {
             if (TIKTOK.equals(app)) tikTokPortraitRestoreUntil = newPlacement == OverlayPlacement.TIKTOK ?
@@ -1018,6 +1064,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                 settings.get(placement.height), getWindows());
         }
         if ((placement == OverlayPlacement.TIKTOK_LANDSCAPE ||
+            SourceControlCatalog.landscape(sourceApp, placement) ||
             placement == OverlayPlacement.REDNOTE_LANDSCAPE) && tiktokScreenBounds != null &&
             !tiktokScreenBounds.isEmpty())
             OverlaySettings.placeLandscapeVideo(params, this, settings, placement, tiktokVideoBounds,
@@ -1055,6 +1102,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
 
     private void hideOverlay() {
         pressPending = false;
+        replyAttachment = null;
         if (overlay == null) return;
         windowManager.removeView(overlay);
         overlay = null;
@@ -1101,8 +1149,8 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         return best == null ? playerBounds : best;
     }
 
-    private AccessibilityNodeInfo findTikTokCurrentFeedItem(AccessibilityNodeInfo root) {
-        AccessibilityNodeInfo pager = findNodeById(root, ":id/viewpager");
+    private AccessibilityNodeInfo findTikTokCurrentFeedItem(AccessibilityNodeInfo root,
+                                                            AccessibilityNodeInfo pager) {
         if (pager == null) return root;
         if (overlay == null) return null;
         java.util.ArrayList<AccessibilityNodeInfo> posts = new java.util.ArrayList<>();
@@ -1256,15 +1304,16 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         if (collecting || pressPending || view != overlay) return;
         // Let the button commit its pressed frame before any Accessibility IPC.
         long pressed = CaptureFlow.now();
+        RedditReplyWindow.Attachment pressedReply = replyAttachment;
         pressPending = true;
         view.postOnAnimation(() -> handler.post(() -> {
             pressPending = false;
             if (!collecting && view == overlay && CaptureFlow.now() - pressed < 500)
-                startCapture(pressed);
+                startCapture(pressed, pressedReply);
         }));
     }
 
-    private void startCapture(long pressed) {
+    private void startCapture(long pressed, RedditReplyWindow.Attachment pressedReply) {
         long started = System.nanoTime();
         captureGeneration++;
         AccessibilityNodeInfo root = getRootInActiveWindow();
@@ -1288,10 +1337,29 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         }
         Log.d("MediaDownloader", "Overlay tapped; source=" + sourceApp);
         try {
-            if (TIKTOK.equals(sourceApp)) openTikTok(root, started, pressed);
-            else if (INSTAGRAM.equals(sourceApp)) openInstagram(root, started, pressed);
-            else if (REDNOTE.equals(sourceApp)) openRedNote(root, started, pressed);
-            else openRegistered(root, started, pressed);
+            if (pressedReply != null || replyAttachment != null) {
+                if (pressedReply == null || !pressedReply.matches(replyAttachment) ||
+                    !PublicSource.REDDIT.packageName.equals(sourceApp) ||
+                    !pressedReply.matches(RedditReplyWindow.inspect(root, SourceControlCatalog.profile(sourceApp)))) {
+                    scheduleVisibilityCheck(0);
+                    return;
+                }
+                Rect button = ControlWindow.overlayBounds(overlay);
+                if (!pressedReply.covers(button.top, button.bottom)) {
+                    hideOverlay();
+                    return;
+                }
+                ApplicationRegistry.Choice choice = applications.shipped(sourceApp, OverlayPlacement.REDDIT_FEED.name());
+                begin(root, choice, choice.profile.flow().route, MediaLinks.key(pressedReply.url), "", pressed);
+                capture.submitAttachment(pressedReply.url, root.getWindowId());
+                return;
+            }
+            switch (SourceControlCatalog.adapter(sourceApp)) {
+                case VERTICAL_PAGER: openTikTok(root, started, pressed); break;
+                case STORY_AND_REELS: openInstagram(root, started, pressed); break;
+                case NOTE: openRedNote(root, started, pressed); break;
+                default: openRegistered(root, started, pressed);
+            }
         } catch (RuntimeException error) {
             Log.w("MediaDownloader", "Source unavailable " + error.getClass().getSimpleName());
             if (capture != null) capture.fail("window_unavailable");
@@ -1303,21 +1371,33 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         Toast.makeText(this, text, Toast.LENGTH_LONG).show();
     }
 
-    private void begin(AccessibilityNodeInfo root, String screen, MediaLinks.Resolver resolver,
-                       ControlRoute route, String key, String evidence, long pressed, int revision) {
-        collecting = true;
-        selected = new Selection();
-        ControlRequest.Definition definition = new ControlRequest.Definition(sourceApp, screen, resolver,
-            route.destination());
+    private void begin(AccessibilityNodeInfo root, ApplicationRegistry.Choice choice,
+                       ControlRoute route, String key, String evidence, long pressed) {
+        if (!applications.current(choice) || !sourceApp.equals(choice.profile.app) ||
+            !sourceApp.equals(ControlWindow.string(root.getPackageName())))
+            throw new IllegalStateException("Source changed before selection");
+        ApplicationProfile.Flow flow = choice.profile.flow();
+        // A portable resolver is a hint. The validated payload chooses the
+        // available provider. Shipped policies retain their provider checks.
+        ControlRequest.Definition definition = new ControlRequest.Definition(sourceApp, choice.workflow(),
+            choice.shipped == null ? null : flow.resolver, route.destination(), choice.identity());
         ControlRequest request = new ControlRequest(definition, key, root.getWindowId(), pressed);
-        capture = new CaptureFlow(this, overlay, request, route, revision);
-        capture.evidence = evidence;
+        selected = new Selection();
+        selected.scrollAtAction = sourceScrollVersion;
+        selected.choice = choice;
+        if (choice.shipped != null) selected.screen = choice.shipped.selector;
+        capture = new CaptureFlow(this, overlay, request, route, choice.revision());
+        capture.pin = choice;
+        capture.story = flow.screen == ApplicationProfile.Screen.STORY;
+        capture.evidence = choice.identity() == SourceControlCatalog.Identity.ONE_FRESH_STORY ? "" : evidence;
+        collecting = true;
     }
 
     private void openTikTok(AccessibilityNodeInfo root, long started, long pressed) {
         boolean landscape = isLandscape(root);
         AccessibilityNodeInfo story = !landscape ? findTikTokStoryViewer(root) : null;
-        AccessibilityNodeInfo scope = landscape || story != null ? root : findTikTokCurrentFeedItem(root);
+        AccessibilityNodeInfo pager = findNodeById(root, ":id/viewpager");
+        AccessibilityNodeInfo scope = landscape || story != null ? root : findTikTokCurrentFeedItem(root, pager);
         if (scope == null || landscape && findTikTokVideoBounds(root) == null) {
             message("Show one video or photo under the button");
             return;
@@ -1327,33 +1407,12 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             TikTokFeedPostIdentity.visibleCreatorCaption(scope);
         ShareControlPolicy.Screen screen = story != null ? ShareControlPolicy.Screen.TIKTOK_STORY :
             ShareControlPolicy.Screen.TIKTOK_POST;
-        // A Story tab can advance naturally. Check its viewer only before Share,
-        // then accept one fresh link without a second copy or a movement check.
-        begin(root, landscape ? "TIKTOK_PLAYER" : screen.name(), MediaLinks.Resolver.TIKTOK,
-            ControlRoute.SHARE_COPY, story != null ? "" : MediaLinks.selectedKey(clue),
-            story != null ? "" : clue, pressed, 0);
-        capture.story = story != null;
-        selected.screen = screen;
-        selected.clue = clue;
-        selected.pager = findNodeById(root, ":id/viewpager") != null;
-        if (!capture.story && (selected.pager || landscape)) selected.epoch = tiktokFeedMotion.checkpoint();
+        ApplicationRegistry.Choice choice = applications.shipped(sourceApp, landscape ? "TIKTOK_PLAYER" : screen.name());
+        begin(root, choice, choice.profile.flow().route, MediaLinks.selectedKey(clue), clue, pressed);
         LiveControl control = target(root, scope, Step.SHARE, landscape || capture.story,
             !landscape && !capture.story, started,
-            () -> landscape ? LiveControl.unique(root, n -> named(n, Step.SHARE)) :
-                semantic(scope, screen),
-            (current, node) -> {
-                if (landscape) return isLandscape(current) && findTikTokVideoBounds(current) != null &&
-                    (clue.isEmpty() || clue.equals(TikTokFeedPostIdentity.playerClue(
-                        findNodeById(current, ":id/player_view")))) && !captureMoved();
-                AccessibilityNodeInfo viewer = findTikTokStoryViewer(current);
-                if (capture.story) return viewer != null &&
-                    (clue.isEmpty() || clue.equals(tikTokStoryVisibleAccount(viewer)));
-                if (viewer != null || selected.pager != (findNodeById(current, ":id/viewpager") != null))
-                    return false;
-                AccessibilityNodeInfo live = findTikTokCurrentFeedItem(current);
-                return live != null && containsNode(live, node) && !captureMoved() &&
-                    (clue.isEmpty() || clue.equals(TikTokFeedPostIdentity.visibleCreatorCaption(live)));
-            });
+            () -> landscape ? LiveControl.unique(root, n -> named(n, Step.SHARE)) : semantic(scope, screen),
+            (current, node) -> containsNode(scope, node));
         activate(control, Step.SHARE);
     }
 
@@ -1366,14 +1425,13 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             reel ? ShareControlPolicy.Screen.INSTAGRAM_REEL : ShareControlPolicy.Screen.INSTAGRAM_FEED;
         InstagramReelView.Evidence item = reel ? InstagramReelPostIdentity.read(root) : null;
         String clue = item == null ? "" : item.clue();
-        begin(root, screen.name(), MediaLinks.Resolver.INSTAGRAM, ControlRoute.SHARE_COPY,
-            item == null ? "" : item.key(), clue, pressed, 0);
+        ApplicationRegistry.Choice choice = applications.shipped(sourceApp, screen.name());
+        begin(root, choice, choice.profile.flow().route, item == null ? "" : item.key(), clue, pressed);
         if (!capture.request.active()) { capture.fail(capture.request.failure()); return; }
-        selected.screen = screen;
         selected.account = account;
         selected.clue = clue;
         selected.reel = reel;
-        if (account == null) selected.epoch = reel ?
+        if (account == null) selected.instagramEpoch = reel ?
             instagramPostMotion.reelCheckpoint() : instagramPostMotion.homeCheckpoint();
         instagramShare(root, started, "");
     }
@@ -1393,7 +1451,6 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                 if (share != null) {
                     selected.clue = InstagramFeedPostIdentity.visiblePostKey(root, share);
                     capture.evidence = !revealed.isEmpty() ? revealed : selected.clue;
-                    if (revealed.isEmpty()) capture.album = visibleInstagramAlbumItemsAtButton(root);
                 }
                 return share;
             }
@@ -1402,16 +1459,16 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         }, (current, node) -> {
             if (selected.account != null) return selected.account.equals(
                 instagramStoryAccount(findInstagramStoryHeader(current)));
-            if (selected.reel != isInstagramReelViewer(current) || captureMoved()) return false;
+            if (selected.reel != isInstagramReelViewer(current) || instagramMoved()) return false;
             if (selected.reel) return InstagramReelPostIdentity.read(current).matches(selected.clue);
-            AccessibilityNodeInfo liveShare = revealed.isEmpty() ? findShare(current, false) :
+            AccessibilityNodeInfo liveShare = revealed.isEmpty() ? findShare(current, false, capture) :
                 findRevealedInstagramShare(current, revealedGroup(current, revealed));
             return node.equals(liveShare) && (selected.clue.isEmpty() ||
                 selected.clue.equals(InstagramFeedPostIdentity.visiblePostKey(current, liveShare)));
         });
         if (control.locate()) capture.dispatch(control, Step.SHARE);
         else if (!feed || !revealed.isEmpty() || !"missing_control".equals(control.failure()) ||
-            captureMoved() || !scrollInstagramFeedForShare(root)) capture.fail(control.failure());
+            instagramMoved() || !scrollInstagramFeedForShare(root)) capture.fail(control.failure());
     }
 
     private void openRedNote(AccessibilityNodeInfo root, long started, long pressed) {
@@ -1430,21 +1487,17 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             return;
         }
         boolean overflow = !landscape && !photo && named(findNodeById(root, ":id/moreOperateIV"), Step.MORE);
-        begin(root, screen, MediaLinks.Resolver.REDNOTE,
+        begin(root, applications.shipped(sourceApp, screen),
             photo ? ControlRoute.AUTO : overflow ? ControlRoute.MORE_COPY : ControlRoute.SHARE_COPY,
-            MediaLinks.selectedKey(clue), clue, pressed, 0);
-        selected.screen = ShareControlPolicy.Screen.REDNOTE_POST;
-        selected.epoch = redNotePostMotion.checkpoint();
+            MediaLinks.selectedKey(clue), clue, pressed);
         selected.clue = clue;
-        if (detail || feed) selected.red = new RedNotePostReturn.Target(feed, clue);
         if (zoom) {
             selected.zoomPhoto = true;
             selected.detailWindow = root.getWindowId();
             if (!detail || clue.isEmpty()) { capture.fail("ambiguous_target"); return; }
             LiveControl collapse = new LiveControl(this, overlay, capture.request, root, root, Step.REVEAL,
                 capture.workflow, false, false, started, () -> RedNotePhotoLayer.zoom(root),
-                RedNotePhotoLayer::zoomButton, (current, node) -> !captureMoved() &&
-                    RedNotePhotoLayer.sameDetail(current, clue) && node.equals(RedNotePhotoLayer.zoom(current)));
+                RedNotePhotoLayer::zoomButton, (current, node) -> node.equals(RedNotePhotoLayer.zoom(current)));
             if (!collapse.locate()) { capture.fail(collapse.failure()); return; }
             if (capture.dispatch(collapse, Step.REVEAL)) capture.after(280, () -> awaitRedNoteReveal(0));
             return;
@@ -1460,19 +1513,9 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         LiveControl control = target(root, root, role, true, false, started,
             () -> useMore || player ? LiveControl.unique(root, n -> named(n, role)) :
                 semantic(root, ShareControlPolicy.Screen.REDNOTE_POST),
-            (current, node) -> {
-                if (player) return isRedNoteLandscapePlayer(current) && !captureMoved();
-                if (captureMoved() || RedNotePhotoLayer.covering(current)) return false;
-                if (selected.zoomPhoto && (current.getWindowId() != selected.detailWindow ||
-                    RedNotePhotoLayer.embedded(current) == null)) return false;
-                if (selected.red == null) return find(current, "Say something") != null;
-                if (selected.red.videoFeed !=
-                    (findNodeById(current, ":id/matrix_video_feed_note_detail_list") != null))
-                    return false;
-                String live = selected.red.videoFeed ? RedNotePostIdentity.visibleVideoCreatorCaption(current)
-                    : RedNotePostIdentity.visibleTitleAndAccount(current);
-                return selected.clue.isEmpty() || selected.clue.equals(live);
-            });
+            (current, node) -> player || !RedNotePhotoLayer.covering(current) &&
+                (!selected.zoomPhoto || current.getWindowId() == selected.detailWindow &&
+                    RedNotePhotoLayer.embedded(current) != null));
         activate(control, role);
     }
 
@@ -1487,26 +1530,25 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         LiveControl reveal = new LiveControl(this, overlay, capture.request, root, root, Step.REVEAL,
             capture.workflow, false, false, started, () -> findNodeById(root, id),
             n -> ControlWindow.resource(n).equals(REDNOTE + id),
-            (current, node) -> isRedNoteFullScreenPhoto(current) && !captureMoved() &&
-                node.equals(findNodeById(current, id)));
+            (current, node) -> node.equals(findNodeById(current, id)));
         if (!reveal.locate()) { capture.fail(reveal.failure()); return; }
         if (capture.dispatch(reveal, Step.REVEAL)) capture.after(280, () -> awaitRedNoteReveal(0));
     }
 
     private void awaitRedNoteReveal(int attempt) {
         AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root == null || !REDNOTE.equals(ControlWindow.string(root.getPackageName())) || captureMoved()) {
+        if (root != null && !REDNOTE.equals(ControlWindow.string(root.getPackageName()))) {
             capture.fail("media_changed");
             return;
         }
         long started = System.nanoTime();
         if (selected.zoomPhoto) {
-            if (root.getWindowId() != selected.detailWindow ||
-                !RedNotePhotoLayer.sameDetail(root, selected.clue)) {
-                capture.fail("media_changed");
+            // Wait only for an actionable detail control, not for its title to return.
+            if (root != null && root.getWindowId() != selected.detailWindow) {
+                capture.fail("unexpected_window");
                 return;
             }
-            if (RedNotePhotoLayer.embedded(root) != null) {
+            if (root != null && RedNotePhotoLayer.embedded(root) != null) {
                 redNoteAction(root, started, false);
                 return;
             }
@@ -1514,10 +1556,10 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             else capture.fail("missing_control");
             return;
         }
+        if (root == null) { capture.fail("media_changed"); return; }
         if (selected.searchPhoto && findNodeById(root, ":id/tv_view_note") == null &&
             findNodeById(root, ":id/noteDetailRoot") != null && find(root, "Say something") != null) {
             selected.clue = RedNotePostIdentity.visibleTitleAndAccount(root);
-            selected.red = new RedNotePostReturn.Target(false, selected.clue);
             selected.detailWindow = root.getWindowId();
             redNoteAction(root, started, false);
             return;
@@ -1534,7 +1576,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     private void redNotePhotoShare(AccessibilityNodeInfo root, long started) {
         LiveControl control = target(root, root, Step.SHARE, true, false, started,
             () -> LiveControl.unique(root, n -> named(n, Step.SHARE)),
-            (active, node) -> isRedNoteFullScreenPhoto(active) && !captureMoved());
+            (active, node) -> node.equals(findNodeById(active, ":id/section_share")));
         activate(control, Step.SHARE);
     }
 
@@ -1549,40 +1591,129 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         List<ApplicationRegistry.Choice> choices = applications.choices(sourceApp);
         long select = System.nanoTime();
         RegisteredPost.Inspection inspection = new RegisteredPost.Inspection(root);
-        RegisteredPost post = RegisteredPost.select(inspection, overlay, choices);
+        RegisteredPost post = RegisteredPost.encounter(inspection, overlay, choices, applications, sourceApp);
         Log.i("MediaDownloader", "Registry source=" + sourceApp + " profileUs=" +
             ((select - lookup) / 1000L) + " reads=" + (applications.reads() - previousReads) +
             " selectUs=" + ((System.nanoTime() - select) / 1000L) +
-            " mediaDiscovery=" + inspection.scanned + " mediaVisits=" + inspection.visits);
+            " mediaDiscovery=" + inspection.scanned + " mediaVisits=" + inspection.visits +
+            " indexedMedia=" + inspection.indexed + " markerNodes=" + inspection.markerNodes +
+            " markerQueries=" + inspection.markerQueries + " revision=" +
+            (post == null ? 0 : post.evidence.choice.revision()));
         if (post == null) {
-            String reason = choices.isEmpty() ? "unavailable" : "ambiguous_target";
+            String reason = !inspection.issue.isEmpty() ? inspection.issue :
+                applications.recognizes(sourceApp) ? "ambiguous_target" : "unavailable";
             String event = "source=" + sourceApp + " screen=UNKNOWN result=" + reason +
                 " elapsedMs=" + (CaptureFlow.now() - pressed) + " actions=0 checks=0";
             Log.i("MediaDownloader", "Capture " + event);
             DiagnosticsStore.record(this, "capture.stop", event);
             applications.unresolved(sourceApp, reason);
-            message(choices.isEmpty() ? "Check this app in Settings > Applications." :
+            message("excluded".equals(reason) ? "Discovery is off for this screen." :
+                "unavailable".equals(reason) ? "Check this app in Settings > Applications." :
                 "Show one item or align the arrow with its photo or video.");
             return;
         }
         RegisteredPost.Evidence item = post.evidence;
-        ApplicationProfile profile = item.choice.profile;
-        ApplicationProfile.Flow flow = profile.flow();
-        begin(root, flow.screen.name(), flow.resolver, flow.route, item.expected, item.expected,
-            pressed, profile.revision);
+        ApplicationProfile.Flow flow = item.choice.profile.flow();
+        GenericControlResolver.Proof proof = item.proof;
+        ControlRoute route = proof == null ? flow.route : proof.route;
+        String identity = proof == null ? item.expected : item.clue;
+        begin(root, item.choice, route, item.expected, identity, pressed);
         selected.registered = item;
-        capture.story = flow.screen == ApplicationProfile.Screen.STORY;
-        if (item.clue.isEmpty()) { capture.fail("unidentified_media"); return; }
-        Step first = flow.route.first();
-        if (flow.route == ControlRoute.AUTO && post.lacksShare()) first = Step.MORE;
-        final Step role = first;
-        LiveControl control = target(root, post.scope, role,
-            flow.fixed() && !item.expected.isEmpty(), flow.anchored() && !item.expected.isEmpty(),
-            started, () -> post.find(role), (current, node) -> {
-                RegisteredPost live = RegisteredPost.select(current, overlay, item.choice);
-                return live != null && item.same(live.evidence) && RegisteredPost.contains(live.scope, node);
-            });
-        activate(control, role);
+        if (proof != null) {
+            if (PublicSource.REDDIT.packageName.equals(sourceApp) && item.choice.shipped != null)
+                capture.redditSelection = RedditPostWindow.selected(post.scope);
+            capture.album = proof.count;
+            capture.allowShareVia = proof.layout.allowShareVia;
+            capture.rotatingMenu = proof.layout.rotatingMenu;
+        } else if (item.clue.isEmpty()) { capture.fail("unidentified_media"); return; }
+        registeredControl(root, post, started, route.first(), true);
+    }
+
+
+    private void registeredControl(AccessibilityNodeInfo root, RegisteredPost post, long started,
+                                   Step role, boolean allowAlternative) {
+        RegisteredPost.Evidence item = post.evidence;
+        ApplicationProfile.Flow flow = item.choice.profile.flow();
+        boolean reusable = !capture.evidence.isEmpty() && selected.reveals == 0 &&
+            (item.proof == null || role == Step.SHARE);
+        ControlTargeting.Method method = flow.targeting(role);
+        LiveControl control = new LiveControl(this, overlay, capture.request, root, post.scope, role,
+            capture.workflow, reusable && method == ControlTargeting.Method.STATIC,
+            reusable && method == ControlTargeting.Method.ANCHORED, flow.selector(role).method == null,
+            started, () -> post.find(role), node -> post.matches(node, role),
+            // Verify the action in the selected scope without selecting the post again.
+            (current, node) -> captureAllowed(capture.request) && post.scope.refresh() &&
+                post.uniqueAction(node, role) && post.dispatchable(node, role));
+        if (control.locate()) {
+            // Never promote coordinates from a transient keyboard layout.
+            if (control.keyboardVisible()) capture.evidence = "";
+            capture.dispatch(control, role);
+            return;
+        }
+        if (item.proof != null || !"missing_control".equals(control.failure()) || !post.lacks(role)) {
+            capture.fail(control.failure());
+            return;
+        }
+        Step other = role == Step.SHARE ? Step.MORE : Step.SHARE;
+        if (allowAlternative && !post.lacks(other)) {
+            // No attempt was dispatched. The other role must be unique within
+            // this same owner and pass the same live validation.
+            capture.route = ControlRoute.AUTO;
+            registeredControl(root, post, started, other, false);
+            return;
+        }
+        if (item.expected.isEmpty() || capture.story || !captureAllowed(capture.request)) {
+            capture.fail("missing_control");
+            return;
+        }
+        boolean feed = flow.ownership == ApplicationProfile.Ownership.ROW ||
+            flow.screen == ApplicationProfile.Screen.FEED;
+        if (feed && selected.reveals < RegisteredNavigation.MAX_SCROLLS) {
+            selected.feedReveal = true;
+            if (RegisteredNavigation.scroll(this, overlay, root, post, capture, handler,
+                    () -> afterRegisteredReveal(0))) {
+                selected.reveals++;
+                return;
+            }
+        } else if (!feed && selected.reveals == 0) {
+            boolean exit = flow.screen == ApplicationProfile.Screen.PLAYER;
+            LiveControl.Identity toggle = n -> RegisteredNavigation.playerToggle(n, exit);
+            LiveControl reveal = new LiveControl(this, overlay, capture.request, root, post.scope, Step.REVEAL,
+                capture.workflow, false, false, System.nanoTime(), () -> LiveControl.unique(post.scope, toggle),
+                toggle, (active, node) -> captureAllowed(capture.request) && post.scope.refresh() &&
+                    node.equals(LiveControl.unique(post.scope, toggle)) &&
+                    post.lacks(Step.SHARE) && post.lacks(Step.MORE));
+            if (reveal.locate()) {
+                selected.reveals++;
+                if (capture.dispatch(reveal, Step.REVEAL)) capture.after(270, () -> afterRegisteredReveal(0));
+                return;
+            }
+        }
+        capture.fail("missing_control");
+    }
+
+    private void afterRegisteredReveal(int wait) {
+        if (!captureAllowed(capture.request)) { capture.fail("cancelled"); return; }
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null || root.getWindowId() != capture.request.originWindow) {
+            capture.fail("unexpected_window");
+            return;
+        }
+        RegisteredPost.Evidence original = selected.registered;
+        RegisteredPost live = RegisteredPost.reacquire(root, original, selected.feedReveal);
+        if (live == null) { capture.fail("media_changed"); return; }
+        if (!selected.feedReveal) {
+            boolean wasPlayer = original.choice.profile.flow().screen == ApplicationProfile.Screen.PLAYER;
+            boolean player = new RegisteredPost.Inspection(root).fullscreen(live.selectedMedia,
+                ControlWindow.string(live.selectedMedia.getClassName()).endsWith("VideoView"));
+            if (player == wasPlayer) {
+                if (wait < 2) capture.after(180, () -> afterRegisteredReveal(wait + 1));
+                else capture.fail("changed_before_action");
+                return;
+            }
+        }
+        selected.registered = live.evidence;
+        registeredControl(root, live, System.nanoTime(), capture.route.first(), true);
     }
 
     private LiveControl target(AccessibilityNodeInfo root, AccessibilityNodeInfo scope, Step role,
@@ -1651,7 +1782,8 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     boolean captureAllowed(ControlRequest request) {
         return collecting && capture != null && capture.request == request && overlay != null &&
             overlayParams != null && request.source.app.equals(sourceApp) && isSourcePackage(sourceApp) &&
-            android.provider.Settings.canDrawOverlays(this);
+            android.provider.Settings.canDrawOverlays(this) &&
+            selected != null && applications.current(capture.pin);
     }
 
     boolean isCaptureOverlay(AccessibilityNodeInfo root) {
@@ -1661,17 +1793,63 @@ public class OverlayAccessibilityService extends AccessibilityService implements
 
     boolean matchesMenuControl(AccessibilityNodeInfo node, Step role, boolean chooser) {
         if (selected != null && selected.registered != null)
-            return RegisteredPost.matches(selected.registered.choice.profile.flow(), node, role, chooser);
+            return GenericControlResolver.matches(selected.registered.choice, role, node, true, chooser);
         return LiveControl.named(node, role, chooser);
     }
 
-    boolean captureMoved() {
-        if (selected == null || selected.epoch < 0) return false;
-        if (TIKTOK.equals(sourceApp)) return !capture.story && tiktokFeedMotion.movedSince(selected.epoch);
-        if (INSTAGRAM.equals(sourceApp)) return selected.reel ?
-            instagramPostMotion.reelMovedSince(selected.epoch) :
-            instagramPostMotion.homeMovedSince(selected.epoch);
-        return REDNOTE.equals(sourceApp) && redNotePostMotion.movedSince(selected.epoch);
+
+    boolean instagramMoved() {
+        return selected != null && selected.instagramEpoch >= 0 &&
+            (selected.reel ? instagramPostMotion.reelMovedSince(selected.instagramEpoch)
+                : instagramPostMotion.homeMovedSince(selected.instagramEpoch));
+    }
+
+    // Observe a relevant change once while the original window is still accessible.
+    // A content event alone (e.g. a changing counter) is not proof of a new item.
+    private void observeInstagramChange(AccessibilityEvent event) {
+        if (selected == null || selected.observedSourceChange || selected.registered != null ||
+            selected.clue.isEmpty() || capture.story || capture.request.step() != Step.SHARE ||
+            event.getWindowId() != capture.request.originWindow ||
+            (event.getContentChangeTypes() & (AccessibilityEvent.CONTENT_CHANGE_TYPE_TEXT |
+                AccessibilityEvent.CONTENT_CHANGE_TYPE_CONTENT_DESCRIPTION |
+                AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE)) == 0) return;
+        selected.observedSourceChange = true;
+        try {
+            AccessibilityNodeInfo post = getRootInActiveWindow();
+            if (post != null && post.getWindowId() == event.getWindowId() &&
+                sourceApp.equals(ControlWindow.string(post.getPackageName())))
+                selected.selectionConflict = !sameInstagramItem(post);
+        } catch (RuntimeException unavailable) {
+            // The dialog can replace the source during this optional observation.
+        }
+    }
+
+    boolean instagramBeforeCopy(CaptureFlow session, AccessibilityNodeInfo menu) {
+        if (session != capture || !captureAllowed(session.request) || instagramMoved() ||
+                selected.selectionConflict) return false;
+        selected.scrollAtAction = sourceScrollVersion;
+        if (selected.registered != null || session.story || selected.clue.isEmpty()) return true;
+        int origin = session.request.originWindow;
+        if (menu.getWindowId() == origin) return sameInstagramItem(menu);
+        for (AccessibilityWindowInfo window : getWindows()) {
+            if (window.getId() != origin || window.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+            AccessibilityNodeInfo post = window.getRoot();
+            if (post != null && sourceApp.equals(ControlWindow.string(post.getPackageName())))
+                return sameInstagramItem(post);
+            break;
+        }
+        return true;
+    }
+
+    private boolean sameInstagramItem(AccessibilityNodeInfo post) {
+        if (selected.reel != isInstagramReelViewer(post)) return true;
+        String visible;
+        if (selected.reel) {
+            InstagramReelView.Evidence reel = InstagramReelPostIdentity.read(post);
+            if (MediaLinks.AMBIGUOUS.equals(reel.key())) return false;
+            visible = reel.clue();
+        } else visible = InstagramFeedPostIdentity.visiblePostKey(post, findShare(post, false));
+        return visible.isEmpty() || !InstagramPostMotionGuard.changedVisiblePost(selected.clue, visible);
     }
 
     void clipboardFocus(boolean focus) {
@@ -1683,88 +1861,57 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         if (focus) overlay.requestFocus();
     }
 
-    String confirmPayload(String link) throws Exception {
-        if (captureMoved()) throw new Exception();
-        if (selected.account != null) {
-            String canonical = InstagramStoryCurrent.canonical(selected.account, link);
-            if (selected.firstStory == null) {
-                selected.firstStory = canonical;
-                capture.confirm(() -> confirmInstagramStory(0));
+
+    /** No UI access. Use only the selection from this request and its fresh payload. */
+    String validatePayload(CaptureFlow session, String link) {
+        if (session != capture || selected == null) return null;
+        if (session.request.source.identity == SourceControlCatalog.Identity.ACCOUNT_STORY) {
+            try {
+                String canonical = InstagramStoryCurrent.canonical(selected.account, link);
+                session.evidence = MediaLinks.key(canonical);
+                return canonical;
+            } catch (java.io.IOException | IllegalArgumentException invalid) {
                 return null;
             }
-            if (!InstagramStoryCurrent.sameStory(selected.firstStory, canonical)) throw new Exception();
-            capture.evidence = MediaLinks.key(canonical);
-            return canonical;
         }
-        if (TIKTOK.equals(sourceApp) && !capture.story && !selected.clue.isEmpty() &&
-            TikTokFeedMotionGuard.changedVisiblePost(selected.clue, visibleTikTokFeedPostKeyInWindows()))
-            throw new Exception();
-        if (INSTAGRAM.equals(sourceApp) && !selected.clue.isEmpty()) {
-            String current = visibleInstagramPostKeyInWindows();
-            // An open modal can hide the underlying item from Accessibility.
-            // Only close the exact Copy sheet once. Validate again after it
-            // exits, without accepting a missing or changed media clue.
-            if (current.isEmpty()) {
-                if (capture.dismissOwnedSheet()) {
-                    capture.sourceSheetClosing();
-                    return null;
-                }
-                // The viewer can still be rebuilding after Close. Wait only
-                // for missing evidence, never for a conflicting item to change.
-                if (capture.awaitingSourceReturn()) return null;
-            }
-            if (InstagramPostMotionGuard.changedVisiblePost(selected.clue, current)) throw new Exception();
+        RegisteredPost.Evidence item = selected.registered;
+        if (item == null) return link;
+        if (item.proof == null) {
+            if (item.expected.isEmpty() && MediaLinks.resolver(link) == MediaLinks.Resolver.SHARED_IMAGE)
+                return null;
+            return link;
         }
-        if (selected.red != null) {
-            RedNotePostReturn result = RedNotePostReturn.check(getWindows(),
-                selected.redClosed ? getRootInActiveWindow() : null, selected.red, selected.redClosed);
-            if (result == RedNotePostReturn.CLOSED) {
-                selected.redClosed = true;
-                capture.sourceSheetClosing();
-            }
-            if (result == RedNotePostReturn.CLOSED || result == RedNotePostReturn.WAIT) return null;
-            if (result == RedNotePostReturn.CHANGED) throw new Exception();
-            if (result == RedNotePostReturn.RETURNED_WITHOUT_CLUE) capture.evidence = "";
-        }
-        return link;
+        String clean = item.choice.controls.links.validate(item.choice.workflow(), link);
+        if ((clean == null || clean.isEmpty()) && PublicSource.REDDIT.packageName.equals(session.request.source.app) &&
+            RedditReplyShare.previewOnly(link)) session.fail("reply_preview");
+        return clean;
     }
 
-    private void confirmInstagramStory(int attempts) {
-        if (attempts > 12) { capture.fail("timeout"); return; }
-        if (capture.dismissOwnedSheet() || dismissClipboardPreview()) {
-            capture.after(210, () -> confirmInstagramStory(attempts + 1));
-            return;
+    void transitioned(CaptureFlow session) {
+        if (capture == session) applications.transitioned(selected.choice, session);
+    }
+
+    void unresolvedPayload(CaptureFlow session) {
+        if (capture == session && selected.registered != null) {
+            RegisteredPost.Evidence item = selected.registered;
+            applications.confirmedPayload(item.choice, session, null, item.mediaId, item.ownerId);
         }
-        long started = System.nanoTime();
-        AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root == null || !INSTAGRAM.equals(ControlWindow.string(root.getPackageName())) ||
-            !selected.account.equals(instagramStoryAccount(findInstagramStoryHeader(root)))) {
-            if (attempts < 3) capture.after(200, () -> confirmInstagramStory(attempts + 1));
-            else capture.fail("media_changed");
-            return;
-        }
-        instagramShare(root, started, "");
     }
 
     boolean validateAcquisition(CaptureFlow session, String link) {
-        if (session != capture || !captureAllowed(session.request) || captureMoved()) return false;
+        if (session != capture || !captureAllowed(session.request)) return false;
         RegisteredPost.Evidence item = selected.registered;
-        if (item == null) return true;
-        if (item.expected.isEmpty()) {
-            if (MediaLinks.resolver(link) == MediaLinks.Resolver.SHARED_IMAGE) return false;
-            RegisteredPost live = RegisteredPost.select(getRootInActiveWindow(), overlay, item.choice);
-            if (live == null || !item.same(live.evidence)) return false;
-        }
-        return applications.bind(item.choice, session, link, item.mediaId, item.ownerId);
+        return applications.confirmedPayload(selected.choice, session, MediaLinks.resolver(link),
+            item == null ? "" : item.mediaId, item == null ? "" : item.ownerId);
     }
 
     void captureEnded(CaptureFlow session, boolean accepted, String reason) {
         if (session != capture) return;
         Selection previous = selected;
-        SetupChecks.capture(this, session, reason);
-        if (previous.registered != null)
-            applications.result(previous.registered.choice, session, accepted, reason);
-        if (accepted && !session.evidence.isEmpty() && previous.screen != null) {
+        boolean current = applications.current(session.pin);
+        if (current) SetupChecks.capture(this, session, reason);
+        applications.result(session.pin, session, accepted, reason);
+        if (current && accepted && !session.evidence.isEmpty() && previous.screen != null) {
             String selector = session.selectors.get(Step.SHARE);
             if (selector != null && !selector.isEmpty())
                 controlProfiles.remember(session.request.source.app, previous.screen, selector);
@@ -1773,8 +1920,10 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         selected = null;
         collecting = false;
         if ("destroyed".equals(reason)) return;
+        boolean nativeTimeout = session.nativeCopyTimedOut(reason);
         if (!accepted && !"active".equals(reason) && !"saved".equals(reason)) {
             switch (reason) {
+                case "reply_preview": message("For the original GIF, open the comment’s ⋯ menu and tap the download arrow."); break;
                 case "media_changed": message("The post changed. Choose the item again."); break;
                 case "resolver_required": message("Link found. A media resolver is required for this source."); break;
                 case "unsupported_url": message("This link needs a different media resolver."); break;
@@ -1785,27 +1934,60 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                 case "missing_control": case "ambiguous_target":
                     message("Show Share on one post or use Android sharing."); break;
                 case "missing_menu_control": case "timeout":
-                    message("Could not confirm the share. Use Android sharing or repair the button."); break;
+                    message(nativeTimeout ? "Copy returned no link. Try sharing the video link from a browser." :
+                        session.missingChannelLink() ? "No new link was copied. Use Share → Media Downloader." :
+                        "Could not confirm the share. Use Android sharing or repair the button."); break;
                 case "unexpected_window": case "cancelled": break;
                 default: message("Could not start the download. Try sharing the post manually.");
             }
         }
         final long serial = ++captureGeneration;
         handler.postDelayed(() -> {
-            if (collecting || serial != captureGeneration || overlay == null) return;
-            if (previous.red == null) session.dismissOwnedSheet();
-            if (previous.zoomPhoto && (accepted || "saved".equals(reason) || "active".equals(reason)))
-                restoreRedNotePhoto(session, previous, serial);
-            if (previous.searchPhoto && previous.detailWindow >= 0 && !previous.clue.isEmpty()) {
-                AccessibilityNodeInfo root = getRootInActiveWindow();
-                if (root != null && root.getWindowId() == previous.detailWindow &&
-                    REDNOTE.equals(ControlWindow.string(root.getPackageName())) &&
-                    findNodeById(root, ":id/noteDetailRoot") != null &&
-                    previous.clue.equals(RedNotePostIdentity.visibleTitleAndAccount(root)))
-                    performGlobalAction(GLOBAL_ACTION_BACK);
+            if (collecting || pressPending || serial != captureGeneration) return;
+            // A late cleanup must never send Back or reopen a photo on the next post.
+            if (sourceScrollVersion != previous.scrollAtAction || !session.request.source.app.equals(sourceApp)) {
+                scheduleVisibilityCheck(0);
+                return;
+            }
+            // A source dialog can hide the player arrow as soon as clipboard
+            // focus returns. Recheck the original window and its Copy tile.
+            if (nativeTimeout) {
+                if (pressPending || !applications.current(session.pin) ||
+                        !android.provider.Settings.canDrawOverlays(this)) return;
+                boolean closed = session.dismissOwnedSheet();
+                Log.i("MediaDownloader", "Copy timeout cleanup arrowVisible=" + (overlay != null) +
+                    " dismissed=" + closed);
+                scheduleVisibilityCheck(0);
+                return;
+            }
+            if (!applications.current(session.pin)) return;
+            boolean closed = session.dismissOwnedSheet();
+            if (closed && (previous.zoomPhoto || previous.searchPhoto)) {
+                handler.postDelayed(() -> {
+                    if (!collecting && !pressPending && serial == captureGeneration &&
+                        sourceScrollVersion == previous.scrollAtAction && applications.current(session.pin) &&
+                        session.request.source.app.equals(sourceApp) && android.provider.Settings.canDrawOverlays(this))
+                        restoreRedNoteView(session, previous, serial, accepted, reason);
+                }, getResources().getInteger(android.R.integer.config_mediumAnimTime));
+            } else if (previous.zoomPhoto || previous.searchPhoto) {
+                restoreRedNoteView(session, previous, serial, accepted, reason);
             }
             scheduleVisibilityCheck(0);
         }, 210);
+    }
+
+    private void restoreRedNoteView(CaptureFlow session, Selection previous, long serial,
+                                    boolean accepted, String reason) {
+        if (previous.zoomPhoto && (accepted || "saved".equals(reason) || "active".equals(reason)))
+            restoreRedNotePhoto(session, previous, serial);
+        if (previous.searchPhoto && previous.detailWindow >= 0 && !previous.clue.isEmpty()) {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root != null && root.getWindowId() == previous.detailWindow &&
+                REDNOTE.equals(ControlWindow.string(root.getPackageName())) &&
+                findNodeById(root, ":id/noteDetailRoot") != null &&
+                previous.clue.equals(RedNotePostIdentity.visibleTitleAndAccount(root)))
+                performGlobalAction(GLOBAL_ACTION_BACK);
+        }
     }
 
     private void restoreRedNotePhoto(CaptureFlow session, Selection previous, long serial) {
@@ -1821,7 +2003,8 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             // Allow for the image and detail animations. This observation is
             // independent of transfer and never retries a gesture.
             handler.postDelayed(() -> {
-                if (collecting || pressPending || serial != captureGeneration || overlay == null) return;
+                if (collecting || pressPending || serial != captureGeneration ||
+                        sourceScrollVersion != previous.scrollAtAction) return;
                 boolean restored = false;
                 try {
                     AccessibilityNodeInfo live = getRootInActiveWindow();
@@ -1839,30 +2022,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     private boolean sameZoomPost(Selection previous, AccessibilityNodeInfo root) {
         return root != null && root.getWindowId() == previous.detailWindow &&
             REDNOTE.equals(ControlWindow.string(root.getPackageName())) &&
-            !redNotePostMotion.movedSince(previous.epoch) && RedNotePhotoLayer.sameDetail(root, previous.clue);
-    }
-
-    private boolean dismissClipboardPreview() {
-        for (AccessibilityWindowInfo window : getWindows()) {
-            AccessibilityNodeInfo root = window.getRoot();
-            if (root == null || !"com.android.systemui".equals(
-                    String.valueOf(root.getPackageName()))) continue;
-            List<AccessibilityNodeInfo> previews = root.findAccessibilityNodeInfosByViewId(
-                "com.android.systemui:id/clipboard_ui");
-            if (previews == null || previews.isEmpty()) continue;
-            List<AccessibilityNodeInfo> dismissButtons = root.findAccessibilityNodeInfosByViewId(
-                "com.android.systemui:id/dismiss_button");
-            if (dismissButtons == null || dismissButtons.size() != 1 ||
-                !dismissButtons.get(0).performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
-                DiagnosticsStore.trace(this, "overlay.clipboard_preview",
-                    "Waiting for system clipboard preview without an actionable dismiss button");
-                return true;
-            }
-            DiagnosticsStore.trace(this, "overlay.clipboard_preview",
-                "Dismissed system clipboard preview before Story confirmation");
-            return true;
-        }
-        return false;
+            RedNotePhotoLayer.sameDetail(root, previous.clue);
     }
 
     private String instagramStoryAccount(AccessibilityNodeInfo header) {
@@ -1900,6 +2060,11 @@ public class OverlayAccessibilityService extends AccessibilityService implements
     }
 
     private AccessibilityNodeInfo findShare(AccessibilityNodeInfo root, boolean openedReel) {
+        return findShare(root, openedReel, null);
+    }
+
+    private AccessibilityNodeInfo findShare(AccessibilityNodeInfo root, boolean openedReel,
+            CaptureFlow beforeShare) {
         java.util.ArrayList<AccessibilityNodeInfo> candidates = new java.util.ArrayList<>();
         collectShare(root, candidates);
         if (candidates.isEmpty()) return null;
@@ -1915,27 +2080,29 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             return null;
         AccessibilityNodeInfo reel = null;
         AccessibilityNodeInfo feed = null;
+        AccessibilityNodeInfo feedMedia = null;
         ShareActionChooser reelActions = new ShareActionChooser();
         ShareActionChooser feedActions = new ShareActionChooser();
         Rect bounds = new Rect();
         for (AccessibilityNodeInfo candidate : candidates) {
             candidate.getBoundsInScreen(bounds);
-            String label = String.valueOf(candidate.getContentDescription());
-            boolean reelRail = openedReel && label.equals("Share") &&
+            boolean reelRail = openedReel && named(candidate, Step.SHARE) &&
                 bounds.centerX() >= screen.left + screen.width() * 4 / 5 &&
                 bounds.centerY() >= screen.top + screen.height() * 3 / 5;
-            boolean feedRow = !openedReel &&
-                (label.startsWith("Send post.") || label.startsWith("Send reel.")) &&
-                feedShareMatchesVisibleMedia(candidate,
+            AccessibilityNodeInfo owner = openedReel ? null :
+                feedMediaForShare(candidate,
                     bounds, mediaGroups, actionRows, buttonX, buttonY, screen);
-            if (InstagramFeedSharePolicy.allowsAction(openedReel, reelRail, feedRow)) {
+            if (InstagramFeedSharePolicy.allowsAction(openedReel, reelRail, owner != null)) {
                 AccessibilityNodeInfo action = clickableAncestor(candidate);
                 if (action == null) continue;
                 if (openedReel) {
                     if (reel == null) reel = candidate;
                     reelActions.offer(action);
                 } else {
-                    if (feed == null) feed = candidate;
+                    if (feed == null) {
+                        feed = candidate;
+                        feedMedia = owner;
+                    }
                     feedActions.offer(action);
                 }
             }
@@ -1943,6 +2110,10 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         // The opposite view's actions may remain in the tree, but cannot win.
         AccessibilityNodeInfo best = openedReel ?
             reelActions.usable() ? reel : null : feedActions.usable() ? feed : null;
+        // Use the exact media already matched to this Share row, even if the
+        // overlay is over its caption. No second screen lookup after Copy.
+        if (beforeShare != null && best != null && feedMedia != null)
+            beforeShare.album = visibleInstagramAlbumItemsInGroup(feedMedia);
         Log.d("MediaDownloader", "Instagram share target=" +
             (best == null ? "none" : openedReel ? "opened-reel" : "feed") +
             " candidates=" + candidates.size());
@@ -2051,7 +2222,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         if (!session.request.arm(Step.REVEAL, CaptureFlow.now(), 3000, 0)) return false;
         int generation = session.generation();
         if (!session.request.dispatchOnce(generation, CaptureFlow.now())) return false;
-        this.selected.epoch = -1;
+        selected.instagramEpoch = -1;
         session.armDeadline();
         if (!dispatchGesture(gesture, new GestureResultCallback() {
             @Override public void onCompleted(android.accessibilityservice.GestureDescription ignored) {
@@ -2080,6 +2251,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             capture.fail("media_changed");
             return;
         }
+        if (count > 1) capture.album = count;
         AccessibilityNodeInfo action = findRevealedInstagramShare(root, group);
         if (action == null) {
             Rect screen = new Rect(), media = new Rect();
@@ -2091,27 +2263,8 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             capture.fail("missing_control");
             return;
         }
-        selected.epoch = instagramPostMotion.homeCheckpoint();
+        selected.instagramEpoch = instagramPostMotion.homeCheckpoint();
         instagramShare(root, started, key, action);
-    }
-
-    private int visibleInstagramAlbumItemsAtButton(AccessibilityNodeInfo root) {
-        if (root == null || overlay == null) return 0;
-        java.util.ArrayList<AccessibilityNodeInfo> groups = new java.util.ArrayList<>();
-        if (!collectInstagramMediaGroups(root, groups)) return 0;
-        int[] button = new int[2];
-        overlay.getLocationOnScreen(button);
-        int x = button[0] + overlay.getWidth() / 2;
-        int y = button[1] + overlay.getHeight() / 2;
-        AccessibilityNodeInfo selected = null;
-        Rect bounds = new Rect();
-        for (AccessibilityNodeInfo group : groups) {
-            group.getBoundsInScreen(bounds);
-            if (!bounds.contains(x, y)) continue;
-            if (selected != null) return 0;
-            selected = group;
-        }
-        return visibleInstagramAlbumItemsInGroup(selected);
     }
 
     private int visibleInstagramAlbumItemsInGroup(AccessibilityNodeInfo media) {
@@ -2158,22 +2311,19 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         Rect share = new Rect();
         int tolerance = OverlaySettings.dp(this, 24);
         for (AccessibilityNodeInfo candidate : candidates) {
-            String label = candidate.getContentDescription() == null ? "" :
-                candidate.getContentDescription().toString();
-            if (!label.startsWith("Send post.") && !label.startsWith("Send reel."))
-                continue;
+            boolean postAction = instagramRowAction(candidate);
+            if (!postAction) continue;
             candidate.getBoundsInScreen(share);
             if (media.width() < share.width() * 2) continue;
-            String id = candidate.getViewIdResourceName();
             boolean matched = InstagramFeedSharePolicy.matchesRevealedMedia(
-                id, share.centerX(), share.top, screen.top, screen.bottom,
+                postAction, share.centerX(), share.top, screen.top, screen.bottom,
                 media.left, media.top, media.right, media.bottom, tolerance);
             if (!matched) {
                 Rect row = new Rect();
                 for (AccessibilityNodeInfo actionRow : actionRows) {
                     actionRow.getBoundsInScreen(row);
                     if (InstagramFeedSharePolicy.matchesRevealedMediaActionRow(
-                            id, share.centerX(), share.top, screen.top, screen.bottom,
+                            postAction, share.centerX(), share.top, screen.top, screen.bottom,
                             media.left, media.top, media.right, media.bottom,
                             row.left, row.top, row.right, row.bottom,
                             nextMediaTop, tolerance)) {
@@ -2201,7 +2351,7 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         return actions.usable() ? selected : null;
     }
 
-    private boolean feedShareMatchesVisibleMedia(AccessibilityNodeInfo shareNode, Rect share,
+    private AccessibilityNodeInfo feedMediaForShare(AccessibilityNodeInfo shareNode, Rect share,
             java.util.List<AccessibilityNodeInfo> mediaGroups,
             java.util.List<AccessibilityNodeInfo> actionRows,
             int buttonX, int buttonY, Rect screen) {
@@ -2209,6 +2359,8 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         int tolerance = OverlaySettings.dp(this, 24);
         int borderSlack = (overlay == null ? 0 : overlay.getWidth() / 2) +
             OverlaySettings.dp(this, 16);
+        boolean postAction = instagramRowAction(shareNode);
+        if (!postAction) return null;
         Rect footer = instagramFeedFooter(shareNode, share, screen, tolerance);
         for (AccessibilityNodeInfo group : mediaGroups) {
             group.getBoundsInScreen(media);
@@ -2216,15 +2368,14 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             if (!InstagramFeedSharePolicy.matchesCurrentColumn(buttonX,
                     share.centerX(), media.left, media.right,
                     screen.width(), borderSlack)) continue;
-            String shareId = shareNode.getViewIdResourceName();
-            if (InstagramFeedSharePolicy.matchesCurrentPost(shareId, share.top,
+            if (InstagramFeedSharePolicy.matchesCurrentPost(postAction, share.top,
                     screen.top, screen.bottom, media.top, media.bottom,
                     buttonY, tolerance))
-                return true;
+                return group;
             if (footer != null && InstagramFeedSharePolicy.matchesCurrentPostFooter(
-                    shareId, share.top, screen.top, screen.bottom, media.top,
+                    postAction, share.top, screen.top, screen.bottom, media.top,
                     media.bottom, buttonY, tolerance, footer.top, footer.bottom))
-                return true;
+                return group;
             int nextMediaTop = screen.bottom;
             Rect next = new Rect();
             for (AccessibilityNodeInfo other : mediaGroups) {
@@ -2240,12 +2391,12 @@ public class OverlayAccessibilityService extends AccessibilityService implements
                 if (row.left > media.left + tolerance ||
                     row.right < media.right - tolerance) continue;
                 if (InstagramFeedSharePolicy.matchesCurrentPostActionRow(
-                        shareId, share.top, screen.top, screen.bottom,
+                        postAction, share.top, screen.top, screen.bottom,
                         media.top, media.bottom, buttonY, tolerance,
-                        row.top, row.bottom, nextMediaTop)) return true;
+                        row.top, row.bottom, nextMediaTop)) return group;
             }
         }
-        return false;
+        return null;
     }
 
     private Rect instagramFeedFooter(AccessibilityNodeInfo share, Rect action,
@@ -2284,7 +2435,9 @@ public class OverlayAccessibilityService extends AccessibilityService implements
             java.util.List<AccessibilityNodeInfo> actionRows) {
         return VisibleNodeWalker.walk(root, node -> {
             String id = node.getViewIdResourceName();
-            if (InstagramFeedSharePolicy.isHomeMediaGroupId(id)) media.add(node);
+            if (InstagramFeedSharePolicy.isHomeMediaGroupId(id))
+                InstagramFeedSharePolicy.addMediaGroup(media, node, ControlWindow::resource,
+                    OverlayAccessibilityService::containsNode);
             else if (actionRows != null &&
                 InstagramFeedSharePolicy.isHomeActionRowId(id)) actionRows.add(node);
         });
@@ -2297,15 +2450,17 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         return match == null ? null : match.node;
     }
 
+    private static boolean instagramRowAction(AccessibilityNodeInfo node) {
+        return InstagramFeedSharePolicy.postAction(ControlWindow.resource(node),
+            ShareButton.description(node), ControlWindow.string(node.getText()));
+    }
+
     private void collectShare(AccessibilityNodeInfo root, java.util.List<AccessibilityNodeInfo> found) {
-        if (root == null || !root.isVisibleToUser()) return;
-        CharSequence description = root.getContentDescription();
-        if (description != null) {
-            String label = description.toString();
-            if (label.startsWith("Send post.") || label.startsWith("Send reel.") ||
-                label.equals("Share")) found.add(root);
-        }
-        for (int i = 0; i < root.getChildCount(); i++) collectShare(root.getChild(i), found);
+        boolean complete = VisibleNodeWalker.walk(root, node -> {
+            if (node.isVisibleToUser() && !node.isEditable() && !node.isPassword() &&
+                LiveControl.named(node, Step.SHARE, false)) found.add(node);
+        });
+        if (!complete) found.clear();
     }
 
     private AccessibilityNodeInfo clickableAncestor(AccessibilityNodeInfo node) {
@@ -2316,41 +2471,6 @@ public class OverlayAccessibilityService extends AccessibilityService implements
         return null;
     }
 
-    private String visibleTikTokFeedPostKeyInWindows() {
-        for (AccessibilityWindowInfo window : getWindows()) {
-            if (window.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
-            AccessibilityNodeInfo root = window.getRoot();
-            if (root == null || root.getPackageName() == null ||
-                !TIKTOK.contentEquals(root.getPackageName()) ||
-                findTikTokStoryViewer(root) != null ||
-                findNodeById(root, ":id/viewpager") == null) continue;
-            String key = isLandscape(root) ?
-                TikTokFeedPostIdentity.playerClue(findNodeById(root, ":id/player_view")) :
-                TikTokFeedPostIdentity.visibleCreatorCaption(findTikTokCurrentFeedItem(root));
-            if (!key.isEmpty()) return key;
-        }
-        return "";
-    }
-
-    private String visibleInstagramPostKeyInWindows() {
-        for (AccessibilityWindowInfo window : getWindows()) {
-            if (window.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
-            AccessibilityNodeInfo root = window.getRoot();
-            if (root == null || root.getPackageName() == null ||
-                !INSTAGRAM.contentEquals(root.getPackageName()) ||
-                selected.reel != isInstagramReelViewer(root)) continue;
-            String key;
-            if (selected.reel) {
-                InstagramReelView.Evidence post = InstagramReelPostIdentity.read(root);
-                if (MediaLinks.AMBIGUOUS.equals(post.key())) return MediaLinks.AMBIGUOUS;
-                key = post.clue();
-            } else {
-                key = InstagramFeedPostIdentity.visiblePostKey(root, findShare(root, false));
-            }
-            if (!key.isEmpty()) return key;
-        }
-        return "";
-    }
 
     private AccessibilityNodeInfo findCopyInWindow(AccessibilityNodeInfo root) {
         if (root == null || root.getPackageName() == null) return null;

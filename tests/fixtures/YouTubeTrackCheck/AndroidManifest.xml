@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.codex.mediadownloader.trackcheck" android:versionCode="1" android:versionName="1">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
+    <application android:label="YouTube track check" android:allowBackup="false" android:testOnly="true" />
+    <instrumentation android:name="com.codex.mediadownloader.YouTubeTrackProbe"
+        android:targetPackage="com.codex.mediadownloader.trackcheck" />
+    <instrumentation android:name="com.codex.mediadownloader.PublicAlbumProbe"
+        android:targetPackage="com.codex.mediadownloader.trackcheck" />
+</manifest>

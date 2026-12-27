@@ -18,6 +18,10 @@ public final class SetupStatusTest {
         check(VERIFY, assess(true, true, true, true, true, false, true, true, ""));
         check(READY, assess(true, true, true, true, true, false, false, true, ""));
         check(PARTIAL, assess(true, true, true, true, true, true, false, true, ""));
+        check(PARTIAL, assess(true, true, true, true, true, false, false, true, "")
+            .coverage(true, WorkflowProgress.Level.VERIFIED, false));
+        check(DISCOVERING, assess(true, true, true, true, false, true, false, false, "")
+            .coverage(false, WorkflowProgress.Level.OBSERVED, false));
         check(SETUP, assess(true, true, true, true, false, false, false, false, ""));
         check(VERIFY, failure("saved"));
         check(VERIFY, failure("active"));

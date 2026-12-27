@@ -1,0 +1,8134 @@
+{
+  "apk": "b1a313614fa243097f59637a1ae1de36f135b16484347898faae09aac1a5690b",
+  "columns": [
+    "case",
+    "workflow",
+    "outcome",
+    "jobOrZero",
+    "dispatched",
+    "elapsedMs"
+  ],
+  "description": "Offline Android 10 source windows. Intake does not establish a fresh file. Time in ms.",
+  "sourceApks": [
+    {
+      "fixture": "TikTokPostChangeFixture",
+      "hash": "165da0116e6063c57ff73c4a03108815c17a839df6cdce3607de634e2f25af06",
+      "match": true
+    },
+    {
+      "fixture": "FacebookWindowFixture",
+      "hash": "6d308df759d5907d02253fef01adf937b16d71f27d99cb11f9f223df244700d1",
+      "match": true
+    },
+    {
+      "fixture": "RedNoteWindowFixture",
+      "hash": "69cbe81b3db27a5101d854269481d789ba8676739a9e23eeb43784b063bd6595",
+      "match": true
+    },
+    {
+      "fixture": "InstagramColumnsFixture",
+      "hash": "bf8f22fa668031b6809d376242f4336c5c4fa2a0d81b0d6bc4442f151abad87d",
+      "match": true
+    }
+  ],
+  "sourceRuns": {
+    "facebook": {
+      "observations": 17,
+      "outcomes": {
+        "accepted": 11,
+        "ambiguous_target": 3,
+        "media_changed": 3
+      },
+      "controlAttempts": {
+        "SHARE/DYNAMIC": 11,
+        "COPY/DYNAMIC": 14,
+        "SHARE/ANCHORED": 2,
+        "SHARE/STATIC": 2,
+        "MORE/DYNAMIC": 3
+      },
+      "events": [
+        [
+          "feed",
+          "FACEBOOK_FEED",
+          "accepted",
+          3643,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          887.0
+        ],
+        [
+          "feedAmbiguous",
+          "UNKNOWN",
+          "ambiguous_target",
+          0,
+          [],
+          36.0
+        ],
+        [
+          "feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3645,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          986.0
+        ],
+        [
+          "feedScroll",
+          "FACEBOOK_FEED",
+          "accepted",
+          3644,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          707.0
+        ],
+        [
+          "feedWrong",
+          "FACEBOOK_FEED",
+          "media_changed",
+          0,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          678.0
+        ],
+        [
+          "photo",
+          "FACEBOOK_PHOTO",
+          "accepted",
+          3649,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          803.0
+        ],
+        [
+          "reel",
+          "FACEBOOK_REEL",
+          "accepted",
+          3646,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          697.0
+        ],
+        [
+          "reelAmbiguous",
+          "UNKNOWN",
+          "ambiguous_target",
+          0,
+          [],
+          28.0
+        ],
+        [
+          "reelDuplicateCopy",
+          "FACEBOOK_REEL",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/STATIC"
+          ],
+          426.0
+        ],
+        [
+          "reelFixed",
+          "FACEBOOK_REEL",
+          "accepted",
+          3647,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          747.0
+        ],
+        [
+          "reelMoved",
+          "FACEBOOK_REEL",
+          "accepted",
+          3648,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          712.0
+        ],
+        [
+          "story",
+          "FACEBOOK_STORY",
+          "accepted",
+          3652,
+          [
+            "MORE/DYNAMIC",
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1051.0
+        ],
+        [
+          "storyChanged",
+          "FACEBOOK_STORY",
+          "media_changed",
+          0,
+          [
+            "MORE/DYNAMIC",
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          992.0
+        ],
+        [
+          "storyDirect",
+          "FACEBOOK_STORY",
+          "accepted",
+          3653,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          954.0
+        ],
+        [
+          "storyPost",
+          "FACEBOOK_STORY",
+          "media_changed",
+          0,
+          [
+            "MORE/DYNAMIC",
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1061.0
+        ],
+        [
+          "video",
+          "FACEBOOK_VIDEO",
+          "accepted",
+          3650,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          934.0
+        ],
+        [
+          "wide",
+          "FACEBOOK_PLAYER",
+          "accepted",
+          3651,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1401.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "accepted": 11,
+          "ambiguous_target": 3,
+          "media_changed": 3
+        },
+        "requests": {
+          "feedback": [
+            17,
+            13.639,
+            20.851
+          ],
+          "profile": [
+            17,
+            0.636,
+            1.674
+          ],
+          "select": [
+            17,
+            5.097,
+            198.535
+          ],
+          "mediaVisits": [
+            17,
+            8.0,
+            9.0
+          ],
+          "indexedMedia": [
+            17,
+            0.0,
+            0.0
+          ],
+          "markerNodes": [
+            17,
+            0.0,
+            0.0
+          ],
+          "markerQueries": [
+            17,
+            0.0,
+            0.0
+          ],
+          "sourceCostAll": [
+            15,
+            28.47,
+            279.283
+          ],
+          "copyCostAll": [
+            14,
+            14.746,
+            66.092
+          ],
+          "validationAll": [
+            15,
+            16.565,
+            44.497
+          ],
+          "controlCostAll": [
+            15,
+            42.165,
+            285.959
+          ],
+          "menuVisits": [
+            15,
+            0.0,
+            6.0
+          ],
+          "menuControls": [
+            15,
+            1.0,
+            7.0
+          ],
+          "menuDetection": [
+            15,
+            4.932,
+            23.588
+          ],
+          "destinationRechecks": [
+            15,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            15,
+            34.116,
+            95.918
+          ],
+          "transitionWaitAll": [
+            14,
+            496.5,
+            1067.0
+          ],
+          "acquired": [
+            11,
+            809.0,
+            1335.0
+          ],
+          "queue": [
+            11,
+            66.0,
+            141.0
+          ],
+          "transfer": [],
+          "total": [
+            17,
+            803.0,
+            1401.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 14
+            },
+            "fallbacks": {
+              "layout_changed": 1
+            },
+            "cold": 7,
+            "totalWalks": 0,
+            "discovery": 14,
+            "above100ms": 0,
+            "probes": [
+              14,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              14,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              14,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              14,
+              0.051,
+              0.323
+            ],
+            "validation": [
+              14,
+              5.617,
+              13.722
+            ],
+            "local": [
+              14,
+              14.746,
+              66.092
+            ],
+            "action": [
+              14,
+              24.712,
+              42.676
+            ]
+          },
+          "MORE/DYNAMIC": {
+            "results": {
+              "dispatched": 3
+            },
+            "fallbacks": {},
+            "cold": 1,
+            "totalWalks": 9,
+            "discovery": 3,
+            "above100ms": 0,
+            "probes": [
+              3,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              3,
+              30.0,
+              30.0
+            ],
+            "controls": [
+              3,
+              22.0,
+              22.0
+            ],
+            "lookup": [
+              3,
+              0.192,
+              0.206
+            ],
+            "validation": [
+              3,
+              9.044,
+              12.596
+            ],
+            "local": [
+              3,
+              22.624,
+              23.029
+            ],
+            "action": [
+              3,
+              16.703,
+              18.842
+            ]
+          },
+          "SHARE/ANCHORED": {
+            "results": {
+              "dispatched": 2
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 2,
+            "discovery": 0,
+            "above100ms": 1,
+            "probes": [
+              2,
+              1.0,
+              1.0
+            ],
+            "visited": [
+              2,
+              8.0,
+              8.0
+            ],
+            "controls": [
+              2,
+              19.0,
+              19.0
+            ],
+            "lookup": [
+              2,
+              10.247,
+              19.57
+            ],
+            "validation": [
+              2,
+              26.264,
+              41.086
+            ],
+            "local": [
+              2,
+              152.291,
+              279.283
+            ],
+            "action": [
+              2,
+              3.974,
+              4.132
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 11
+            },
+            "fallbacks": {
+              "layout_changed": 2
+            },
+            "cold": 7,
+            "totalWalks": 15,
+            "discovery": 11,
+            "above100ms": 0,
+            "probes": [
+              11,
+              0.0,
+              2.0
+            ],
+            "visited": [
+              11,
+              16.0,
+              20.0
+            ],
+            "controls": [
+              11,
+              16.0,
+              24.0
+            ],
+            "lookup": [
+              11,
+              0.132,
+              2.717
+            ],
+            "validation": [
+              11,
+              7.973,
+              17.001
+            ],
+            "local": [
+              11,
+              21.532,
+              36.65
+            ],
+            "action": [
+              11,
+              12.876,
+              51.962
+            ]
+          },
+          "SHARE/STATIC": {
+            "results": {
+              "dispatched": 2
+            },
+            "fallbacks": {
+              "compatible": 1
+            },
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 0,
+            "above100ms": 0,
+            "probes": [
+              2,
+              1.5,
+              2.0
+            ],
+            "visited": [
+              2,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              2,
+              12.0,
+              12.0
+            ],
+            "lookup": [
+              2,
+              1.673,
+              2.538
+            ],
+            "validation": [
+              2,
+              9.194,
+              11.101
+            ],
+            "local": [
+              2,
+              30.398,
+              35.957
+            ],
+            "action": [
+              2,
+              16.412,
+              20.723
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 1,
+        "copyCostAll": 0
+      },
+      "hidden": [
+        "reelPublish"
+      ]
+    },
+    "social": {
+      "observations": 26,
+      "outcomes": {
+        "active": 9,
+        "accepted": 6,
+        "media_changed": 6,
+        "missing_control": 2,
+        "ambiguous_target": 3
+      },
+      "controlAttempts": {
+        "SHARE/DYNAMIC": 22,
+        "COPY/NONE": 5,
+        "COPY/DYNAMIC": 23,
+        "SHARE/NONE": 2,
+        "SHARE/STATIC": 4
+      },
+      "events": [
+        [
+          "advancing",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1007.0
+        ],
+        [
+          "behind",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          683.0
+        ],
+        [
+          "columns",
+          "INSTAGRAM_FEED",
+          "accepted",
+          3001,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          786.0
+        ],
+        [
+          "feed",
+          "TIKTOK_POST",
+          "accepted",
+          3000,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          722.0
+        ],
+        [
+          "instagramChanged",
+          "INSTAGRAM_STORY",
+          "media_changed",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC",
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1581.0
+        ],
+        [
+          "instagramStory",
+          "INSTAGRAM_STORY",
+          "accepted",
+          3005,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC",
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1603.0
+        ],
+        [
+          "leftChanged",
+          "INSTAGRAM_FEED",
+          "media_changed",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          896.0
+        ],
+        [
+          "leftMoved",
+          "INSTAGRAM_FEED",
+          "accepted",
+          3003,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          887.0
+        ],
+        [
+          "missing",
+          "INSTAGRAM_FEED",
+          "missing_control",
+          0,
+          [],
+          32.0
+        ],
+        [
+          "player",
+          "TIKTOK_PLAYER",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          747.0
+        ],
+        [
+          "playerChanged",
+          "TIKTOK_PLAYER",
+          "media_changed",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          772.0
+        ],
+        [
+          "reel",
+          "INSTAGRAM_REEL",
+          "accepted",
+          3004,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          747.0
+        ],
+        [
+          "reelChanged",
+          "INSTAGRAM_REEL",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          643.0
+        ],
+        [
+          "reelSticky",
+          "INSTAGRAM_REEL",
+          "active",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          1057.0
+        ],
+        [
+          "reelSwapped",
+          "INSTAGRAM_REEL",
+          "missing_control",
+          0,
+          [],
+          28.0
+        ],
+        [
+          "reelWrong",
+          "INSTAGRAM_REEL",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          624.0
+        ],
+        [
+          "replaced",
+          "TIKTOK_POST",
+          "media_changed",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          629.0
+        ],
+        [
+          "story",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          777.0
+        ],
+        [
+          "storyClipped",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          997.0
+        ],
+        [
+          "storyCompeting",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          392.0
+        ],
+        [
+          "storyCovered",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          966.0
+        ],
+        [
+          "storyDirect",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          694.0
+        ],
+        [
+          "storyExpanding",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          947.0
+        ],
+        [
+          "storyOpening",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          857.0
+        ],
+        [
+          "tile",
+          "INSTAGRAM_FEED",
+          "accepted",
+          3002,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          732.0
+        ],
+        [
+          "tray",
+          "INSTAGRAM_FEED",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          697.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "active": 9,
+          "accepted": 6,
+          "media_changed": 6,
+          "missing_control": 2,
+          "ambiguous_target": 3
+        },
+        "requests": {
+          "feedback": [
+            26,
+            12.945,
+            18.394
+          ],
+          "profile": [],
+          "select": [],
+          "mediaVisits": [],
+          "indexedMedia": [],
+          "markerNodes": [],
+          "markerQueries": [],
+          "sourceCostAll": [
+            26,
+            15.287,
+            29.196
+          ],
+          "copyCostAll": [
+            22,
+            24.517,
+            47.803
+          ],
+          "validationAll": [
+            26,
+            9.409,
+            26.63
+          ],
+          "controlCostAll": [
+            26,
+            33.052,
+            65.645
+          ],
+          "menuVisits": [
+            26,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            26,
+            1.0,
+            6.0
+          ],
+          "menuDetection": [
+            26,
+            6.025,
+            24.314
+          ],
+          "destinationRechecks": [
+            26,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            26,
+            31.66,
+            52.271
+          ],
+          "transitionWaitAll": [
+            21,
+            426.0,
+            809.0
+          ],
+          "acquired": [
+            15,
+            686.0,
+            1499.0
+          ],
+          "queue": [
+            6,
+            109.0,
+            124.0
+          ],
+          "transfer": [],
+          "total": [
+            26,
+            759.5,
+            1581.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 23
+            },
+            "fallbacks": {},
+            "cold": 6,
+            "totalWalks": 0,
+            "discovery": 23,
+            "above100ms": 1,
+            "probes": [
+              23,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              23,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              23,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              23,
+              0.044,
+              0.132
+            ],
+            "validation": [
+              23,
+              7.096,
+              16.772
+            ],
+            "local": [
+              23,
+              18.476,
+              31.387
+            ],
+            "action": [
+              23,
+              17.514,
+              34.757
+            ]
+          },
+          "COPY/NONE": {
+            "results": {
+              "target_obscured": 1,
+              "ambiguous_target": 4
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 5,
+            "above100ms": 0,
+            "probes": [
+              5,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              5,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              5,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              5,
+              0.052,
+              0.086
+            ],
+            "validation": [
+              5,
+              0.0,
+              0.0
+            ],
+            "local": [
+              5,
+              14.513,
+              36.274
+            ],
+            "action": [
+              5,
+              0.0,
+              0.0
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 22
+            },
+            "fallbacks": {
+              "layout_changed": 1,
+              "invalid_position": 1
+            },
+            "cold": 5,
+            "totalWalks": 71,
+            "discovery": 22,
+            "above100ms": 0,
+            "probes": [
+              22,
+              0.0,
+              1.0
+            ],
+            "visited": [
+              22,
+              11.0,
+              209.0
+            ],
+            "controls": [
+              22,
+              3.0,
+              42.0
+            ],
+            "lookup": [
+              22,
+              0.612,
+              2.812
+            ],
+            "validation": [
+              22,
+              3.771,
+              9.858
+            ],
+            "local": [
+              22,
+              14.767,
+              28.329
+            ],
+            "action": [
+              22,
+              11.454,
+              26.407
+            ]
+          },
+          "SHARE/NONE": {
+            "results": {
+              "missing_control": 2
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 5,
+            "discovery": 2,
+            "above100ms": 0,
+            "probes": [
+              2,
+              1.0,
+              2.0
+            ],
+            "visited": [
+              2,
+              27.0,
+              30.0
+            ],
+            "controls": [
+              2,
+              13.5,
+              17.0
+            ],
+            "lookup": [
+              2,
+              2.198,
+              4.265
+            ],
+            "validation": [
+              2,
+              0.0,
+              0.0
+            ],
+            "local": [
+              2,
+              13.022,
+              15.075
+            ],
+            "action": [
+              2,
+              0.0,
+              0.0
+            ]
+          },
+          "SHARE/STATIC": {
+            "results": {
+              "dispatched": 4
+            },
+            "fallbacks": {
+              "compatible": 2
+            },
+            "cold": 1,
+            "totalWalks": 8,
+            "discovery": 0,
+            "above100ms": 0,
+            "probes": [
+              4,
+              1.5,
+              2.0
+            ],
+            "visited": [
+              4,
+              11.0,
+              11.0
+            ],
+            "controls": [
+              4,
+              6.0,
+              6.0
+            ],
+            "lookup": [
+              4,
+              1.24,
+              7.05
+            ],
+            "validation": [
+              4,
+              1.907,
+              2.907
+            ],
+            "local": [
+              4,
+              12.124,
+              24.933
+            ],
+            "action": [
+              4,
+              12.953,
+              27.556
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 1
+      }
+    },
+    "notes": {
+      "observations": 41,
+      "outcomes": {
+        "accepted": 23,
+        "media_changed": 8,
+        "missing_control": 7,
+        "ambiguous_target": 3
+      },
+      "controlAttempts": {
+        "MORE/DYNAMIC": 15,
+        "COPY/DYNAMIC": 30,
+        "SHARE/NONE": 3,
+        "SHARE/DYNAMIC": 5,
+        "SHARE/STATIC": 10,
+        "REVEAL/DYNAMIC": 13,
+        "REVEAL/NONE": 2,
+        "RESTORE/DYNAMIC": 4,
+        "RESTORE/NONE": 1
+      },
+      "events": [
+        [
+          "detail",
+          "REDNOTE_POST",
+          "accepted",
+          3657,
+          [
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          777.0
+        ],
+        [
+          "detail_changed_sticky",
+          "REDNOTE_POST",
+          "media_changed",
+          0,
+          [
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1074.0
+        ],
+        [
+          "detail_delayed_changed_sticky",
+          "REDNOTE_POST",
+          "media_changed",
+          0,
+          [
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          2436.0
+        ],
+        [
+          "detail_delayed_sticky",
+          "REDNOTE_POST",
+          "accepted",
+          3672,
+          [
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          2574.0
+        ],
+        [
+          "detail_replaced",
+          "REDNOTE_POST",
+          "missing_control",
+          0,
+          [],
+          24.0
+        ],
+        [
+          "detail_share",
+          "REDNOTE_POST",
+          "accepted",
+          3658,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          835.0
+        ],
+        [
+          "detail_sticky",
+          "REDNOTE_POST",
+          "accepted",
+          3659,
+          [
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1162.0
+        ],
+        [
+          "detail_transition_delayed_changed_sticky",
+          "REDNOTE_POST",
+          "media_changed",
+          0,
+          [
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          2533.0
+        ],
+        [
+          "detail_transition_delayed_sticky",
+          "REDNOTE_POST",
+          "accepted",
+          3676,
+          [
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          2487.0
+        ],
+        [
+          "detail_transition_sticky",
+          "REDNOTE_POST",
+          "accepted",
+          3675,
+          [
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1280.0
+        ],
+        [
+          "feed",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3654,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          754.0
+        ],
+        [
+          "feed_anonymous_sticky",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3656,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          1178.0
+        ],
+        [
+          "feed_changed_sticky",
+          "REDNOTE_VIDEO",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          1045.0
+        ],
+        [
+          "feed_delayed",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3670,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          2140.0
+        ],
+        [
+          "feed_delayed_changed_sticky",
+          "REDNOTE_VIDEO",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          2475.0
+        ],
+        [
+          "feed_delayed_sticky",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3671,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          2531.0
+        ],
+        [
+          "feed_sticky",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3655,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          1182.0
+        ],
+        [
+          "feed_transition_delayed_changed_sticky",
+          "REDNOTE_VIDEO",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          2454.0
+        ],
+        [
+          "feed_transition_delayed_sticky",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3674,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          2497.0
+        ],
+        [
+          "feed_transition_sticky",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3673,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          1311.0
+        ],
+        [
+          "photo",
+          "REDNOTE_PHOTO",
+          "accepted",
+          3661,
+          [
+            "REVEAL/DYNAMIC",
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1036.0
+        ],
+        [
+          "photo_missing",
+          "REDNOTE_PHOTO",
+          "missing_control",
+          0,
+          [
+            "REVEAL/DYNAMIC"
+          ],
+          3060.0
+        ],
+        [
+          "photo_ready",
+          "REDNOTE_PHOTO",
+          "accepted",
+          3660,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          697.0
+        ],
+        [
+          "photo_ready_covered",
+          "REDNOTE_PHOTO",
+          "ambiguous_target",
+          0,
+          [],
+          31.0
+        ],
+        [
+          "search_changed",
+          "REDNOTE_PHOTO",
+          "media_changed",
+          0,
+          [
+            "REVEAL/DYNAMIC",
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          960.0
+        ],
+        [
+          "search_covered",
+          "REDNOTE_PHOTO",
+          "ambiguous_target",
+          0,
+          [],
+          30.0
+        ],
+        [
+          "search_sticky",
+          "REDNOTE_PHOTO",
+          "accepted",
+          3662,
+          [
+            "REVEAL/DYNAMIC",
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1547.0
+        ],
+        [
+          "wide",
+          "REDNOTE_PLAYER",
+          "accepted",
+          3663,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          680.0
+        ],
+        [
+          "wide_missing",
+          "REDNOTE_PLAYER",
+          "missing_control",
+          0,
+          [],
+          38.0
+        ],
+        [
+          "wide_shift",
+          "REDNOTE_PLAYER",
+          "accepted",
+          3664,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1034.0
+        ],
+        [
+          "zoom",
+          "REDNOTE_PHOTO",
+          "accepted",
+          3665,
+          [
+            "REVEAL/DYNAMIC",
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC",
+            "RESTORE/DYNAMIC"
+          ],
+          1032.0
+        ],
+        [
+          "zoom_anonymous",
+          "REDNOTE_PHOTO",
+          "ambiguous_target",
+          0,
+          [],
+          19.0
+        ],
+        [
+          "zoom_blocked",
+          "REDNOTE_PHOTO",
+          "missing_control",
+          0,
+          [],
+          28.0
+        ],
+        [
+          "zoom_changed",
+          "REDNOTE_PHOTO",
+          "media_changed",
+          0,
+          [
+            "REVEAL/DYNAMIC"
+          ],
+          324.0
+        ],
+        [
+          "zoom_dialog",
+          "REDNOTE_PHOTO",
+          "accepted",
+          3667,
+          [
+            "REVEAL/DYNAMIC",
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1180.0
+        ],
+        [
+          "zoom_slot",
+          "REDNOTE_PHOTO",
+          "accepted",
+          3668,
+          [
+            "REVEAL/DYNAMIC",
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC",
+            "RESTORE/DYNAMIC"
+          ],
+          1051.0
+        ],
+        [
+          "zoom_slot_action",
+          "REDNOTE_PHOTO",
+          "missing_control",
+          0,
+          [
+            "REVEAL/DYNAMIC"
+          ],
+          1102.0
+        ],
+        [
+          "zoom_slot_badge",
+          "REDNOTE_PHOTO",
+          "missing_control",
+          0,
+          [
+            "REVEAL/DYNAMIC"
+          ],
+          1118.0
+        ],
+        [
+          "zoom_slow",
+          "REDNOTE_PHOTO",
+          "accepted",
+          3669,
+          [
+            "REVEAL/DYNAMIC",
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC",
+            "RESTORE/DYNAMIC"
+          ],
+          1194.0
+        ],
+        [
+          "zoom_sticky",
+          "REDNOTE_PHOTO",
+          "accepted",
+          3666,
+          [
+            "REVEAL/DYNAMIC",
+            "MORE/DYNAMIC",
+            "COPY/DYNAMIC",
+            "RESTORE/DYNAMIC"
+          ],
+          1508.0
+        ],
+        [
+          "zoom_stuck",
+          "REDNOTE_PHOTO",
+          "missing_control",
+          0,
+          [
+            "REVEAL/DYNAMIC"
+          ],
+          1079.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "accepted": 23,
+          "media_changed": 8,
+          "missing_control": 7,
+          "ambiguous_target": 3
+        },
+        "requests": {
+          "feedback": [
+            41,
+            8.863,
+            20.804
+          ],
+          "profile": [],
+          "select": [],
+          "mediaVisits": [],
+          "indexedMedia": [],
+          "markerNodes": [],
+          "markerQueries": [],
+          "sourceCostAll": [
+            33,
+            19.287,
+            35.686
+          ],
+          "copyCostAll": [
+            30,
+            16.925,
+            44.738
+          ],
+          "validationAll": [
+            40,
+            11.835,
+            39.375
+          ],
+          "controlCostAll": [
+            40,
+            34.278,
+            82.66
+          ],
+          "menuVisits": [
+            41,
+            0.0,
+            9.0
+          ],
+          "menuControls": [
+            41,
+            1.0,
+            18.0
+          ],
+          "menuDetection": [
+            41,
+            0.705,
+            15.033
+          ],
+          "destinationRechecks": [
+            41,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            40,
+            18.339,
+            61.598
+          ],
+          "transitionWaitAll": [
+            30,
+            437.0,
+            1815.0
+          ],
+          "acquired": [
+            23,
+            1103.0,
+            2455.0
+          ],
+          "queue": [
+            23,
+            79.0,
+            168.0
+          ],
+          "transfer": [],
+          "total": [
+            41,
+            1102.0,
+            2533.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 30
+            },
+            "fallbacks": {},
+            "cold": 5,
+            "totalWalks": 0,
+            "discovery": 30,
+            "above100ms": 0,
+            "probes": [
+              30,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              30,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              30,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              30,
+              0.049,
+              0.141
+            ],
+            "validation": [
+              30,
+              7.322,
+              15.935
+            ],
+            "local": [
+              30,
+              16.925,
+              44.738
+            ],
+            "action": [
+              30,
+              10.171,
+              46.62
+            ]
+          },
+          "MORE/DYNAMIC": {
+            "results": {
+              "dispatched": 15
+            },
+            "fallbacks": {},
+            "cold": 2,
+            "totalWalks": 30,
+            "discovery": 15,
+            "above100ms": 0,
+            "probes": [
+              15,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              15,
+              22.0,
+              34.0
+            ],
+            "controls": [
+              15,
+              11.0,
+              17.0
+            ],
+            "lookup": [
+              15,
+              0.067,
+              0.148
+            ],
+            "validation": [
+              15,
+              8.811,
+              38.081
+            ],
+            "local": [
+              15,
+              23.783,
+              49.163
+            ],
+            "action": [
+              15,
+              14.127,
+              32.91
+            ]
+          },
+          "RESTORE/DYNAMIC": {
+            "results": {
+              "dispatched": 4
+            },
+            "fallbacks": {},
+            "cold": 1,
+            "totalWalks": 4,
+            "discovery": 4,
+            "above100ms": 0,
+            "probes": [
+              4,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              4,
+              16.0,
+              17.0
+            ],
+            "controls": [
+              4,
+              0.0,
+              0.0
+            ],
+            "lookup": [
+              4,
+              5.122,
+              11.607
+            ],
+            "validation": [
+              4,
+              13.718,
+              15.619
+            ],
+            "local": [
+              4,
+              24.269,
+              30.966
+            ],
+            "action": [
+              4,
+              1.103,
+              1.437
+            ]
+          },
+          "RESTORE/NONE": {
+            "results": {
+              "missing_control": 1
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 1,
+            "above100ms": 0,
+            "probes": [
+              1,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              1,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              1,
+              0.0,
+              0.0
+            ],
+            "lookup": [
+              1,
+              3.578,
+              3.578
+            ],
+            "validation": [
+              1,
+              0.0,
+              0.0
+            ],
+            "local": [
+              1,
+              9.167,
+              9.167
+            ],
+            "action": [
+              1,
+              0.0,
+              0.0
+            ]
+          },
+          "REVEAL/DYNAMIC": {
+            "results": {
+              "dispatched": 13
+            },
+            "fallbacks": {
+              "layout_changed": 4
+            },
+            "cold": 1,
+            "totalWalks": 9,
+            "discovery": 13,
+            "above100ms": 0,
+            "probes": [
+              13,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              13,
+              19.0,
+              21.0
+            ],
+            "controls": [
+              13,
+              0.0,
+              0.0
+            ],
+            "lookup": [
+              13,
+              1.54,
+              3.579
+            ],
+            "validation": [
+              13,
+              4.452,
+              14.838
+            ],
+            "local": [
+              13,
+              18.627,
+              44.152
+            ],
+            "action": [
+              13,
+              2.008,
+              8.785
+            ]
+          },
+          "REVEAL/NONE": {
+            "results": {
+              "ambiguous_target": 1,
+              "missing_control": 1
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 2,
+            "above100ms": 0,
+            "probes": [
+              2,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              2,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              2,
+              0.0,
+              0.0
+            ],
+            "lookup": [
+              2,
+              0.765,
+              1.114
+            ],
+            "validation": [
+              2,
+              0.0,
+              0.0
+            ],
+            "local": [
+              2,
+              12.077,
+              13.324
+            ],
+            "action": [
+              2,
+              0.0,
+              0.0
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 5
+            },
+            "fallbacks": {},
+            "cold": 3,
+            "totalWalks": 6,
+            "discovery": 5,
+            "above100ms": 0,
+            "probes": [
+              5,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              5,
+              9.0,
+              22.0
+            ],
+            "controls": [
+              5,
+              9.0,
+              10.0
+            ],
+            "lookup": [
+              5,
+              0.361,
+              1.135
+            ],
+            "validation": [
+              5,
+              2.968,
+              20.194
+            ],
+            "local": [
+              5,
+              19.287,
+              35.686
+            ],
+            "action": [
+              5,
+              12.172,
+              26.866
+            ]
+          },
+          "SHARE/NONE": {
+            "results": {
+              "missing_control": 2,
+              "ambiguous_target": 1
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 4,
+            "discovery": 3,
+            "above100ms": 0,
+            "probes": [
+              3,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              3,
+              9.0,
+              22.0
+            ],
+            "controls": [
+              3,
+              10.0,
+              10.0
+            ],
+            "lookup": [
+              3,
+              0.116,
+              0.325
+            ],
+            "validation": [
+              3,
+              0.0,
+              0.0
+            ],
+            "local": [
+              3,
+              13.786,
+              18.884
+            ],
+            "action": [
+              3,
+              0.0,
+              0.0
+            ]
+          },
+          "SHARE/STATIC": {
+            "results": {
+              "dispatched": 10
+            },
+            "fallbacks": {
+              "compatible": 1
+            },
+            "cold": 1,
+            "totalWalks": 10,
+            "discovery": 0,
+            "above100ms": 0,
+            "probes": [
+              10,
+              1.0,
+              2.0
+            ],
+            "visited": [
+              10,
+              11.0,
+              11.0
+            ],
+            "controls": [
+              10,
+              4.0,
+              4.0
+            ],
+            "lookup": [
+              10,
+              1.187,
+              2.773
+            ],
+            "validation": [
+              10,
+              4.221,
+              11.406
+            ],
+            "local": [
+              10,
+              18.321,
+              29.432
+            ],
+            "action": [
+              10,
+              9.244,
+              19.099
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 0
+      }
+    },
+    "story-tiles": {
+      "observations": 13,
+      "outcomes": {
+        "active": 7,
+        "ambiguous_target": 6
+      },
+      "controlAttempts": {
+        "SHARE/DYNAMIC": 13,
+        "COPY/NONE": 10,
+        "COPY/DYNAMIC": 7
+      },
+      "events": [
+        [
+          "advancing",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1094.0
+        ],
+        [
+          "behind",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          696.0
+        ],
+        [
+          "story",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          789.0
+        ],
+        [
+          "storyCaption",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          679.0
+        ],
+        [
+          "storyCaptionCovered",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          391.0
+        ],
+        [
+          "storyCaptionPartial",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          397.0
+        ],
+        [
+          "storyClipped",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          965.0
+        ],
+        [
+          "storyCompeting",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          414.0
+        ],
+        [
+          "storyCovered",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          960.0
+        ],
+        [
+          "storyDirect",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          770.0
+        ],
+        [
+          "storyExpanding",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1008.0
+        ],
+        [
+          "storyOpening",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          891.0
+        ],
+        [
+          "storyPartial",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          959.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "active": 7,
+          "ambiguous_target": 6
+        },
+        "requests": {
+          "feedback": [
+            13,
+            16.696,
+            22.22
+          ],
+          "profile": [],
+          "select": [],
+          "mediaVisits": [],
+          "indexedMedia": [],
+          "markerNodes": [],
+          "markerQueries": [],
+          "sourceCostAll": [
+            13,
+            15.071,
+            20.462
+          ],
+          "copyCostAll": [
+            11,
+            21.632,
+            77.561
+          ],
+          "validationAll": [
+            13,
+            5.961,
+            16.09
+          ],
+          "controlCostAll": [
+            13,
+            33.461,
+            93.233
+          ],
+          "menuVisits": [
+            13,
+            0.0,
+            11.0
+          ],
+          "menuControls": [
+            13,
+            3.0,
+            11.0
+          ],
+          "menuDetection": [
+            13,
+            6.652,
+            37.541
+          ],
+          "destinationRechecks": [
+            13,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            13,
+            16.57,
+            30.859
+          ],
+          "transitionWaitAll": [
+            7,
+            510.0,
+            851.0
+          ],
+          "acquired": [
+            7,
+            722.0,
+            1037.0
+          ],
+          "queue": [],
+          "transfer": [],
+          "total": [
+            13,
+            789.0,
+            1094.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 7
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 7,
+            "above100ms": 0,
+            "probes": [
+              7,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              7,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              7,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              7,
+              0.046,
+              0.165
+            ],
+            "validation": [
+              7,
+              5.761,
+              10.846
+            ],
+            "local": [
+              7,
+              21.632,
+              26.639
+            ],
+            "action": [
+              7,
+              12.342,
+              18.703
+            ]
+          },
+          "COPY/NONE": {
+            "results": {
+              "target_obscured": 1,
+              "ambiguous_target": 9
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 10,
+            "above100ms": 0,
+            "probes": [
+              10,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              10,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              10,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              10,
+              0.079,
+              9.231
+            ],
+            "validation": [
+              10,
+              0.0,
+              0.0
+            ],
+            "local": [
+              10,
+              10.369,
+              50.922
+            ],
+            "action": [
+              10,
+              0.0,
+              0.0
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 13
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 13,
+            "discovery": 13,
+            "above100ms": 0,
+            "probes": [
+              13,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              13,
+              11.0,
+              11.0
+            ],
+            "controls": [
+              13,
+              3.0,
+              3.0
+            ],
+            "lookup": [
+              13,
+              0.274,
+              1.528
+            ],
+            "validation": [
+              13,
+              3.368,
+              10.329
+            ],
+            "local": [
+              13,
+              15.071,
+              20.462
+            ],
+            "action": [
+              13,
+              9.845,
+              21.252
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 0
+      }
+    },
+    "arabic-story": {
+      "observations": 9,
+      "outcomes": {
+        "active": 6,
+        "ambiguous_target": 3
+      },
+      "controlAttempts": {
+        "SHARE/DYNAMIC": 9,
+        "COPY/NONE": 5,
+        "COPY/DYNAMIC": 6
+      },
+      "events": [
+        [
+          "advancing",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1122.0
+        ],
+        [
+          "behind",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          693.0
+        ],
+        [
+          "story",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          747.0
+        ],
+        [
+          "storyClipped",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          968.0
+        ],
+        [
+          "storyCompeting",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          393.0
+        ],
+        [
+          "storyCovered",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          992.0
+        ],
+        [
+          "storyDirect",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          805.0
+        ],
+        [
+          "storyExpanding",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1006.0
+        ],
+        [
+          "storyOpening",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          886.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "active": 6,
+          "ambiguous_target": 3
+        },
+        "requests": {
+          "feedback": [
+            9,
+            17.601,
+            22.107
+          ],
+          "profile": [],
+          "select": [],
+          "mediaVisits": [],
+          "indexedMedia": [],
+          "markerNodes": [],
+          "markerQueries": [],
+          "sourceCostAll": [
+            9,
+            12.83,
+            20.685
+          ],
+          "copyCostAll": [
+            7,
+            22.519,
+            161.21
+          ],
+          "validationAll": [
+            9,
+            10.032,
+            17.714
+          ],
+          "controlCostAll": [
+            9,
+            36.377,
+            180.049
+          ],
+          "menuVisits": [
+            9,
+            0.0,
+            11.0
+          ],
+          "menuControls": [
+            9,
+            4.0,
+            11.0
+          ],
+          "menuDetection": [
+            9,
+            10.853,
+            58.198
+          ],
+          "destinationRechecks": [
+            9,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            9,
+            25.201,
+            42.07
+          ],
+          "transitionWaitAll": [
+            6,
+            542.5,
+            804.0
+          ],
+          "acquired": [
+            6,
+            748.0,
+            1046.0
+          ],
+          "queue": [],
+          "transfer": [],
+          "total": [
+            9,
+            886.0,
+            1122.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 6
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 6,
+            "above100ms": 0,
+            "probes": [
+              6,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              6,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              6,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              6,
+              0.068,
+              0.508
+            ],
+            "validation": [
+              6,
+              10.223,
+              13.9
+            ],
+            "local": [
+              6,
+              21.105,
+              24.838
+            ],
+            "action": [
+              6,
+              16.755,
+              23.211
+            ]
+          },
+          "COPY/NONE": {
+            "results": {
+              "target_obscured": 1,
+              "ambiguous_target": 4
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 5,
+            "above100ms": 1,
+            "probes": [
+              5,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              5,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              5,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              5,
+              0.08,
+              0.122
+            ],
+            "validation": [
+              5,
+              0.0,
+              0.0
+            ],
+            "local": [
+              5,
+              18.528,
+              141.261
+            ],
+            "action": [
+              5,
+              0.0,
+              0.0
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 9
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 18,
+            "discovery": 9,
+            "above100ms": 0,
+            "probes": [
+              9,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              9,
+              22.0,
+              22.0
+            ],
+            "controls": [
+              9,
+              11.0,
+              11.0
+            ],
+            "lookup": [
+              9,
+              0.321,
+              0.859
+            ],
+            "validation": [
+              9,
+              2.613,
+              10.032
+            ],
+            "local": [
+              9,
+              12.83,
+              20.685
+            ],
+            "action": [
+              9,
+              12.567,
+              18.859
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 1
+      }
+    },
+    "panel-copy": {
+      "observations": 4,
+      "outcomes": {
+        "ambiguous_target": 3,
+        "active": 1
+      },
+      "controlAttempts": {
+        "SHARE/DYNAMIC": 4,
+        "COPY/NONE": 7,
+        "COPY/DYNAMIC": 1
+      },
+      "events": [
+        [
+          "storyPanelCompeting",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          395.0
+        ],
+        [
+          "storyPanelCovered",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          973.0
+        ],
+        [
+          "storyPanelOpening",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1005.0
+        ],
+        [
+          "storyPanelPartial",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          962.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "ambiguous_target": 3,
+          "active": 1
+        },
+        "requests": {
+          "feedback": [
+            4,
+            14.181,
+            14.922
+          ],
+          "profile": [],
+          "select": [],
+          "mediaVisits": [],
+          "indexedMedia": [],
+          "markerNodes": [],
+          "markerQueries": [],
+          "sourceCostAll": [
+            4,
+            13.654,
+            15.779
+          ],
+          "copyCostAll": [
+            3,
+            28.01,
+            36.631
+          ],
+          "validationAll": [
+            4,
+            3.401,
+            4.35
+          ],
+          "controlCostAll": [
+            4,
+            35.966,
+            50.215
+          ],
+          "menuVisits": [
+            4,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            4,
+            2.5,
+            3.0
+          ],
+          "menuDetection": [
+            4,
+            11.8,
+            18.944
+          ],
+          "destinationRechecks": [
+            4,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            4,
+            15.849,
+            17.431
+          ],
+          "transitionWaitAll": [
+            1,
+            735.0,
+            735.0
+          ],
+          "acquired": [
+            1,
+            930.0,
+            930.0
+          ],
+          "queue": [],
+          "transfer": [],
+          "total": [
+            4,
+            967.5,
+            1005.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 1
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 1,
+            "above100ms": 0,
+            "probes": [
+              1,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              1,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              1,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              1,
+              0.019,
+              0.019
+            ],
+            "validation": [
+              1,
+              1.45,
+              1.45
+            ],
+            "local": [
+              1,
+              10.382,
+              10.382
+            ],
+            "action": [
+              1,
+              9.519,
+              9.519
+            ]
+          },
+          "COPY/NONE": {
+            "results": {
+              "ambiguous_target": 7
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 7,
+            "above100ms": 0,
+            "probes": [
+              7,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              7,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              7,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              7,
+              0.087,
+              0.288
+            ],
+            "validation": [
+              7,
+              0.0,
+              0.0
+            ],
+            "local": [
+              7,
+              9.757,
+              16.092
+            ],
+            "action": [
+              7,
+              0.0,
+              0.0
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 4
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 4,
+            "discovery": 4,
+            "above100ms": 0,
+            "probes": [
+              4,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              4,
+              11.0,
+              11.0
+            ],
+            "controls": [
+              4,
+              3.0,
+              3.0
+            ],
+            "lookup": [
+              4,
+              0.242,
+              0.34
+            ],
+            "validation": [
+              4,
+              3.401,
+              4.35
+            ],
+            "local": [
+              4,
+              13.654,
+              15.779
+            ],
+            "action": [
+              4,
+              12.0,
+              17.431
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 0
+      }
+    },
+    "single-copy": {
+      "observations": 3,
+      "outcomes": {
+        "ambiguous_target": 2,
+        "active": 1
+      },
+      "controlAttempts": {
+        "SHARE/DYNAMIC": 3,
+        "COPY/NONE": 7,
+        "COPY/DYNAMIC": 1
+      },
+      "events": [
+        [
+          "storySingleCovered",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          983.0
+        ],
+        [
+          "storySingleOpening",
+          "TIKTOK_STORY",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          917.0
+        ],
+        [
+          "storySinglePartial",
+          "TIKTOK_STORY",
+          "ambiguous_target",
+          0,
+          [
+            "SHARE/DYNAMIC"
+          ],
+          960.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "ambiguous_target": 2,
+          "active": 1
+        },
+        "requests": {
+          "feedback": [
+            3,
+            12.167,
+            12.381
+          ],
+          "profile": [],
+          "select": [],
+          "mediaVisits": [],
+          "indexedMedia": [],
+          "markerNodes": [],
+          "markerQueries": [],
+          "sourceCostAll": [
+            3,
+            13.214,
+            15.447
+          ],
+          "copyCostAll": [
+            3,
+            41.86,
+            47.184
+          ],
+          "validationAll": [
+            3,
+            3.349,
+            12.399
+          ],
+          "controlCostAll": [
+            3,
+            55.074,
+            62.631
+          ],
+          "menuVisits": [
+            3,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            3,
+            3.0,
+            3.0
+          ],
+          "menuDetection": [
+            3,
+            19.769,
+            26.946
+          ],
+          "destinationRechecks": [
+            3,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            3,
+            15.59,
+            49.443
+          ],
+          "transitionWaitAll": [
+            1,
+            599.0,
+            599.0
+          ],
+          "acquired": [
+            1,
+            845.0,
+            845.0
+          ],
+          "queue": [],
+          "transfer": [],
+          "total": [
+            3,
+            960.0,
+            983.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 1
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 1,
+            "above100ms": 0,
+            "probes": [
+              1,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              1,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              1,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              1,
+              0.15,
+              0.15
+            ],
+            "validation": [
+              1,
+              10.743,
+              10.743
+            ],
+            "local": [
+              1,
+              37.187,
+              37.187
+            ],
+            "action": [
+              1,
+              40.846,
+              40.846
+            ]
+          },
+          "COPY/NONE": {
+            "results": {
+              "ambiguous_target": 7
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 7,
+            "above100ms": 0,
+            "probes": [
+              7,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              7,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              7,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              7,
+              0.071,
+              0.095
+            ],
+            "validation": [
+              7,
+              0.0,
+              0.0
+            ],
+            "local": [
+              7,
+              11.747,
+              22.862
+            ],
+            "action": [
+              7,
+              0.0,
+              0.0
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 3
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 3,
+            "discovery": 3,
+            "above100ms": 0,
+            "probes": [
+              3,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              3,
+              11.0,
+              11.0
+            ],
+            "controls": [
+              3,
+              3.0,
+              3.0
+            ],
+            "lookup": [
+              3,
+              0.156,
+              0.293
+            ],
+            "validation": [
+              3,
+              1.656,
+              3.349
+            ],
+            "local": [
+              3,
+              13.214,
+              15.447
+            ],
+            "action": [
+              3,
+              9.793,
+              15.59
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 0
+      }
+    },
+    "scroll-column": {
+      "observations": 3,
+      "outcomes": {
+        "active": 2,
+        "accepted": 1
+      },
+      "controlAttempts": {
+        "SHARE/DYNAMIC": 3,
+        "COPY/DYNAMIC": 3
+      },
+      "events": [
+        [
+          "first",
+          "INSTAGRAM_FEED",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          699.0
+        ],
+        [
+          "return",
+          "INSTAGRAM_FEED",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          813.0
+        ],
+        [
+          "second",
+          "INSTAGRAM_FEED",
+          "accepted",
+          3677,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          718.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "active": 2,
+          "accepted": 1
+        },
+        "requests": {
+          "feedback": [
+            3,
+            12.817,
+            14.818
+          ],
+          "profile": [],
+          "select": [],
+          "mediaVisits": [],
+          "indexedMedia": [],
+          "markerNodes": [],
+          "markerQueries": [],
+          "sourceCostAll": [
+            3,
+            15.577,
+            17.37
+          ],
+          "copyCostAll": [
+            3,
+            11.04,
+            20.072
+          ],
+          "validationAll": [
+            3,
+            6.436,
+            12.356
+          ],
+          "controlCostAll": [
+            3,
+            26.617,
+            37.442
+          ],
+          "menuVisits": [
+            3,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            3,
+            1.0,
+            1.0
+          ],
+          "menuDetection": [
+            3,
+            3.38,
+            5.488
+          ],
+          "destinationRechecks": [
+            3,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            3,
+            33.366,
+            45.796
+          ],
+          "transitionWaitAll": [
+            3,
+            428.0,
+            512.0
+          ],
+          "acquired": [
+            3,
+            658.0,
+            738.0
+          ],
+          "queue": [
+            1,
+            60.0,
+            60.0
+          ],
+          "transfer": [],
+          "total": [
+            3,
+            718.0,
+            813.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 3
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 3,
+            "above100ms": 0,
+            "probes": [
+              3,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              3,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              3,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              3,
+              0.041,
+              0.067
+            ],
+            "validation": [
+              3,
+              4.332,
+              9.474
+            ],
+            "local": [
+              3,
+              11.04,
+              20.072
+            ],
+            "action": [
+              3,
+              28.573,
+              34.492
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 3
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 30,
+            "discovery": 3,
+            "above100ms": 0,
+            "probes": [
+              3,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              3,
+              209.0,
+              209.0
+            ],
+            "controls": [
+              3,
+              42.0,
+              42.0
+            ],
+            "lookup": [
+              3,
+              0.659,
+              0.825
+            ],
+            "validation": [
+              3,
+              2.552,
+              2.882
+            ],
+            "local": [
+              3,
+              15.577,
+              17.37
+            ],
+            "action": [
+              3,
+              10.448,
+              11.304
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 0
+      }
+    },
+    "reel-return": {
+      "observations": 4,
+      "outcomes": {
+        "media_changed": 3,
+        "active": 1
+      },
+      "controlAttempts": {
+        "SHARE/STATIC": 4,
+        "COPY/DYNAMIC": 4
+      },
+      "events": [
+        [
+          "reelReturnChanged",
+          "INSTAGRAM_REEL",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          1448.0
+        ],
+        [
+          "reelReturning",
+          "INSTAGRAM_REEL",
+          "active",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          1390.0
+        ],
+        [
+          "reelReturnWrong",
+          "INSTAGRAM_REEL",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          1426.0
+        ],
+        [
+          "reelUnavailable",
+          "INSTAGRAM_REEL",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          2089.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "media_changed": 3,
+          "active": 1
+        },
+        "requests": {
+          "feedback": [
+            4,
+            10.961,
+            17.935
+          ],
+          "profile": [],
+          "select": [],
+          "mediaVisits": [],
+          "indexedMedia": [],
+          "markerNodes": [],
+          "markerQueries": [],
+          "sourceCostAll": [
+            4,
+            17.93,
+            21.656
+          ],
+          "copyCostAll": [
+            4,
+            13.009,
+            18.41
+          ],
+          "validationAll": [
+            4,
+            7.101,
+            12.436
+          ],
+          "controlCostAll": [
+            4,
+            31.11,
+            39.723
+          ],
+          "menuVisits": [
+            4,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            4,
+            1.0,
+            1.0
+          ],
+          "menuDetection": [
+            4,
+            4.654,
+            7.273
+          ],
+          "destinationRechecks": [
+            4,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            4,
+            28.733,
+            35.875
+          ],
+          "transitionWaitAll": [
+            4,
+            399.5,
+            438.0
+          ],
+          "acquired": [
+            1,
+            1316.0,
+            1316.0
+          ],
+          "queue": [],
+          "transfer": [],
+          "total": [
+            4,
+            1437.0,
+            2089.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 4
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 4,
+            "above100ms": 0,
+            "probes": [
+              4,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              4,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              4,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              4,
+              0.042,
+              0.073
+            ],
+            "validation": [
+              4,
+              3.268,
+              10.388
+            ],
+            "local": [
+              4,
+              13.009,
+              18.41
+            ],
+            "action": [
+              4,
+              7.516,
+              9.521
+            ]
+          },
+          "SHARE/STATIC": {
+            "results": {
+              "dispatched": 4
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 8,
+            "discovery": 0,
+            "above100ms": 0,
+            "probes": [
+              4,
+              1.0,
+              1.0
+            ],
+            "visited": [
+              4,
+              11.0,
+              11.0
+            ],
+            "controls": [
+              4,
+              6.0,
+              6.0
+            ],
+            "lookup": [
+              4,
+              1.562,
+              2.326
+            ],
+            "validation": [
+              4,
+              2.048,
+              5.618
+            ],
+            "local": [
+              4,
+              17.93,
+              21.656
+            ],
+            "action": [
+              4,
+              20.889,
+              27.012
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 0
+      }
+    },
+    "reel-identity": {
+      "observations": 13,
+      "outcomes": {
+        "active": 4,
+        "media_changed": 7,
+        "ambiguous_target": 1,
+        "missing_control": 1
+      },
+      "controlAttempts": {
+        "SHARE/STATIC": 8,
+        "COPY/DYNAMIC": 11,
+        "SHARE/DYNAMIC": 3,
+        "SHARE/NONE": 1
+      },
+      "events": [
+        [
+          "reel",
+          "INSTAGRAM_REEL",
+          "active",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          716.0
+        ],
+        [
+          "reelChanged",
+          "INSTAGRAM_REEL",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          611.0
+        ],
+        [
+          "reelConflicting",
+          "INSTAGRAM_REEL",
+          "ambiguous_target",
+          0,
+          [],
+          23.0
+        ],
+        [
+          "reelDescribed",
+          "INSTAGRAM_REEL",
+          "active",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          713.0
+        ],
+        [
+          "reelDescribedWrong",
+          "INSTAGRAM_REEL",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          700.0
+        ],
+        [
+          "reelHidden",
+          "INSTAGRAM_REEL",
+          "active",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          670.0
+        ],
+        [
+          "reelHiddenChanged",
+          "INSTAGRAM_REEL",
+          "media_changed",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          757.0
+        ],
+        [
+          "reelHiddenWrong",
+          "INSTAGRAM_REEL",
+          "media_changed",
+          0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          679.0
+        ],
+        [
+          "reelInsetChanged",
+          "INSTAGRAM_REEL",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          598.0
+        ],
+        [
+          "reelInsetWrong",
+          "INSTAGRAM_REEL",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          629.0
+        ],
+        [
+          "reelSticky",
+          "INSTAGRAM_REEL",
+          "active",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          1105.0
+        ],
+        [
+          "reelSwapped",
+          "INSTAGRAM_REEL",
+          "missing_control",
+          0,
+          [],
+          32.0
+        ],
+        [
+          "reelWrong",
+          "INSTAGRAM_REEL",
+          "media_changed",
+          0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          699.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "active": 4,
+          "media_changed": 7,
+          "ambiguous_target": 1,
+          "missing_control": 1
+        },
+        "requests": {
+          "feedback": [
+            13,
+            11.955,
+            21.259
+          ],
+          "profile": [],
+          "select": [],
+          "mediaVisits": [],
+          "indexedMedia": [],
+          "markerNodes": [],
+          "markerQueries": [],
+          "sourceCostAll": [
+            12,
+            12.112,
+            18.58
+          ],
+          "copyCostAll": [
+            11,
+            17.435,
+            23.224
+          ],
+          "validationAll": [
+            12,
+            8.817,
+            11.946
+          ],
+          "controlCostAll": [
+            12,
+            29.123,
+            36.559
+          ],
+          "menuVisits": [
+            13,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            13,
+            1.0,
+            1.0
+          ],
+          "menuDetection": [
+            13,
+            3.468,
+            5.911
+          ],
+          "destinationRechecks": [
+            13,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            12,
+            29.238,
+            73.144
+          ],
+          "transitionWaitAll": [
+            11,
+            411.0,
+            521.0
+          ],
+          "acquired": [
+            4,
+            647.5,
+            1035.0
+          ],
+          "queue": [],
+          "transfer": [],
+          "total": [
+            13,
+            679.0,
+            1105.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 11
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 11,
+            "above100ms": 0,
+            "probes": [
+              11,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              11,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              11,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              11,
+              0.052,
+              0.502
+            ],
+            "validation": [
+              11,
+              6.723,
+              10.872
+            ],
+            "local": [
+              11,
+              17.435,
+              23.224
+            ],
+            "action": [
+              11,
+              18.549,
+              33.592
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 3
+            },
+            "fallbacks": {
+              "layout_changed": 3
+            },
+            "cold": 0,
+            "totalWalks": 9,
+            "discovery": 3,
+            "above100ms": 0,
+            "probes": [
+              3,
+              1.0,
+              1.0
+            ],
+            "visited": [
+              3,
+              19.0,
+              19.0
+            ],
+            "controls": [
+              3,
+              7.0,
+              7.0
+            ],
+            "lookup": [
+              3,
+              1.207,
+              2.24
+            ],
+            "validation": [
+              3,
+              1.384,
+              1.422
+            ],
+            "local": [
+              3,
+              11.263,
+              12.119
+            ],
+            "action": [
+              3,
+              12.417,
+              15.31
+            ]
+          },
+          "SHARE/NONE": {
+            "results": {
+              "missing_control": 1
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 3,
+            "discovery": 1,
+            "above100ms": 0,
+            "probes": [
+              1,
+              2.0,
+              2.0
+            ],
+            "visited": [
+              1,
+              30.0,
+              30.0
+            ],
+            "controls": [
+              1,
+              17.0,
+              17.0
+            ],
+            "lookup": [
+              1,
+              2.567,
+              2.567
+            ],
+            "validation": [
+              1,
+              0.0,
+              0.0
+            ],
+            "local": [
+              1,
+              15.338,
+              15.338
+            ],
+            "action": [
+              1,
+              0.0,
+              0.0
+            ]
+          },
+          "SHARE/STATIC": {
+            "results": {
+              "dispatched": 8
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 16,
+            "discovery": 0,
+            "above100ms": 0,
+            "probes": [
+              8,
+              1.0,
+              1.0
+            ],
+            "visited": [
+              8,
+              11.0,
+              11.0
+            ],
+            "controls": [
+              8,
+              6.0,
+              6.0
+            ],
+            "lookup": [
+              8,
+              1.203,
+              2.067
+            ],
+            "validation": [
+              8,
+              2.002,
+              5.329
+            ],
+            "local": [
+              8,
+              12.574,
+              18.58
+            ],
+            "action": [
+              8,
+              12.456,
+              46.99
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 0
+      }
+    },
+    "facebook-targeting": {
+      "observations": 7,
+      "outcomes": {
+        "accepted": 7
+      },
+      "controlAttempts": {
+        "SHARE/DYNAMIC": 5,
+        "COPY/DYNAMIC": 7,
+        "SHARE/ANCHORED": 1,
+        "SHARE/STATIC": 1
+      },
+      "events": [
+        [
+          "0-feed",
+          "FACEBOOK_FEED",
+          "accepted",
+          3678,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          812.0
+        ],
+        [
+          "1-feedScroll",
+          "FACEBOOK_FEED",
+          "accepted",
+          3679,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          817.0
+        ],
+        [
+          "2-feed",
+          "FACEBOOK_FEED",
+          "accepted",
+          3680,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          707.0
+        ],
+        [
+          "3-reelFixed",
+          "FACEBOOK_REEL",
+          "accepted",
+          3681,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          787.0
+        ],
+        [
+          "4-reelFixed",
+          "FACEBOOK_REEL",
+          "accepted",
+          3682,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          729.0
+        ],
+        [
+          "5-reelFixed",
+          "FACEBOOK_REEL",
+          "accepted",
+          3683,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          794.0
+        ],
+        [
+          "6-reelMoved",
+          "FACEBOOK_REEL",
+          "accepted",
+          3684,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          711.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "accepted": 7
+        },
+        "requests": {
+          "feedback": [
+            7,
+            10.509,
+            19.145
+          ],
+          "profile": [
+            7,
+            0.254,
+            1.473
+          ],
+          "select": [
+            7,
+            5.607,
+            8.633
+          ],
+          "mediaVisits": [
+            7,
+            0.0,
+            8.0
+          ],
+          "indexedMedia": [
+            7,
+            0.0,
+            0.0
+          ],
+          "markerNodes": [
+            7,
+            0.0,
+            0.0
+          ],
+          "markerQueries": [
+            7,
+            0.0,
+            0.0
+          ],
+          "sourceCostAll": [
+            7,
+            21.706,
+            35.094
+          ],
+          "copyCostAll": [
+            7,
+            17.487,
+            28.812
+          ],
+          "validationAll": [
+            7,
+            12.336,
+            20.033
+          ],
+          "controlCostAll": [
+            7,
+            43.921,
+            48.743
+          ],
+          "menuVisits": [
+            7,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            7,
+            1.0,
+            1.0
+          ],
+          "menuDetection": [
+            7,
+            4.391,
+            9.915
+          ],
+          "destinationRechecks": [
+            7,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            7,
+            34.876,
+            56.499
+          ],
+          "transitionWaitAll": [
+            7,
+            481.0,
+            497.0
+          ],
+          "acquired": [
+            7,
+            715.0,
+            742.0
+          ],
+          "queue": [
+            7,
+            60.0,
+            97.0
+          ],
+          "transfer": [],
+          "total": [
+            7,
+            787.0,
+            817.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 7
+            },
+            "fallbacks": {
+              "layout_changed": 1
+            },
+            "cold": 2,
+            "totalWalks": 0,
+            "discovery": 7,
+            "above100ms": 0,
+            "probes": [
+              7,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              7,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              7,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              7,
+              0.057,
+              0.096
+            ],
+            "validation": [
+              7,
+              4.129,
+              6.049
+            ],
+            "local": [
+              7,
+              17.487,
+              28.812
+            ],
+            "action": [
+              7,
+              24.838,
+              50.865
+            ]
+          },
+          "SHARE/ANCHORED": {
+            "results": {
+              "dispatched": 1
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 1,
+            "discovery": 0,
+            "above100ms": 0,
+            "probes": [
+              1,
+              1.0,
+              1.0
+            ],
+            "visited": [
+              1,
+              8.0,
+              8.0
+            ],
+            "controls": [
+              1,
+              19.0,
+              19.0
+            ],
+            "lookup": [
+              1,
+              0.524,
+              0.524
+            ],
+            "validation": [
+              1,
+              4.564,
+              4.564
+            ],
+            "local": [
+              1,
+              16.327,
+              16.327
+            ],
+            "action": [
+              1,
+              7.437,
+              7.437
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 5
+            },
+            "fallbacks": {
+              "layout_changed": 1
+            },
+            "cold": 2,
+            "totalWalks": 7,
+            "discovery": 5,
+            "above100ms": 0,
+            "probes": [
+              5,
+              0.0,
+              1.0
+            ],
+            "visited": [
+              5,
+              9.0,
+              16.0
+            ],
+            "controls": [
+              5,
+              20.0,
+              24.0
+            ],
+            "lookup": [
+              5,
+              0.128,
+              0.745
+            ],
+            "validation": [
+              5,
+              6.287,
+              15.904
+            ],
+            "local": [
+              5,
+              21.706,
+              35.094
+            ],
+            "action": [
+              5,
+              8.03,
+              10.038
+            ]
+          },
+          "SHARE/STATIC": {
+            "results": {
+              "dispatched": 1
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 0,
+            "above100ms": 0,
+            "probes": [
+              1,
+              1.0,
+              1.0
+            ],
+            "visited": [
+              1,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              1,
+              12.0,
+              12.0
+            ],
+            "lookup": [
+              1,
+              2.98,
+              2.98
+            ],
+            "validation": [
+              1,
+              12.785,
+              12.785
+            ],
+            "local": [
+              1,
+              33.206,
+              33.206
+            ],
+            "action": [
+              1,
+              6.046,
+              6.046
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 0
+      }
+    }
+  },
+  "additionalRuns": {
+    "pagedRecovery": {
+      "observations": 19,
+      "outcomes": {
+        "accepted": 14,
+        "missing_control": 5
+      },
+      "controlAttempts": {
+        "SHARE/STATIC": 6,
+        "COPY/DYNAMIC": 14,
+        "SHARE/NONE": 5,
+        "SHARE/DYNAMIC": 8
+      },
+      "events": [
+        [
+          "afterRestart",
+          "TIKTOK_POST",
+          "accepted",
+          3251,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          748.0
+        ],
+        [
+          "ambiguous",
+          "TIKTOK_POST",
+          "missing_control",
+          0,
+          [],
+          26.0
+        ],
+        [
+          "arabic",
+          "TIKTOK_POST",
+          "accepted",
+          3248,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          658.0
+        ],
+        [
+          "changed",
+          "TIKTOK_POST",
+          "accepted",
+          3249,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          691.0
+        ],
+        [
+          "changedAgain",
+          "TIKTOK_POST",
+          "accepted",
+          3250,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          696.0
+        ],
+        [
+          "chinese",
+          "TIKTOK_POST",
+          "accepted",
+          3253,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          682.0
+        ],
+        [
+          "clickAction",
+          "TIKTOK_POST",
+          "accepted",
+          3254,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          741.0
+        ],
+        [
+          "contradiction",
+          "TIKTOK_POST",
+          "missing_control",
+          0,
+          [],
+          50.0
+        ],
+        [
+          "count",
+          "TIKTOK_POST",
+          "accepted",
+          3246,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          750.0
+        ],
+        [
+          "destination",
+          "TIKTOK_POST",
+          "missing_control",
+          0,
+          [],
+          46.0
+        ],
+        [
+          "movedAgain",
+          "TIKTOK_POST",
+          "accepted",
+          3258,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          733.0
+        ],
+        [
+          "movedOnly",
+          "TIKTOK_POST",
+          "accepted",
+          3257,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          729.0
+        ],
+        [
+          "movedRestart",
+          "TIKTOK_POST",
+          "accepted",
+          3259,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          709.0
+        ],
+        [
+          "noId",
+          "TIKTOK_POST",
+          "accepted",
+          3256,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          736.0
+        ],
+        [
+          "numberOnly",
+          "TIKTOK_POST",
+          "missing_control",
+          0,
+          [],
+          43.0
+        ],
+        [
+          "publish",
+          "TIKTOK_POST",
+          "missing_control",
+          0,
+          [],
+          38.0
+        ],
+        [
+          "recording",
+          "TIKTOK_POST",
+          "accepted",
+          3247,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          699.0
+        ],
+        [
+          "resource",
+          "TIKTOK_POST",
+          "accepted",
+          3252,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          696.0
+        ],
+        [
+          "tooltip",
+          "TIKTOK_POST",
+          "accepted",
+          3255,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          678.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "accepted": 14,
+          "missing_control": 5
+        },
+        "requests": {
+          "feedback": [
+            19,
+            10.874,
+            26.756
+          ],
+          "profile": [],
+          "select": [],
+          "mediaVisits": [],
+          "indexedMedia": [],
+          "markerNodes": [],
+          "markerQueries": [],
+          "sourceCostAll": [
+            19,
+            18.503,
+            28.104
+          ],
+          "copyCostAll": [
+            14,
+            23.426,
+            38.246
+          ],
+          "validationAll": [
+            19,
+            11.481,
+            32.524
+          ],
+          "controlCostAll": [
+            19,
+            34.523,
+            60.53
+          ],
+          "menuVisits": [
+            19,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            19,
+            1.0,
+            1.0
+          ],
+          "menuDetection": [
+            19,
+            3.536,
+            10.997
+          ],
+          "destinationRechecks": [
+            19,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            19,
+            21.497,
+            56.912
+          ],
+          "transitionWaitAll": [
+            14,
+            398.0,
+            409.0
+          ],
+          "acquired": [
+            14,
+            648.0,
+            694.0
+          ],
+          "queue": [
+            14,
+            46.0,
+            105.0
+          ],
+          "transfer": [],
+          "total": [
+            19,
+            696.0,
+            750.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 14
+            },
+            "fallbacks": {},
+            "cold": 3,
+            "totalWalks": 0,
+            "discovery": 14,
+            "above100ms": 0,
+            "probes": [
+              14,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              14,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              14,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              14,
+              0.098,
+              0.769
+            ],
+            "validation": [
+              14,
+              7.832,
+              16.991
+            ],
+            "local": [
+              14,
+              23.426,
+              38.246
+            ],
+            "action": [
+              14,
+              15.679,
+              39.582
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 8
+            },
+            "fallbacks": {
+              "layout_changed": 4,
+              "invalid_position": 1
+            },
+            "cold": 1,
+            "totalWalks": 16,
+            "discovery": 8,
+            "above100ms": 0,
+            "probes": [
+              8,
+              0.0,
+              2.0
+            ],
+            "visited": [
+              8,
+              10.0,
+              10.0
+            ],
+            "controls": [
+              8,
+              3.0,
+              4.0
+            ],
+            "lookup": [
+              8,
+              0.719,
+              3.536
+            ],
+            "validation": [
+              8,
+              11.476,
+              14.214
+            ],
+            "local": [
+              8,
+              20.09,
+              27.425
+            ],
+            "action": [
+              8,
+              13.261,
+              22.857
+            ]
+          },
+          "SHARE/NONE": {
+            "results": {
+              "missing_control": 5
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 9,
+            "discovery": 5,
+            "above100ms": 0,
+            "probes": [
+              5,
+              1.0,
+              2.0
+            ],
+            "visited": [
+              5,
+              10.0,
+              10.0
+            ],
+            "controls": [
+              5,
+              5.0,
+              7.0
+            ],
+            "lookup": [
+              5,
+              0.821,
+              10.678
+            ],
+            "validation": [
+              5,
+              0.0,
+              0.0
+            ],
+            "local": [
+              5,
+              11.544,
+              17.634
+            ],
+            "action": [
+              5,
+              0.0,
+              0.0
+            ]
+          },
+          "SHARE/STATIC": {
+            "results": {
+              "dispatched": 6
+            },
+            "fallbacks": {
+              "compatible": 1
+            },
+            "cold": 2,
+            "totalWalks": 6,
+            "discovery": 0,
+            "above100ms": 0,
+            "probes": [
+              6,
+              1.0,
+              2.0
+            ],
+            "visited": [
+              6,
+              5.0,
+              5.0
+            ],
+            "controls": [
+              6,
+              7.0,
+              7.0
+            ],
+            "lookup": [
+              6,
+              0.875,
+              1.589
+            ],
+            "validation": [
+              6,
+              7.079,
+              15.533
+            ],
+            "local": [
+              6,
+              21.423,
+              28.104
+            ],
+            "action": [
+              6,
+              8.049,
+              9.385
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 0
+      },
+      "targetColumns": [
+        "case",
+        "attempted",
+        "method",
+        "reason",
+        "fallback",
+        "discovery",
+        "outcome",
+        "inspected",
+        "visits"
+      ],
+      "targets": [
+        [
+          "afterRestart",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          4,
+          5
+        ],
+        [
+          "ambiguous",
+          "STATIC",
+          "NONE",
+          "missing_control",
+          false,
+          true,
+          "missing_control",
+          2,
+          5
+        ],
+        [
+          "arabic",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          5,
+          5
+        ],
+        [
+          "changed",
+          "STATIC",
+          "DYNAMIC",
+          "layout_changed",
+          true,
+          true,
+          "dispatched",
+          1,
+          10
+        ],
+        [
+          "changedAgain",
+          "STATIC",
+          "DYNAMIC",
+          "invalid_position",
+          true,
+          true,
+          "dispatched",
+          1,
+          10
+        ],
+        [
+          "chinese",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          true,
+          false,
+          "dispatched",
+          5,
+          5
+        ],
+        [
+          "clickAction",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          5,
+          5
+        ],
+        [
+          "contradiction",
+          "DYNAMIC",
+          "NONE",
+          "missing_control",
+          false,
+          true,
+          "missing_control",
+          0,
+          10
+        ],
+        [
+          "count",
+          "DYNAMIC",
+          "DYNAMIC",
+          "live_selector",
+          false,
+          true,
+          "dispatched",
+          0,
+          10
+        ],
+        [
+          "destination",
+          "STATIC",
+          "NONE",
+          "missing_control",
+          false,
+          true,
+          "missing_control",
+          2,
+          10
+        ],
+        [
+          "movedAgain",
+          "DYNAMIC",
+          "DYNAMIC",
+          "live_selector",
+          false,
+          true,
+          "dispatched",
+          0,
+          10
+        ],
+        [
+          "movedOnly",
+          "DYNAMIC",
+          "DYNAMIC",
+          "layout_changed",
+          true,
+          true,
+          "dispatched",
+          0,
+          10
+        ],
+        [
+          "movedRestart",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          4,
+          5
+        ],
+        [
+          "noId",
+          "DYNAMIC",
+          "DYNAMIC",
+          "layout_changed",
+          true,
+          true,
+          "dispatched",
+          0,
+          10
+        ],
+        [
+          "numberOnly",
+          "DYNAMIC",
+          "NONE",
+          "missing_control",
+          false,
+          true,
+          "missing_control",
+          0,
+          10
+        ],
+        [
+          "publish",
+          "STATIC",
+          "NONE",
+          "missing_control",
+          false,
+          true,
+          "missing_control",
+          1,
+          10
+        ],
+        [
+          "recording",
+          "DYNAMIC",
+          "DYNAMIC",
+          "live_selector",
+          false,
+          true,
+          "dispatched",
+          0,
+          10
+        ],
+        [
+          "resource",
+          "STATIC",
+          "DYNAMIC",
+          "layout_changed",
+          true,
+          true,
+          "dispatched",
+          1,
+          10
+        ],
+        [
+          "tooltip",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          5,
+          5
+        ]
+      ]
+    },
+    "crossSourceRecovery": {
+      "observations": 14,
+      "outcomes": {
+        "accepted": 13,
+        "missing_control": 1
+      },
+      "controlAttempts": {
+        "SHARE/DYNAMIC": 7,
+        "COPY/DYNAMIC": 13,
+        "SHARE/STATIC": 6,
+        "SHARE/NONE": 1
+      },
+      "events": [
+        [
+          "facebook-before",
+          "FACEBOOK_REEL",
+          "accepted",
+          3260,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          730.0
+        ],
+        [
+          "facebook-confirm",
+          "FACEBOOK_REEL",
+          "accepted",
+          3261,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          852.0
+        ],
+        [
+          "facebook-replacement",
+          "FACEBOOK_REEL",
+          "accepted",
+          3263,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          714.0
+        ],
+        [
+          "facebook-restart",
+          "FACEBOOK_REEL",
+          "accepted",
+          3265,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          772.0
+        ],
+        [
+          "facebook-second",
+          "FACEBOOK_REEL",
+          "accepted",
+          3264,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          724.0
+        ],
+        [
+          "facebook-warm",
+          "FACEBOOK_REEL",
+          "accepted",
+          3262,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          815.0
+        ],
+        [
+          "instagram-replacement",
+          "INSTAGRAM_FEED",
+          "accepted",
+          3272,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          748.0
+        ],
+        [
+          "instagram-unrelated",
+          "INSTAGRAM_FEED",
+          "missing_control",
+          0,
+          [],
+          2747.0
+        ],
+        [
+          "rednote-before",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3266,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          761.0
+        ],
+        [
+          "rednote-confirm",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3267,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          707.0
+        ],
+        [
+          "rednote-replacement",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3269,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          707.0
+        ],
+        [
+          "rednote-restart",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3271,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          702.0
+        ],
+        [
+          "rednote-second",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3270,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          789.0
+        ],
+        [
+          "rednote-warm",
+          "REDNOTE_VIDEO",
+          "accepted",
+          3268,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          777.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "accepted": 13,
+          "missing_control": 1
+        },
+        "requests": {
+          "feedback": [
+            14,
+            15.04,
+            20.114
+          ],
+          "profile": [
+            6,
+            0.595,
+            8.165
+          ],
+          "select": [
+            6,
+            11.891,
+            16.176
+          ],
+          "mediaVisits": [
+            6,
+            0.0,
+            0.0
+          ],
+          "indexedMedia": [
+            6,
+            0.0,
+            0.0
+          ],
+          "markerNodes": [
+            6,
+            0.0,
+            0.0
+          ],
+          "markerQueries": [
+            6,
+            0.0,
+            0.0
+          ],
+          "sourceCostAll": [
+            14,
+            29.266,
+            46.856
+          ],
+          "copyCostAll": [
+            13,
+            27.8,
+            45.285
+          ],
+          "validationAll": [
+            14,
+            15.741,
+            32.765
+          ],
+          "controlCostAll": [
+            14,
+            57.611,
+            72.937
+          ],
+          "menuVisits": [
+            14,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            14,
+            1.0,
+            1.0
+          ],
+          "menuDetection": [
+            14,
+            5.071,
+            15.59
+          ],
+          "destinationRechecks": [
+            14,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            14,
+            29.599,
+            86.05
+          ],
+          "transitionWaitAll": [
+            13,
+            405.0,
+            530.0
+          ],
+          "acquired": [
+            13,
+            697.0,
+            807.0
+          ],
+          "queue": [
+            13,
+            49.0,
+            63.0
+          ],
+          "transfer": [],
+          "total": [
+            14,
+            754.5,
+            2747.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 13
+            },
+            "fallbacks": {
+              "layout_changed": 1
+            },
+            "cold": 5,
+            "totalWalks": 0,
+            "discovery": 13,
+            "above100ms": 0,
+            "probes": [
+              13,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              13,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              13,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              13,
+              0.161,
+              1.017
+            ],
+            "validation": [
+              13,
+              5.589,
+              15.932
+            ],
+            "local": [
+              13,
+              27.8,
+              45.285
+            ],
+            "action": [
+              13,
+              23.058,
+              80.453
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 7
+            },
+            "fallbacks": {
+              "layout_changed": 3,
+              "invalid_position": 2
+            },
+            "cold": 2,
+            "totalWalks": 18,
+            "discovery": 7,
+            "above100ms": 0,
+            "probes": [
+              7,
+              1.0,
+              1.0
+            ],
+            "visited": [
+              7,
+              9.0,
+              146.0
+            ],
+            "controls": [
+              7,
+              16.0,
+              30.0
+            ],
+            "lookup": [
+              7,
+              1.065,
+              4.791
+            ],
+            "validation": [
+              7,
+              11.852,
+              16.833
+            ],
+            "local": [
+              7,
+              31.637,
+              46.856
+            ],
+            "action": [
+              7,
+              11.885,
+              20.751
+            ]
+          },
+          "SHARE/NONE": {
+            "results": {
+              "missing_control": 1
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 2,
+            "discovery": 1,
+            "above100ms": 0,
+            "probes": [
+              1,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              1,
+              32.0,
+              32.0
+            ],
+            "controls": [
+              1,
+              14.0,
+              14.0
+            ],
+            "lookup": [
+              1,
+              0.274,
+              0.274
+            ],
+            "validation": [
+              1,
+              0.0,
+              0.0
+            ],
+            "local": [
+              1,
+              9.246,
+              9.246
+            ],
+            "action": [
+              1,
+              0.0,
+              0.0
+            ]
+          },
+          "SHARE/STATIC": {
+            "results": {
+              "dispatched": 6
+            },
+            "fallbacks": {},
+            "cold": 3,
+            "totalWalks": 4,
+            "discovery": 0,
+            "above100ms": 0,
+            "probes": [
+              6,
+              1.0,
+              1.0
+            ],
+            "visited": [
+              6,
+              11.0,
+              11.0
+            ],
+            "controls": [
+              6,
+              4.0,
+              12.0
+            ],
+            "lookup": [
+              6,
+              1.381,
+              5.895
+            ],
+            "validation": [
+              6,
+              8.691,
+              11.094
+            ],
+            "local": [
+              6,
+              27.852,
+              42.038
+            ],
+            "action": [
+              6,
+              9.363,
+              13.572
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 0
+      },
+      "targetColumns": [
+        "case",
+        "attempted",
+        "method",
+        "reason",
+        "fallback",
+        "discovery",
+        "outcome",
+        "inspected",
+        "visits"
+      ],
+      "targets": [
+        [
+          "facebook-before",
+          "DYNAMIC",
+          "DYNAMIC",
+          "live_selector",
+          false,
+          true,
+          "dispatched",
+          0,
+          9
+        ],
+        [
+          "facebook-confirm",
+          "DYNAMIC",
+          "DYNAMIC",
+          "live_selector",
+          false,
+          true,
+          "dispatched",
+          0,
+          9
+        ],
+        [
+          "facebook-replacement",
+          "STATIC",
+          "DYNAMIC",
+          "layout_changed",
+          true,
+          true,
+          "dispatched",
+          0,
+          9
+        ],
+        [
+          "facebook-restart",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          3,
+          0
+        ],
+        [
+          "facebook-second",
+          "STATIC",
+          "DYNAMIC",
+          "invalid_position",
+          true,
+          true,
+          "dispatched",
+          0,
+          9
+        ],
+        [
+          "facebook-warm",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          3,
+          0
+        ],
+        [
+          "instagram-replacement",
+          "DYNAMIC",
+          "DYNAMIC",
+          "layout_changed",
+          true,
+          true,
+          "dispatched",
+          0,
+          146
+        ],
+        [
+          "instagram-unrelated",
+          "DYNAMIC",
+          "NONE",
+          "missing_control",
+          false,
+          true,
+          "missing_control",
+          0,
+          32
+        ],
+        [
+          "rednote-before",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          2,
+          11
+        ],
+        [
+          "rednote-confirm",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          2,
+          11
+        ],
+        [
+          "rednote-replacement",
+          "STATIC",
+          "DYNAMIC",
+          "layout_changed",
+          true,
+          true,
+          "dispatched",
+          0,
+          22
+        ],
+        [
+          "rednote-restart",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          2,
+          11
+        ],
+        [
+          "rednote-second",
+          "STATIC",
+          "DYNAMIC",
+          "invalid_position",
+          true,
+          true,
+          "dispatched",
+          0,
+          22
+        ],
+        [
+          "rednote-warm",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          2,
+          11
+        ]
+      ]
+    },
+    "reelRecovery": {
+      "observations": 6,
+      "outcomes": {
+        "accepted": 6
+      },
+      "controlAttempts": {
+        "SHARE/DYNAMIC": 4,
+        "COPY/DYNAMIC": 6,
+        "SHARE/STATIC": 2
+      },
+      "events": [
+        [
+          "reel-before",
+          "INSTAGRAM_REEL",
+          "accepted",
+          3273,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          711.0
+        ],
+        [
+          "reel-confirm",
+          "INSTAGRAM_REEL",
+          "accepted",
+          3274,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          773.0
+        ],
+        [
+          "reel-replacement",
+          "INSTAGRAM_REEL",
+          "accepted",
+          3276,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          736.0
+        ],
+        [
+          "reel-restart",
+          "INSTAGRAM_REEL",
+          "accepted",
+          3278,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          794.0
+        ],
+        [
+          "reel-second",
+          "INSTAGRAM_REEL",
+          "accepted",
+          3277,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          706.0
+        ],
+        [
+          "reel-warm",
+          "INSTAGRAM_REEL",
+          "accepted",
+          3275,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          687.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "accepted": 6
+        },
+        "requests": {
+          "feedback": [
+            6,
+            9.995,
+            14.686
+          ],
+          "profile": [],
+          "select": [],
+          "mediaVisits": [],
+          "indexedMedia": [],
+          "markerNodes": [],
+          "markerQueries": [],
+          "sourceCostAll": [
+            6,
+            7.47,
+            20.883
+          ],
+          "copyCostAll": [
+            6,
+            22.099,
+            29.856
+          ],
+          "validationAll": [
+            6,
+            13.363,
+            16.537
+          ],
+          "controlCostAll": [
+            6,
+            33.2,
+            45.425
+          ],
+          "menuVisits": [
+            6,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            6,
+            1.0,
+            1.0
+          ],
+          "menuDetection": [
+            6,
+            4.438,
+            8.307
+          ],
+          "destinationRechecks": [
+            6,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            6,
+            37.794,
+            57.004
+          ],
+          "transitionWaitAll": [
+            6,
+            406.5,
+            492.0
+          ],
+          "acquired": [
+            6,
+            681.5,
+            726.0
+          ],
+          "queue": [
+            6,
+            45.5,
+            73.0
+          ],
+          "transfer": [],
+          "total": [
+            6,
+            723.5,
+            794.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 6
+            },
+            "fallbacks": {},
+            "cold": 2,
+            "totalWalks": 0,
+            "discovery": 6,
+            "above100ms": 0,
+            "probes": [
+              6,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              6,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              6,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              6,
+              0.134,
+              0.17
+            ],
+            "validation": [
+              6,
+              6.075,
+              12.318
+            ],
+            "local": [
+              6,
+              22.099,
+              29.856
+            ],
+            "action": [
+              6,
+              23.924,
+              36.77
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 4
+            },
+            "fallbacks": {
+              "layout_changed": 1,
+              "invalid_position": 1
+            },
+            "cold": 1,
+            "totalWalks": 12,
+            "discovery": 4,
+            "above100ms": 0,
+            "probes": [
+              4,
+              0.5,
+              1.0
+            ],
+            "visited": [
+              4,
+              22.0,
+              23.0
+            ],
+            "controls": [
+              4,
+              3.5,
+              4.0
+            ],
+            "lookup": [
+              4,
+              0.946,
+              1.818
+            ],
+            "validation": [
+              4,
+              2.911,
+              11.43
+            ],
+            "local": [
+              4,
+              7.016,
+              20.883
+            ],
+            "action": [
+              4,
+              16.721,
+              20.234
+            ]
+          },
+          "SHARE/STATIC": {
+            "results": {
+              "dispatched": 2
+            },
+            "fallbacks": {},
+            "cold": 1,
+            "totalWalks": 4,
+            "discovery": 0,
+            "above100ms": 0,
+            "probes": [
+              2,
+              1.0,
+              1.0
+            ],
+            "visited": [
+              2,
+              11.5,
+              12.0
+            ],
+            "controls": [
+              2,
+              6.5,
+              7.0
+            ],
+            "lookup": [
+              2,
+              0.78,
+              0.849
+            ],
+            "validation": [
+              2,
+              5.328,
+              9.426
+            ],
+            "local": [
+              2,
+              11.102,
+              15.693
+            ],
+            "action": [
+              2,
+              10.171,
+              14.03
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 0,
+        "copyCostAll": 0
+      },
+      "targetColumns": [
+        "case",
+        "attempted",
+        "method",
+        "reason",
+        "fallback",
+        "discovery",
+        "outcome",
+        "inspected",
+        "visits"
+      ],
+      "targets": [
+        [
+          "reel-before",
+          "DYNAMIC",
+          "DYNAMIC",
+          "live_selector",
+          false,
+          true,
+          "dispatched",
+          0,
+          21
+        ],
+        [
+          "reel-confirm",
+          "DYNAMIC",
+          "DYNAMIC",
+          "live_selector",
+          false,
+          true,
+          "dispatched",
+          0,
+          21
+        ],
+        [
+          "reel-replacement",
+          "STATIC",
+          "DYNAMIC",
+          "layout_changed",
+          true,
+          true,
+          "dispatched",
+          1,
+          23
+        ],
+        [
+          "reel-restart",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          5,
+          12
+        ],
+        [
+          "reel-second",
+          "STATIC",
+          "DYNAMIC",
+          "invalid_position",
+          true,
+          true,
+          "dispatched",
+          1,
+          23
+        ],
+        [
+          "reel-warm",
+          "STATIC",
+          "STATIC",
+          "compatible",
+          false,
+          false,
+          "dispatched",
+          4,
+          11
+        ]
+      ]
+    },
+    "arabicFeed": {
+      "observations": 30,
+      "outcomes": {
+        "accepted": 30
+      },
+      "controlAttempts": {
+        "SHARE/ANCHORED": 12,
+        "COPY/DYNAMIC": 30,
+        "SHARE/DYNAMIC": 18
+      },
+      "events": [
+        [
+          "0-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3685,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          797.0
+        ],
+        [
+          "1-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3686,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          739.0
+        ],
+        [
+          "10-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3695,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          786.0
+        ],
+        [
+          "11-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3696,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          832.0
+        ],
+        [
+          "12-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3697,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          739.0
+        ],
+        [
+          "13-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3698,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1167.0
+        ],
+        [
+          "14-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3699,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          1148.0
+        ],
+        [
+          "15-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3700,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          764.0
+        ],
+        [
+          "16-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3701,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          757.0
+        ],
+        [
+          "17-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3702,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          756.0
+        ],
+        [
+          "18-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3703,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          1036.0
+        ],
+        [
+          "19-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3704,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          876.0
+        ],
+        [
+          "2-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3687,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          740.0
+        ],
+        [
+          "20-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3705,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          953.0
+        ],
+        [
+          "21-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3706,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          757.0
+        ],
+        [
+          "22-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3707,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          754.0
+        ],
+        [
+          "23-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3708,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          719.0
+        ],
+        [
+          "24-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3709,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          697.0
+        ],
+        [
+          "25-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3710,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          747.0
+        ],
+        [
+          "26-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3711,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          903.0
+        ],
+        [
+          "27-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3712,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1052.0
+        ],
+        [
+          "28-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3713,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          985.0
+        ],
+        [
+          "29-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3714,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          744.0
+        ],
+        [
+          "3-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3688,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          809.0
+        ],
+        [
+          "4-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3689,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          745.0
+        ],
+        [
+          "5-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3690,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          1047.0
+        ],
+        [
+          "6-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3691,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          716.0
+        ],
+        [
+          "7-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3692,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          748.0
+        ],
+        [
+          "8-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3693,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          829.0
+        ],
+        [
+          "9-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3694,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          1172.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "accepted": 30
+        },
+        "requests": {
+          "feedback": [
+            30,
+            8.2,
+            18.082
+          ],
+          "profile": [
+            30,
+            0.304,
+            1.307
+          ],
+          "select": [
+            30,
+            7.865,
+            264.983
+          ],
+          "mediaVisits": [
+            30,
+            8.0,
+            8.0
+          ],
+          "indexedMedia": [
+            30,
+            0.0,
+            0.0
+          ],
+          "markerNodes": [
+            30,
+            0.0,
+            0.0
+          ],
+          "markerQueries": [
+            30,
+            0.0,
+            0.0
+          ],
+          "sourceCostAll": [
+            30,
+            25.053,
+            333.821
+          ],
+          "copyCostAll": [
+            30,
+            35.029,
+            126.374
+          ],
+          "validationAll": [
+            30,
+            15.887,
+            48.719
+          ],
+          "controlCostAll": [
+            30,
+            100.161,
+            337.864
+          ],
+          "menuVisits": [
+            30,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            30,
+            1.0,
+            1.0
+          ],
+          "menuDetection": [
+            30,
+            16.403,
+            87.271
+          ],
+          "destinationRechecks": [
+            30,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            30,
+            28.569,
+            55.524
+          ],
+          "transitionWaitAll": [
+            30,
+            448.0,
+            568.0
+          ],
+          "acquired": [
+            30,
+            712.0,
+            1080.0
+          ],
+          "queue": [
+            30,
+            67.5,
+            92.0
+          ],
+          "transfer": [],
+          "total": [
+            30,
+            775.0,
+            1167.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 30
+            },
+            "fallbacks": {
+              "layout_changed": 1
+            },
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 30,
+            "above100ms": 4,
+            "probes": [
+              30,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              30,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              30,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              30,
+              0.044,
+              0.566
+            ],
+            "validation": [
+              30,
+              3.188,
+              34.884
+            ],
+            "local": [
+              30,
+              35.029,
+              126.374
+            ],
+            "action": [
+              30,
+              15.359,
+              50.845
+            ]
+          },
+          "SHARE/ANCHORED": {
+            "results": {
+              "dispatched": 12
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 12,
+            "discovery": 0,
+            "above100ms": 3,
+            "probes": [
+              12,
+              1.0,
+              1.0
+            ],
+            "visited": [
+              12,
+              8.0,
+              8.0
+            ],
+            "controls": [
+              12,
+              19.0,
+              19.0
+            ],
+            "lookup": [
+              12,
+              0.77,
+              47.57
+            ],
+            "validation": [
+              12,
+              8.695,
+              28.409
+            ],
+            "local": [
+              12,
+              24.376,
+              333.821
+            ],
+            "action": [
+              12,
+              10.6,
+              18.13
+            ]
+          },
+          "SHARE/DYNAMIC": {
+            "results": {
+              "dispatched": 18
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 36,
+            "discovery": 18,
+            "above100ms": 4,
+            "probes": [
+              18,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              18,
+              16.0,
+              16.0
+            ],
+            "controls": [
+              18,
+              24.0,
+              24.0
+            ],
+            "lookup": [
+              18,
+              0.105,
+              1.8
+            ],
+            "validation": [
+              18,
+              9.471,
+              46.874
+            ],
+            "local": [
+              18,
+              25.492,
+              340.372
+            ],
+            "action": [
+              18,
+              11.806,
+              22.046
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 7,
+        "copyCostAll": 4
+      }
+    },
+    "arabicWarm": {
+      "observations": 30,
+      "outcomes": {
+        "accepted": 30
+      },
+      "controlAttempts": {
+        "SHARE/ANCHORED": 30,
+        "COPY/DYNAMIC": 30
+      },
+      "events": [
+        [
+          "0-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3715,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          875.0
+        ],
+        [
+          "1-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3716,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          734.0
+        ],
+        [
+          "10-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3725,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          689.0
+        ],
+        [
+          "11-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3726,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          760.0
+        ],
+        [
+          "12-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3727,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          804.0
+        ],
+        [
+          "13-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3728,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          953.0
+        ],
+        [
+          "14-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3729,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          854.0
+        ],
+        [
+          "15-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3730,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          743.0
+        ],
+        [
+          "16-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3731,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          739.0
+        ],
+        [
+          "17-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3732,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          940.0
+        ],
+        [
+          "18-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3733,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          1256.0
+        ],
+        [
+          "19-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3734,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          973.0
+        ],
+        [
+          "2-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3717,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          961.0
+        ],
+        [
+          "20-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3735,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          937.0
+        ],
+        [
+          "21-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3736,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          888.0
+        ],
+        [
+          "22-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3737,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          784.0
+        ],
+        [
+          "23-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3738,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          815.0
+        ],
+        [
+          "24-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3739,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          868.0
+        ],
+        [
+          "25-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3740,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          782.0
+        ],
+        [
+          "26-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3741,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          689.0
+        ],
+        [
+          "27-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3742,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          1084.0
+        ],
+        [
+          "28-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3743,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          799.0
+        ],
+        [
+          "29-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3744,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          746.0
+        ],
+        [
+          "3-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3718,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          735.0
+        ],
+        [
+          "4-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3719,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          792.0
+        ],
+        [
+          "5-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3720,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          895.0
+        ],
+        [
+          "6-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3721,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          783.0
+        ],
+        [
+          "7-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3722,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          783.0
+        ],
+        [
+          "8-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3723,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          842.0
+        ],
+        [
+          "9-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3724,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          726.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "accepted": 30
+        },
+        "requests": {
+          "feedback": [
+            30,
+            11.896,
+            25.26
+          ],
+          "profile": [
+            30,
+            0.669,
+            1.834
+          ],
+          "select": [
+            30,
+            6.864,
+            45.95
+          ],
+          "mediaVisits": [
+            30,
+            8.0,
+            8.0
+          ],
+          "indexedMedia": [
+            30,
+            0.0,
+            0.0
+          ],
+          "markerNodes": [
+            30,
+            0.0,
+            0.0
+          ],
+          "markerQueries": [
+            30,
+            0.0,
+            0.0
+          ],
+          "sourceCostAll": [
+            30,
+            22.607,
+            219.001
+          ],
+          "copyCostAll": [
+            30,
+            39.99,
+            145.989
+          ],
+          "validationAll": [
+            30,
+            19.324,
+            86.598
+          ],
+          "controlCostAll": [
+            30,
+            93.256,
+            236.601
+          ],
+          "menuVisits": [
+            30,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            30,
+            1.0,
+            1.0
+          ],
+          "menuDetection": [
+            30,
+            22.089,
+            78.183
+          ],
+          "destinationRechecks": [
+            30,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            30,
+            31.643,
+            80.188
+          ],
+          "transitionWaitAll": [
+            30,
+            457.0,
+            586.0
+          ],
+          "acquired": [
+            30,
+            729.0,
+            960.0
+          ],
+          "queue": [
+            30,
+            72.0,
+            232.0
+          ],
+          "transfer": [],
+          "total": [
+            30,
+            801.5,
+            1084.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 30
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 30,
+            "above100ms": 7,
+            "probes": [
+              30,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              30,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              30,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              30,
+              0.074,
+              0.683
+            ],
+            "validation": [
+              30,
+              7.718,
+              55.163
+            ],
+            "local": [
+              30,
+              39.99,
+              145.989
+            ],
+            "action": [
+              30,
+              19.598,
+              47.316
+            ]
+          },
+          "SHARE/ANCHORED": {
+            "results": {
+              "dispatched": 30
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 30,
+            "discovery": 0,
+            "above100ms": 4,
+            "probes": [
+              30,
+              1.0,
+              1.0
+            ],
+            "visited": [
+              30,
+              8.0,
+              8.0
+            ],
+            "controls": [
+              30,
+              19.0,
+              19.0
+            ],
+            "lookup": [
+              30,
+              0.637,
+              3.136
+            ],
+            "validation": [
+              30,
+              7.38,
+              68.191
+            ],
+            "local": [
+              30,
+              22.607,
+              219.001
+            ],
+            "action": [
+              30,
+              11.367,
+              37.883
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 4,
+        "copyCostAll": 7
+      }
+    },
+    "arabicQuiet": {
+      "observations": 30,
+      "outcomes": {
+        "accepted": 30
+      },
+      "controlAttempts": {
+        "SHARE/ANCHORED": 30,
+        "COPY/DYNAMIC": 30
+      },
+      "events": [
+        [
+          "0-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3745,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          1043.0
+        ],
+        [
+          "1-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3746,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          1018.0
+        ],
+        [
+          "10-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3755,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          817.0
+        ],
+        [
+          "11-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3756,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          729.0
+        ],
+        [
+          "12-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3757,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          725.0
+        ],
+        [
+          "13-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3758,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          813.0
+        ],
+        [
+          "14-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3759,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          977.0
+        ],
+        [
+          "15-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3760,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          686.0
+        ],
+        [
+          "16-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3761,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          720.0
+        ],
+        [
+          "17-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3762,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          857.0
+        ],
+        [
+          "18-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3763,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          736.0
+        ],
+        [
+          "19-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3764,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          718.0
+        ],
+        [
+          "2-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3747,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          766.0
+        ],
+        [
+          "20-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3765,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          730.0
+        ],
+        [
+          "21-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3766,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          698.0
+        ],
+        [
+          "22-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3767,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          939.0
+        ],
+        [
+          "23-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3768,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          690.0
+        ],
+        [
+          "24-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3769,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          698.0
+        ],
+        [
+          "25-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3770,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          994.0
+        ],
+        [
+          "26-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3771,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          928.0
+        ],
+        [
+          "27-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3772,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          788.0
+        ],
+        [
+          "28-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3773,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          858.0
+        ],
+        [
+          "29-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3774,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          946.0
+        ],
+        [
+          "3-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3748,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          694.0
+        ],
+        [
+          "4-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3749,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          784.0
+        ],
+        [
+          "5-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3750,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          743.0
+        ],
+        [
+          "6-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3751,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          803.0
+        ],
+        [
+          "7-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3752,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          725.0
+        ],
+        [
+          "8-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3753,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          755.0
+        ],
+        [
+          "9-feedArabic",
+          "FACEBOOK_FEED",
+          "accepted",
+          3754,
+          [
+            "SHARE/ANCHORED",
+            "COPY/DYNAMIC"
+          ],
+          1098.0
+        ]
+      ],
+      "timing": {
+        "outcomes": {
+          "accepted": 30
+        },
+        "requests": {
+          "feedback": [
+            30,
+            14.08,
+            19.393
+          ],
+          "profile": [
+            30,
+            0.413,
+            9.248
+          ],
+          "select": [
+            30,
+            7.036,
+            233.977
+          ],
+          "mediaVisits": [
+            30,
+            8.0,
+            8.0
+          ],
+          "indexedMedia": [
+            30,
+            0.0,
+            0.0
+          ],
+          "markerNodes": [
+            30,
+            0.0,
+            0.0
+          ],
+          "markerQueries": [
+            30,
+            0.0,
+            0.0
+          ],
+          "sourceCostAll": [
+            30,
+            28.697,
+            309.424
+          ],
+          "copyCostAll": [
+            30,
+            22.325,
+            90.777
+          ],
+          "validationAll": [
+            30,
+            16.131,
+            56.57
+          ],
+          "controlCostAll": [
+            30,
+            80.37,
+            330.057
+          ],
+          "menuVisits": [
+            30,
+            0.0,
+            0.0
+          ],
+          "menuControls": [
+            30,
+            1.0,
+            1.0
+          ],
+          "menuDetection": [
+            30,
+            8.09,
+            53.516
+          ],
+          "destinationRechecks": [
+            30,
+            0.0,
+            0.0
+          ],
+          "dispatchAll": [
+            30,
+            25.175,
+            40.868
+          ],
+          "transitionWaitAll": [
+            30,
+            426.5,
+            507.0
+          ],
+          "acquired": [
+            30,
+            699.5,
+            947.0
+          ],
+          "queue": [
+            30,
+            71.0,
+            96.0
+          ],
+          "transfer": [],
+          "total": [
+            30,
+            775.0,
+            1043.0
+          ]
+        },
+        "steps": {
+          "COPY/DYNAMIC": {
+            "results": {
+              "dispatched": 30
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 0,
+            "discovery": 30,
+            "above100ms": 1,
+            "probes": [
+              30,
+              0.0,
+              0.0
+            ],
+            "visited": [
+              30,
+              0.0,
+              0.0
+            ],
+            "controls": [
+              30,
+              2.0,
+              2.0
+            ],
+            "lookup": [
+              30,
+              0.049,
+              0.324
+            ],
+            "validation": [
+              30,
+              5.39,
+              18.897
+            ],
+            "local": [
+              30,
+              22.325,
+              90.777
+            ],
+            "action": [
+              30,
+              15.702,
+              27.01
+            ]
+          },
+          "SHARE/ANCHORED": {
+            "results": {
+              "dispatched": 30
+            },
+            "fallbacks": {},
+            "cold": 0,
+            "totalWalks": 30,
+            "discovery": 0,
+            "above100ms": 7,
+            "probes": [
+              30,
+              1.0,
+              1.0
+            ],
+            "visited": [
+              30,
+              8.0,
+              8.0
+            ],
+            "controls": [
+              30,
+              19.0,
+              19.0
+            ],
+            "lookup": [
+              30,
+              0.903,
+              20.188
+            ],
+            "validation": [
+              30,
+              10.245,
+              48.519
+            ],
+            "local": [
+              30,
+              28.697,
+              309.424
+            ],
+            "action": [
+              30,
+              7.269,
+              15.007
+            ]
+          }
+        }
+      },
+      "over100ms": {
+        "feedback": 0,
+        "sourceCostAll": 7,
+        "copyCostAll": 1
+      }
+    }
+  }
+}

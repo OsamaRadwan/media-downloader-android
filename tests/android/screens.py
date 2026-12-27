@@ -14,7 +14,8 @@ SCREENS = [
     ('VIEWER', 'Single item', 'normal'),
     ('STORY', 'Story', 'story'),
     ('FEED', 'Scrolling feed', 'scroll+shift'),
-    ('PLAYER', 'Landscape player', 'normal'),
+    # Rotation alone is insufficient. Expose the live fullscreen viewer as well.
+    ('PLAYER', 'Full-screen player', 'full+shown+semantic'),
 ]
 
 

@@ -50,7 +50,8 @@ class Gallery(Device):
         self.directory = ROOT / 'build' / run
         self.directory.mkdir(parents=True, exist_ok=True)
         self.jobs = set()
-        self.uid = re.search(r'uid:(\d+)', self.shell('pm','list','packages','-U',PKG))[1]
+        packages = self.shell('pm', 'list', 'packages', '-U', PKG)
+        self.uid, = re.findall(r'^package:' + re.escape(PKG) + r'\s+uid:(\d+)\s*$', packages, re.M)
 
     def show(self, item, mode='normal'):
         self.start(COMPONENT, '--ei', 'item', str(item), '--es', 'mode', mode)
@@ -61,7 +62,7 @@ class Gallery(Device):
                 if line.startswith((APP + '_PostID_', APP + '_StoryID_'))}
 
     def save(self, item, mode='normal', label=None, arrived=False, expected='accepted', double=False,
-             check=True, restore=False, reuse_job=None):
+             check=True, restore=False, reuse_job=None, observe_after=0):
         if not arrived:
             self.show(item, mode)
         before = self.files()
@@ -69,15 +70,16 @@ class Gallery(Device):
         if expected == 'accepted' and not restore:
             assert filename not in before, 'Select a fresh item ' + str(item)
         point = self.wait_overlay()
-        prior = self.log('Prism')
+        prior = self.mark_log()
         self.tap(point)
         if double:
             self.tap(point)
         stop = time.monotonic() + 15
+        if observe_after:
+            time.sleep(observe_after)
         while True:
             time.sleep(.20)
-            current = self.log('Prism')
-            log = current[len(prior):] if current.startswith(prior) else current.rsplit(prior[-180:], 1)[-1]
+            log = self.log('Prism', since=prior)
             if 'FATAL EXCEPTION' in log or 'WRONG' in log:
                 raise AssertionError(log[-1200:])
             outcome = re.search('Capture source=' + re.escape(APP) + r' screen=\S+ result=(\S+)', log)
@@ -193,7 +195,29 @@ class Gallery(Device):
 
     def details(self):
         self.applications()
-        self.choose(TITLE)
+        self.select_integration(TITLE)
+
+    def select_integration(self, title):
+        # The Add/Import header stays fixed. A full-window fling on small
+        # displays can jump from the first page to the last, skipping a row.
+        for _ in range(32):
+            nodes = [n for n in self.nodes() if n['package'] == PKG]
+            assert nodes, 'Missing Applications window'
+            if any(n['text'] == title and self._row_visible(n) for n in nodes):
+                self.choose(title, scroll=0, column='text')
+                return
+            self._next_page(nodes)
+        raise AssertionError('Missing integration ' + title)
+
+    @staticmethod
+    def _row_visible(node):
+        _, top, _, bottom = map(int, re.findall(r'-?\d+', node['bounds']))
+        return bottom - top > 12
+
+    def _next_page(self, nodes):
+        x, y = self.center(nodes[0])
+        self.swipe((x, int(y * 1.5)), (x, int(y * 1.05)), 640)
+        time.sleep(.45)
 
     def select_screen(self, label='Single item'):
         self.choose(label + '\n', contains=True)
@@ -202,5 +226,6 @@ class Gallery(Device):
         self.applications()
         self.choose('Add application')
         self.choose(APP, 16)
-        self.choose('Start setup')
+        assert self.visible('Minimal profile') and self.visible('Needs observation')
+        self.choose('Open app')
         self.wait_overlay()

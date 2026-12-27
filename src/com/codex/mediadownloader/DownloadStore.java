@@ -80,6 +80,7 @@ final class DownloadStore {
         String stage = "Waiting to start";
         String shareUrl = "";
         String requestId = "", sourcePackage = "", captureScreen = "";
+        String redditSelection = "";
         int profileRevision;
         String profileName = "";
         String accountId = "";
@@ -100,6 +101,11 @@ final class DownloadStore {
         int streamOption;
         int expectedMediaCount;
         String mediaType = "video", sourceUrl = "", postTitle = "", caption = "", hashtags = "";
+        // Only a running, explicitly confirmed replacement carries a recovery snapshot.
+        Entry originalVideo;
+        VideoRefresh videoRefresh;
+        // Resolved once for this transfer. An intentional retry reads Settings again.
+        transient boolean fullResolutionTikTok;
         boolean story;
         final List<Photo> photos = new ArrayList<>();
 
@@ -120,6 +126,11 @@ final class DownloadStore {
         JSONObject toJson() throws JSONException {
             JSONObject data = new JSONObject();
             data.put("id", id);
+            if (originalVideo != null) data.put("originalVideo", originalVideo.toJson());
+            if (videoRefresh != null) data.put("videoRefresh", new JSONObject()
+                .put("startedAt", videoRefresh.startedAt)
+                .put("width", videoRefresh.previousWidth).put("height", videoRefresh.previousHeight)
+                .put("bytes", videoRefresh.previousBytes).put("mime", videoRefresh.previousMime));
             data.put("createdAt", createdAt);
             data.put("updatedAt", updatedAt);
             data.put("finishedAt", finishedAt);
@@ -129,6 +140,7 @@ final class DownloadStore {
             if (!requestId.isEmpty()) data.put("requestId", requestId);
             if (!sourcePackage.isEmpty()) data.put("sourcePackage", sourcePackage);
             if (!captureScreen.isEmpty()) data.put("captureScreen", captureScreen);
+            if (!redditSelection.isEmpty()) data.put("redditSelection", redditSelection);
             if (profileRevision > 0) data.put("profileRevision", profileRevision);
             data.put("profileName", profileName);
             data.put("accountId", accountId);
@@ -161,8 +173,19 @@ final class DownloadStore {
         }
 
         static Entry fromJson(String source) throws JSONException {
-            JSONObject data = new JSONObject(source);
+            return fromJson(new JSONObject(source));
+        }
+
+        private static Entry fromJson(JSONObject data) throws JSONException {
             Entry entry = new Entry(data.getInt("id"));
+            JSONObject original = data.optJSONObject("originalVideo");
+            if (original != null && !original.has("originalVideo") && original.optInt("id") == entry.id &&
+                "complete".equals(original.optString("state")))
+                entry.originalVideo = fromJson(original);
+            JSONObject refresh = data.optJSONObject("videoRefresh");
+            if (refresh != null && refresh.optLong("startedAt") > 0 && refresh.optLong("bytes") > 0)
+                entry.videoRefresh = new VideoRefresh(refresh.optLong("startedAt"), refresh.optInt("width"),
+                    refresh.optInt("height"), refresh.optLong("bytes"), refresh.optString("mime", ""));
             entry.createdAt = data.optLong("createdAt", entry.createdAt);
             entry.updatedAt = data.optLong("updatedAt", entry.createdAt);
             entry.finishedAt = data.optLong("finishedAt", 0);
@@ -172,6 +195,7 @@ final class DownloadStore {
             entry.requestId = data.optString("requestId", "");
             entry.sourcePackage = data.optString("sourcePackage", "");
             entry.captureScreen = data.optString("captureScreen", "");
+            entry.redditSelection = data.optString("redditSelection", "");
             entry.profileRevision = data.optInt("profileRevision", 0);
             entry.profileName = data.optString("profileName", "");
             entry.accountId = data.optString("accountId", "");
@@ -223,6 +247,20 @@ final class DownloadStore {
 
     static synchronized boolean save(Context context, Entry entry, boolean durable) {
         return persist(context, entry, durable, false);
+    }
+
+    /** Remove the recovery snapshot only in the same commit as the final record. */
+    static synchronized boolean finishVideo(Context context, Entry active, Entry result) {
+        Entry saved = find(context, active.id);
+        if (saved == null || saved.originalVideo == null || !active.requestId.equals(saved.requestId))
+            return false;
+        Entry original = active.originalVideo;
+        result.originalVideo = null;
+        if (save(context, result, true)) return true;
+        active.originalVideo = original;
+        // A failed commit can still have changed SharedPreferences in memory.
+        save(context, saved, true);
+        return false;
     }
 
     private static boolean persist(Context context, Entry entry, boolean durable, boolean accepting) {
@@ -298,6 +336,28 @@ final class DownloadStore {
         catch (JSONException error) { return false; }
     }
 
+    /** Called by the worker only after a Reddit card has left its community listing. */
+    static List<RedditPostIndex.Row> redditPosts(Context context, RedditSelection selection, long now) {
+        List<RedditPostIndex.Row> matches = new ArrayList<>();
+        Map<String, ?> all = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getAll();
+        for (Map.Entry<String, ?> item : all.entrySet()) {
+            if (!item.getKey().startsWith(PREFIX) || !(item.getValue() instanceof String)) continue;
+            String raw = (String) item.getValue();
+            if (!raw.contains("reddit.com") || !raw.contains("comments") || !raw.contains("complete")) continue;
+            try {
+                JSONObject data = new JSONObject(raw);
+                if (!"complete".equals(data.optString("state"))) continue;
+                RedditPostIndex.Row row = RedditPostIndex.Row.saved(selection, data.optString("shareUrl"),
+                    data.optString("sourceUrl"), data.optString("videoId"), data.optString("postTitle"),
+                    data.optString("profileName"), data.optLong("publishTimeSeconds"), now);
+                if (row != null) matches.add(row);
+            } catch (JSONException ignored) {
+                // A damaged record cannot supply a public post identifier.
+            }
+        }
+        return matches;
+    }
+
     static List<Entry> list(Context context) {
         Map<String, ?> all = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getAll();
         List<Entry> entries = new ArrayList<>();
@@ -326,15 +386,30 @@ final class DownloadStore {
     }
 
     static void interruptStale(Context context) {
-        for (Entry entry : list(context)) {
-            if (!entry.isActive()) continue;
-            entry.state = "interrupted";
-            entry.stage = "Interrupted";
-            entry.error = "Download stopped before completion";
-            entry.speedBytesPerSecond = 0;
-            entry.finishedAt = System.currentTimeMillis();
-            save(context, entry, true);
+        VideoReplacement.cleanUp(context);
+        for (Entry entry : list(context)) markInterrupted(context,entry);
+    }
+
+    static synchronized void interrupt(Context context, Entry entry) {
+        // Update the worker's own entry for its final timing event. A late stop must not
+        // recreate a deleted job or overwrite a different request that is already active.
+        Entry saved=find(context,entry.id);
+        if (saved!=null && saved.isActive() && saved.requestId.equals(entry.requestId))
+            markInterrupted(context,entry);
+    }
+
+    private static void markInterrupted(Context context, Entry entry) {
+        if (!entry.isActive()) return;
+        if (entry.originalVideo != null) {
+            VideoReplacement.interrupted(context, entry);
+            return;
         }
+        entry.state = "interrupted";
+        entry.stage = "Interrupted";
+        entry.error = "Download stopped before completion";
+        entry.speedBytesPerSecond = 0;
+        entry.finishedAt = System.currentTimeMillis();
+        save(context, entry, true);
     }
 
     static synchronized void importExistingAsync(Context context) {

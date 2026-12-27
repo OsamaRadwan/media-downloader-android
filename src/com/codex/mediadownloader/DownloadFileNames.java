@@ -15,6 +15,11 @@ final class DownloadFileNames {
             dateSuffix(publishTimeSeconds) + ".mp4";
     }
 
+    static String albumLabel(int count, boolean includesVideo, String postId) {
+        String unit = includesVideo ? (count == 1 ? "item" : "items") : (count == 1 ? "photo" : "photos");
+        return count + " " + unit + " • post " + postId;
+    }
+
     static String albumPhoto(String profile, String account, String postId, boolean story,
                              long publishTimeSeconds, int index, int total, String extension) {
         return String.format(Locale.US, "%s%s_%s%s_photo_%03d-of-%03d.%s",

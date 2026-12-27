@@ -110,10 +110,10 @@ def direct(d, first):
             assert start[1] > 320
             d.swipe(start, (start[0], 85), 550)
             time.sleep(.62)
-        before = d.log('Prism')
+        before = d.mark_log()
         d.choose('Download with Media Downloader', 0)
         time.sleep(1.25)
-        result = d.log('Prism').rsplit(before[-160:], 1)[-1]
+        result = d.log('Prism', since=before)
         (d.directory/('manual'+str(i)+'.log')).write_text(result, encoding='utf8')
         matched = re.findall(r'Manual share result=(\w+) job=(\d+)', result)
         print('chooser', i, matched, flush=True)
@@ -129,12 +129,12 @@ def interrupted(d, first):
     N=first
     d.show(N,'interrupt')
     assert name(N) not in d.files()
-    prior=d.log('Prism')
+    prior=d.mark_log()
     d.tap(d.wait_overlay())
     end=time.monotonic()+7
     while time.monotonic()<end:
         time.sleep(.18)
-        log=d.log('Prism').rsplit(prior[-160:],1)[-1]
+        log=d.log('Prism', since=prior)
         if 'midstream item='+str(N) in log: break
     assert 'midstream item='+str(N)+' bytes=4096' in log and 'state=complete' not in log,log[-560:]
     job=re.search(r'Accepted job=(\d+)',log)[1]
@@ -296,13 +296,13 @@ def permission(d, first):
     assert 'allow' in mode()
     previous_files = d.files()
     d.show(first, 'delay')
-    previous = d.log('Prism')
+    previous = d.mark_log()
     d.tap(d.wait_overlay())
     try:
         time.sleep(.16)
         d.shell('appops', 'set', PKG, 'SYSTEM_ALERT_WINDOW', 'ignore')
         time.sleep(2.4)
-        log = d.log('Prism').rsplit(previous[-180:], 1)[-1]
+        log = d.log('Prism', since=previous)
         (d.directory / 'revoked.log').write_text(log, encoding='utf8')
         assert 'share item=' in log, log[-500:]
         assert re.search(r'result=(permission|unavailable|cancelled|destroyed)', log), log[-500:]
@@ -357,16 +357,35 @@ def guards(d, first):
         finally:
             if keyboard():
                 d.back()
+    # Keyboard dismissal can resize the original viewer. A link for B is a
+    # mismatch. Showing B after copying the link for A must still save A.
+    for offset, mode in [(5, 'keyboard+bottom+wrong'), (6, 'keyboard+bottom+after_copy')]:
+        d.show(first + offset, mode)
+        time.sleep(1)
+        assert keyboard()
+        try:
+            copied_result = 'accepted' if 'after_copy' in mode else 'media_changed'
+            log = d.save(first + offset, mode, arrived=True,
+                         expected=copied_result + '|missing_control|target_obscured|ambiguous_target')
+            assert 'method=STATIC' not in log and 'method=ANCHORED' not in log
+            if 'copy item=' in log:
+                assert 'result=' + copied_result in log
+            else:
+                assert 'share item=' not in log
+        finally:
+            if keyboard():
+                d.back()
     d.save(first+4, 'normal', 'retry-without-keyboard')
     unsupported_link(d, first + 1)
     prior = d.files()
+    since = d.mark_log()
     log = d.save(first+2, 'missing_file', check=False)
     job = re.search(r'Accepted job=(\d+)', log)[1]
     pattern = 'Transfer job=' + job + ' state=failed'
     end = time.monotonic() + 15
     while pattern not in log and time.monotonic() < end:
         time.sleep(.4)
-        log = d.log('Prism')
+        log = d.log('Prism', since=since)
     assert pattern in log and d.files() == prior
     print('Missing content failed after acceptance', job, flush=True)
     repaired = d.save(first+2, 'normal', 'source-restored', reuse_job=job)
@@ -381,11 +400,11 @@ def rotation(d, first):
     try:
         d.shell('settings', 'put', 'system', 'accelerometer_rotation', '0')
         d.show(first, 'absent')
-        old = d.log('Prism')
+        old = d.mark_log()
         d.tap(d.wait_overlay())
         deadline = time.monotonic() + 2
         def delta():
-            return d.log('Prism').rsplit(old[-180:], 1)[-1]
+            return d.log('Prism', since=old)
         while time.monotonic() < deadline and 'share item=' not in delta():
             time.sleep(.05)
         assert 'share item=' + str(first) in delta() and 'Capture source=' not in delta()
@@ -442,10 +461,10 @@ def maintenance(d, first):
     mode = 'moved+changed+reorder'
     d.show(first+4, mode)
     before = d.files()
-    previous = d.log('Prism')
+    previous = d.mark_log()
     d.tap(d.wait_overlay())
     time.sleep(1)
-    log = d.log('Prism').rsplit(previous[-180:], 1)[-1]
+    log = d.log('Prism', since=previous)
     (d.directory / 'mark.log').write_text(log, encoding='utf8')
     assert ' role=SHARE identified=true' in log and d.files() == before
     assert not any(s in log for s in ('share item=', 'Target source=', 'Acquired screen=', 'Accepted job=', 'WRONG'))

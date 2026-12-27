@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="336dp" android:height="260dp"
+    android:viewportWidth="336" android:viewportHeight="260">
+    <path android:fillColor="#3239ead4"
+        android:pathData="M189,118 a30,30 0,1 0,60 0 a30,30 0,1 0,-60 0Z"/>
+    <path android:fillColor="#5530cdb5"
+        android:pathData="M198,118 a21,21 0,1 0,42 0 a21,21 0,1 0,-42 0Z"/>
+    <path android:fillColor="#0c2444" android:strokeColor="#78f1de" android:strokeWidth="1.5" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M204,118 a15,15 0,1 0,30 0 a15,15 0,1 0,-30 0Z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#f7fffc" android:strokeWidth="2.2" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M219,109 V120 M214,115 L219,120 224,115 M212,122 V126 H226 V122"/>
+    <path android:fillColor="#00000000" android:strokeColor="#80f1e1" android:strokeWidth="2" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M250,118 H257 M264,118 H272 Q281,118 281,109 V102"/>
+    <path android:fillColor="#183d4b" android:strokeColor="#78f1de" android:strokeWidth="1.4" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M262,82 a19,19 0,1 0,38 0 a19,19 0,1 0,-38 0Z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#7dffde" android:strokeWidth="3" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M273,83 L279,89 289,77"/>
+    <path android:fillColor="#8451f4d3"
+        android:pathData="M86,145 a28,28 0,1 0,56 0 a28,28 0,1 0,-56 0Z"/>
+    <path android:fillColor="#143c50" android:strokeColor="#67dfcb" android:strokeWidth="1.4" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M92,145 a22,22 0,1 0,44 0 a22,22 0,1 0,-44 0Z"/>
+    <path android:fillColor="#aafff5"
+        android:pathData="M109,135 L123,145 109,155 Z"/>
+</vector>

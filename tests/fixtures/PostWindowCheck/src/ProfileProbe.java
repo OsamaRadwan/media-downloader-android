@@ -32,19 +32,19 @@ public final class ProfileProbe extends Instrumentation {
             if ("before".equals(phase)) {
                 registry.remove(APP);
                 check(!registry.recognizes(APP), "Unregistered recognition");
-                registry.draft(APP, Screen.VIEWER, Kind.AUTO, ControlRoute.AUTO);
-                check(!registry.recognizes(APP), "Draft should be dormant");
-                registry.startTest(APP, Screen.VIEWER);
+                registry.draft(APP, "VIEWER", Kind.AUTO, ControlRoute.AUTO);
+                check(registry.recognizes(APP) && registry.choices(APP).get(0).test, "Discovery on draft");
+                registry.startTest(APP, "VIEWER");
                 check(registry.recognizes(APP) && registry.choices(APP).size() == 1, "Test eligibility");
                 check(indexed(registry), "Detection registration");
                 registry.enable(APP, false);
                 check(!registry.recognizes(APP) && !indexed(registry), "Disabled");
                 registry.enable(APP, true);
-                check(!registry.recognizes(APP), "Unexpected resumed test");
+                check(registry.recognizes(APP) && registry.testScreen(APP) == null, "Resume discovery without setup");
                 // Seed a verified revision in this isolated process to test file persistence only.
                 ProfileStorage store = new ProfileStorage(context);
                 ProfileHistory history = store.edit(APP);
-                ProfileHistory.Slot slot = history.screens.get(Screen.VIEWER);
+                ProfileHistory.Slot slot = history.screens.get("VIEWER");
                 ApplicationProfile one = profile(1);
                 slot.bind(one, "seed");
                 check(slot.finish("seed", Kind.PHOTO, true, registry.version(APP), 1, "device-a", ""), "Seed");
@@ -61,25 +61,58 @@ public final class ProfileProbe extends Instrumentation {
             check(registry.recognizes(APP) && registry.reads() == 1, "Recognition");
             check(registry.choices(APP).get(0).profile.revision == 1, "Lost active");
             if ("after".equals(phase)) {
-                check(registry.details(APP).screens.get(Screen.VIEWER).candidate == null, "Partial write read");
+                check(registry.details(APP).screens.get("VIEWER").candidate == null, "Partial write read");
                 registry.importProfile(profile(2).encode().toString());
                 terminate("profile_commit");
                 return;
             }
-            check(registry.details(APP).screens.get(Screen.VIEWER).candidate.revision == 2, "Pending update");
-            registry.startTest(APP, Screen.VIEWER);
+            check(registry.details(APP).screens.get("VIEWER").candidate.revision == 2, "Pending update");
+            registry.startTest(APP, "VIEWER");
             check(registry.choices(APP).get(0).profile.revision == 2, "Trial");
             registry.cancelTest();
             check(ApplicationProfile.parse(registry.exportProfile(APP)).revision == 1, "Unverified export");
             check(registry.reads() == 1, "Read unrelated files");
-            registry.remove(APP);
+            checkLateDeliveries(registry);
             check(!new ApplicationRegistry(context).registered(APP), "Removal");
-            report.putString("result", "passed active=1 staged=2 lazyReads=1 removed=true");
+            report.putString("result", "passed active=1 staged=2 lazyReads=1 removed=true late=4");
             finish(Activity.RESULT_OK, report);
         } catch (Throwable failure) {
             android.util.Log.e("ProfileProbe", "Profile test failed", failure);
             report.putString("error", failure.toString());
             finish(Activity.RESULT_CANCELED, report);
+        }
+    }
+
+    private static void checkLateDeliveries(ApplicationRegistry registry) throws Exception {
+        for (int i = 0; i < 4; i++) {
+            ApplicationRegistry.Choice selected = registry.choices(APP).get(0);
+            String url = "content://" + APP + ".images/images/" + (i + 1);
+            String workflow = selected.workflow();
+            long t = CaptureFlow.now();
+            ControlRequest request = new ControlRequest(new ControlRequest.Definition(APP, workflow,
+                MediaLinks.Resolver.SHARED_IMAGE, false), MediaLinks.key(url), 1, t);
+            check(request.arm(ControlRequest.Step.SHARE, t, 4000, 0) &&
+                request.dispatchOnce(request.generation(), t) &&
+                request.arm(ControlRequest.Step.COPY, t, 4000, 1) &&
+                request.dispatchOnce(request.generation(), t) && request.submit(url, 2, t), "Prepare handoff");
+            CaptureFlow.Calibration sample = new CaptureFlow.Calibration(selected, request,
+                workflow + "|" + selected.revision() + "|PROFILE", "clue", Collections.emptyList());
+            check(registry.bind(sample) && !registry.bind(sample), "One pending request");
+            check(registry.allowsIntake(request.id, APP, workflow, selected.revision(), url) &&
+                !registry.allowsIntake(request.id, APP, workflow, selected.revision(), url + "9") &&
+                !registry.allowsIntake(request.id, APP, workflow, selected.revision() + 1, url),
+                "Request binds payload and revision");
+            if (i == 0) check(registry.reset(APP, workflow, "COPY"), "Reset");
+            if (i == 1) { registry.enable(APP, false); registry.enable(APP, true); }
+            if (i == 2) registry.importProfile(profile(3).encode().toString());
+            if (i == 3) {
+                registry.remove(APP);
+                registry.register(APP);
+                registry.importProfile(profile(1).encode().toString());
+            }
+            check(!registry.current(selected) &&
+                !registry.allowsIntake(request.id, APP, workflow, selected.revision(), url), "Stale delivery " + i);
+            if (i == 3) registry.remove(APP);
         }
     }
 

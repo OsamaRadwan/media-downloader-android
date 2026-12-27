@@ -4,6 +4,12 @@ package com.codex.mediadownloader;
 final class ShareActionHierarchyPolicy {
     private ShareActionHierarchyPolicy() { }
 
+    /** Allows a short wait for an icon inside a named Copy tile, never a click. */
+    static boolean canRecheckCopyIcon(String tileId, String iconId, int children, boolean interactive) {
+        return !interactive && children == 1 && GenericSharePolicy.isCopyLinkId(tileId) &&
+            tileId.equals(iconId);
+    }
+
     static boolean useParent(int childLeft, int childTop, int childRight, int childBottom,
                              int parentLeft, int parentTop, int parentRight, int parentBottom,
                              int parentShareScore) {

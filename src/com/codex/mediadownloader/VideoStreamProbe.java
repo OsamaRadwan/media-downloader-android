@@ -43,6 +43,7 @@ final class VideoStreamProbe {
         final int rangedRequests;
         final long probeBytes;
         final String platform;
+        private int reserveStart=-1;
 
         Plan(List<Choice> choices, int skippedNoAudio, int rangedRequests,
                 long probeBytes, String platform) {
@@ -53,7 +54,19 @@ final class VideoStreamProbe {
             this.platform = platform;
         }
 
+        private void defer(List<StreamResolver.Candidate> fallback) {
+            reserveStart=choices.size();
+            for (StreamResolver.Candidate candidate:fallback)
+                choices.add(new Choice(candidate,null,-1));
+        }
+
+        // Called only after a complete file passed the media checks. Retire
+        // exports even if a subsequent, higher-ranked playback mirror fails.
         boolean betterAfter(int at, String selectedVariant, int width, int height, long bytes) {
+            if (reserveStart>=0 && at<reserveStart) {
+                choices.subList(reserveStart,choices.size()).clear();
+                reserveStart=-1;
+            }
             for (int i = at + 1; i < choices.size(); i++) {
                 Choice other = choices.get(i);
                 if (VideoQuality.better(platform, other.candidate.variant,
@@ -78,10 +91,30 @@ final class VideoStreamProbe {
 
     static Plan plan(List<StreamResolver.Candidate> candidates, String platform, String referer,
             CookieManager cookies, ConnectionFactory connections) {
+        if ("tiktok".equals(platform) && candidates.size()>1) {
+            TikTokVideoPolicy.Options options=new TikTokVideoPolicy.Options(candidates);
+            if (!options.playback.isEmpty() && !options.fallback.isEmpty()) {
+                Plan primary=inspect(options.playback,platform,referer,cookies,connections);
+                if (!primary.choices.isEmpty()) {
+                    primary.defer(options.fallback);
+                    return primary;
+                }
+                // All primary files were rejected by the header checks.
+                Plan backup=inspect(options.fallback,platform,referer,cookies,connections);
+                return new Plan(backup.choices,primary.skippedNoAudio+backup.skippedNoAudio,
+                    primary.rangedRequests+backup.rangedRequests,primary.probeBytes+backup.probeBytes,platform);
+            }
+        }
+        return inspect(candidates,platform,referer,cookies,connections);
+    }
+
+    private static Plan inspect(List<StreamResolver.Candidate> candidates,String platform,String referer,
+            CookieManager cookies,ConnectionFactory connections) {
         Set<String> urls = new HashSet<>();
         Set<String> distinctUrls = new HashSet<>();
         for (StreamResolver.Candidate candidate : candidates) distinctUrls.add(candidate.url);
         List<Choice> choices = new ArrayList<>();
+        List<Choice> silentLoops = new ArrayList<>();
         int noAudio = 0, requests = 0;
         long bytes = 0;
         for (StreamResolver.Candidate candidate : candidates) {
@@ -99,6 +132,10 @@ final class VideoStreamProbe {
             requests += reader.requests;
             bytes += reader.received;
             if (reader.notMp4) continue;
+            if (header != null && !header.audio && NineGagResolver.CHECK_AUDIO.equals(candidate.variant)) {
+                silentLoops.add(new Choice(candidate, header, reader.total));
+                continue;
+            }
             if (header != null && !header.audio && !candidate.sourceSilent &&
                 candidate.audioUrl.isEmpty()) {
                 noAudio++;
@@ -106,6 +143,10 @@ final class VideoStreamProbe {
             }
             choices.add(new Choice(candidate, header, reader.total));
         }
+        // An unlabelled 9GAG animation can have several silent encodings. Prefer a
+        // rendition with sound whenever one is present, even when it is smaller.
+        if (choices.isEmpty()) choices.addAll(silentLoops);
+        else noAudio += silentLoops.size();
         List<Choice> ordered = new ArrayList<>();
         for (Choice choice : choices) {
             int at = 0;
@@ -197,7 +238,7 @@ final class VideoStreamProbe {
             try {
                 connection.setConnectTimeout(5000);
                 connection.setReadTimeout(7000);
-                connection.setInstanceFollowRedirects(true);
+                connection.setInstanceFollowRedirects(PublicLink.parse(referer) == null);
                 connection.setRequestProperty("User-Agent", StreamResolver.USER_AGENT);
                 if (!noReferer) connection.setRequestProperty("Referer", referer);
                 connection.setRequestProperty("Accept", "video/mp4,video/*;q=0.9,*/*;q=0.8");
@@ -205,6 +246,7 @@ final class VideoStreamProbe {
                 connection.setRequestProperty("Range", "bytes=" + start + "-" + (start + count - 1));
                 if (cookies != null) MediaRequestCookies.attach(connection, cookies, visitorCookies);
                 requests++;
+                connection = PublicMediaRedirects.open(connection, referer, connections);
                 int status = connection.getResponseCode();
                 if ((status == 401 || status == 403) && cookies != null && !visitorCookies) {
                     visitorCookies = true;

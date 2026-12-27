@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="alternate_control" type="id" />
+    <item name="post_actions" type="id" />
+    <item name="post_share" type="id" />
+    <item name="post_permalink" type="id" />
+    <item name="copy_link" type="id" />
+    <item name="more_options" type="id" />
+    <item name="share_story" type="id" />
+</resources>

@@ -14,6 +14,7 @@ public final class ShareReceiverActivity extends Activity {
     interface Destination { void received(String link); }
     private static Destination destination;
     private String request;
+    private String replyPicture;
 
     /** Resolver tiles are taller than a short, possibly clipped caption.
      * Accept only the caption's own tile. Never walk up to a whole row of apps. */
@@ -32,10 +33,30 @@ public final class ShareReceiverActivity extends Activity {
         return parent;
     }
 
+    /** A destination's own ancestor can prove the resolver marker without
+     * searching the entire preview for a second copy of the same list. */
+    static boolean inResolverList(AccessibilityNodeInfo root, AccessibilityNodeInfo row) {
+        String pkg = ControlWindow.string(root.getPackageName());
+        if (!ControlWindow.resolverPackage(pkg)) return false;
+        for (int i = 0; row != null && i < 12; i++, row = row.getParent()) {
+            if (row.getWindowId() != root.getWindowId() ||
+                !pkg.equals(ControlWindow.string(row.getPackageName()))) return false;
+            String id = ControlWindow.resource(row);
+            if (id.contains("shortcut") || id.contains("direct_share") || id.contains("prediction"))
+                return false;
+            int sep = id.indexOf(":id/");
+            if (sep < 0 || !id.startsWith("android:id/") && !id.startsWith(pkg + ":id/")) continue;
+            String view = id.substring(sep + 4);
+            if (view.equals("resolver_list") || view.equals("chooser_grid") ||
+                view.equals("chooser_list")) return true;
+        }
+        return false;
+    }
+
     /** Some Android resolvers display the app name above the activity name.
      * Use only the two system labels in the same clickable destination tile.
      * A generic name by itself, or any shortcut, still requires a manual pick. */
-    static boolean unambiguous(Context context, AccessibilityNodeInfo row) {
+    static boolean unambiguous(Context context, AccessibilityNodeInfo root, AccessibilityNodeInfo row) {
         if (row == null || !ControlNames.matches(ControlRequest.Step.RECEIVE, "",
             ControlWindow.string(row.getContentDescription()), ControlWindow.string(row.getText()), true))
             return false;
@@ -74,18 +95,10 @@ public final class ShareReceiverActivity extends Activity {
                     !ShareReceiverActivity.class.getName().equals(match.activityInfo.name)) return false;
                 own = true;
             }
-            if (!own) return false;
-            for (int i = 0; row != null && i < 12; i++, row = row.getParent()) {
-                String id = ControlWindow.resource(row);
-                if (id.contains("shortcut") || id.contains("direct_share") || id.contains("prediction"))
-                    return false;
-                if (id.endsWith(":id/resolver_list") || id.endsWith(":id/chooser_grid") ||
-                    id.endsWith(":id/chooser_list")) return true;
-            }
+            return own && inResolverList(root, row);
         } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException unavailable) {
             return false;
         }
-        return false;
     }
 
     // Both the Accessibility service and this activity run on the main thread.
@@ -101,16 +114,20 @@ public final class ShareReceiverActivity extends Activity {
             "text/plain".equals(shared.getType()) ?
             SharedPostLink.fromText(shared.getStringExtra(Intent.EXTRA_TEXT)) : null;
         if (destination != null) {
+            RedditReplyWindow.reset();
             destination.received(link);
             finish();
             return;
         }
+        String selected = RedditReplyWindow.consume(link);
         if (link == null || MediaLinks.resolver(link) == null) {
             Toast.makeText(this, "Share one supported post link", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
         String delivery = shared.getIdentifier();
+        if (!link.equals(selected)) replyPicture = selected;
+        else if (state != null) replyPicture = state.getString("replyPicture");
         request = state == null ? null : state.getString("request");
         if (request == null) {
             request = delivery == null || delivery.isEmpty() || delivery.length() > 200 ?
@@ -118,12 +135,14 @@ public final class ShareReceiverActivity extends Activity {
                     ("share:" + delivery + "|" + MediaLinks.key(link)).getBytes(StandardCharsets.UTF_8)).toString();
         }
         Context context = getApplicationContext();
+        String source = replyPicture == null ? "" : " source=reddit_comment_picture";
         try {
-            DownloadIntake.start(context, request, link, "", "", 0, false, 0, (status, job) -> {
+            DownloadIntake.start(context, request, replyPicture == null ? link : replyPicture,
+                "", "", 0, false, 0, (status, job) -> {
                 String result = status == DownloadIntake.ACCEPTED ? "accepted" :
                     status == DownloadIntake.REPLAY ? "replay" : status == DownloadIntake.ACTIVE ? "active" :
                     status == DownloadIntake.PRESENT ? "saved" : "failed";
-                String summary = "result=" + result + " job=" + job;
+                String summary = "result=" + result + " job=" + job + source;
                 android.util.Log.i("MediaDownloader", "Manual share " + summary);
                 DiagnosticsStore.trace(context, "share.delivery", summary);
                 if (status == DownloadIntake.ACCEPTED)
@@ -139,6 +158,7 @@ public final class ShareReceiverActivity extends Activity {
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
+        if (replyPicture != null) state.putString("replyPicture", replyPicture);
         if (request != null) state.putString("request", request);
         super.onSaveInstanceState(state);
     }

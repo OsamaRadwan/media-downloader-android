@@ -60,28 +60,33 @@ public final class LandscapeActivity extends Activity {
             post.addView(share, position);
             share.setOnClickListener(view -> {
                 Log.i(TAG, "share_clicked=first");
-                if (getIntent().getBooleanExtra("move_after_share", false)) {
-                    pager.postDelayed(() -> {
-                        scene.setText("Second rotated post");
-                        AccessibilityEvent moved = AccessibilityEvent.obtain(
-                            AccessibilityEvent.TYPE_VIEW_SCROLLED);
-                        moved.setPackageName(getPackageName());
-                        moved.setClassName(FrameLayout.class.getName());
-                        moved.setSource(pager);
-                        moved.setScrollDeltaX(width / 2);
-                        ViewParent parent = pager.getParent();
-                        boolean sent = parent.requestSendAccessibilityEvent(pager, moved);
-                        Log.i(TAG, "pager_moved=second sent=" + sent);
-                    }, 200);
-                }
-                new AlertDialog.Builder(this).setItems(new String[]{"Copy link"},
+                Runnable advance = () -> {
+                    scene.setText("Second rotated post");
+                    AccessibilityEvent moved = AccessibilityEvent.obtain(
+                        AccessibilityEvent.TYPE_VIEW_SCROLLED);
+                    moved.setPackageName(getPackageName());
+                    moved.setClassName(FrameLayout.class.getName());
+                    moved.setSource(pager);
+                    moved.setScrollDeltaX(width / 2);
+                    ViewParent parent = pager.getParent();
+                    boolean sent = parent.requestSendAccessibilityEvent(pager, moved);
+                    Log.i(TAG, "pager_moved=second sent=" + sent);
+                };
+                if (getIntent().getBooleanExtra("move_after_share", false)) advance.run();
+                AlertDialog sheet = new AlertDialog.Builder(this).setItems(new String[]{"Copy link"},
                     (dialog, which) -> {
                         ClipboardManager clipboard = (ClipboardManager)
                             getSystemService(Context.CLIPBOARD_SERVICE);
                         clipboard.setPrimaryClip(ClipData.newPlainText("post",
                             "https://www.tiktok.com/@fixture_first/video/7711111111111111111"));
                         Log.i(TAG, "copied=first");
-                    }).show();
+                        if (getIntent().getBooleanExtra("scroll_after_copy", false)) {
+                            advance.run();
+                            Log.i(TAG, "scroll_after_copy=second");
+                        }
+                    }).create();
+                if (getIntent().getBooleanExtra("expose_change", false)) pager.postDelayed(sheet::show, 300);
+                else sheet.show();
             });
             Log.i(TAG, "ready moveAfterShare=" +
                 getIntent().getBooleanExtra("move_after_share", false));

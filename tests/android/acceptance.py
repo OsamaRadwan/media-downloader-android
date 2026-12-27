@@ -104,8 +104,9 @@ def begin(d, first):
     d.save(first+10, 'competing', expected='ambiguous_target', label='two-items')
     d.save(first+11, 'ambiguous', expected='missing_control|ambiguous_target', label='two-buttons')
     assert 'method=DYNAMIC' in d.save(first, label='A')
-    d.back()
-    assert d.visible('Fully supported')
+    d.details()
+    d.select_screen()
+    assert d.visible('Ready')
     assert d.visible('Verified revision 1')
     restart(d)
     after_restart(d, first)
@@ -224,7 +225,7 @@ def import_file(d, label, raw, expected=None, fresh=False):
         assert d.visible(expected), 'Incorrect import result for ' + filename
         d.choose('OK', scroll=0)
         print('Rejected', label, expected, flush=True)
-        assert d.visible('Fully supported'), 'Lost active revision'
+        assert d.visible('Ready') or d.visible('Verified revision 1'), 'Lost active revision'
 
 
 def revisions(d, first):
@@ -232,8 +233,8 @@ def revisions(d, first):
     profile['revision'] = 2
     raw = json.dumps(profile)
     for label, body, message in [('bad', '{"wrong"', 'Invalid profile'),
-            ('schema', raw.replace('"schema": 1', '"schema": 99'), 'Unsupported profile version'),
-            ('resolver', raw.replace('SHARED_IMAGE', 'OTHER_RESOLVER'), 'Media resolver required'),
+            ('schema', raw.replace('"schema": 2', '"schema": 99'), 'Unsupported profile version'),
+            ('resolver', raw.replace('SHARED_IMAGE', 'not a name'), 'Invalid profile'),
             ('operation', raw.replace('SHARE_COPY', 'EXECUTE'), 'Unsupported workflow')]:
         import_file(d, label, body, message)
     controls = profile['screens'][0]['controls']

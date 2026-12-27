@@ -8,12 +8,22 @@ if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse 
 New-Item -ItemType Directory -Path $target | Out-Null
 $sources = @(
     'src\com\codex\mediadownloader\TransferPool.java',
+    'tests\com\codex\mediadownloader\YouTubeLinksTest.java',
+    'tests\com\codex\mediadownloader\YouTubeMediaTest.java',
+    'tests\com\codex\mediadownloader\YouTubeTransferTest.java',
+    'tests\com\codex\mediadownloader\FacebookLinksTest.java',
+    'tests\com\codex\mediadownloader\FacebookMediaTest.java',
+    'tests\com\codex\mediadownloader\AutomaticProfileTest.java',
     'tests\com\codex\mediadownloader\TransferPoolTest.java',
     'src\com\codex\mediadownloader\SetupStatus.java',
     'tests\com\codex\mediadownloader\SetupStatusTest.java',
     'src\com\codex\mediadownloader\ProfileJson.java',
     'src\com\codex\mediadownloader\ApplicationProfile.java',
+    'src\com\codex\mediadownloader\LegacyProfile.java',
+    'src\com\codex\mediadownloader\ProfileSchema.java',
     'src\com\codex\mediadownloader\ProfileHistory.java',
+    'src\com\codex\mediadownloader\WorkflowProgress.java',
+    'src\com\codex\mediadownloader\WorkflowDiscovery.java',
     'tests\com\codex\mediadownloader\ApplicationProfileTest.java',
     'tests\com\codex\mediadownloader\ProfileHistoryTest.java',
     'src\com\codex\mediadownloader\ControlNames.java',
@@ -21,24 +31,104 @@ $sources = @(
     'tests\com\codex\mediadownloader\ControlNamesTest.java',
     'src\com\codex\mediadownloader\ControlRequest.java',
     'src\com\codex\mediadownloader\MediaLinks.java',
+    'src\com\codex\mediadownloader\PageEvidence.java',
+    'src\com\codex\mediadownloader\BrowserPost.java',
+    'src\com\codex\mediadownloader\BrowserReplacements.java',
+    'src\com\codex\mediadownloader\BrowserMedia.java',
+    'src\com\codex\mediadownloader\PageProfile.java',
+    'src\com\codex\mediadownloader\PageTarget.java',
+    'src\com\codex\mediadownloader\PageItem.java',
+    'src\com\codex\mediadownloader\PageLoad.java',
+    'src\com\codex\mediadownloader\PageRenditions.java',
+    'src\com\codex\mediadownloader\PageSequence.java',
+    'src\com\codex\mediadownloader\PageOutcome.java',
+    'tests\fixtures\PageRecoveryCheck\PageExamples.java',
+    'tests\com\codex\mediadownloader\PageSequenceTest.java',
+    'src\com\codex\mediadownloader\PublicSource.java',
+    'src\com\codex\mediadownloader\WeiboPost.java',
+    'src\com\codex\mediadownloader\PublicMediaRedirects.java',
+    'src\com\codex\mediadownloader\ThreadsMedia.java',
+    'src\com\codex\mediadownloader\PublicLink.java',
+    'src\com\codex\mediadownloader\PublicRequest.java',
+    'src\com\codex\mediadownloader\PublicData.java',
+    'src\com\codex\mediadownloader\PublicPost.java',
+    'src\com\codex\mediadownloader\PublicResolver.java',
+    'src\com\codex\mediadownloader\PublicControls.java',
+    'src\com\codex\mediadownloader\KwaiData.java',
+    'src\com\codex\mediadownloader\KwaiResolver.java',
+    'tests\com\codex\mediadownloader\PublicSourcesTest.java',
+    'tests\com\codex\mediadownloader\RedNotePublicPageTest.java',
+    'tests\com\codex\mediadownloader\KwaiResolverTest.java',
+    'src\com\codex\mediadownloader\LikeeResolver.java',
+    'tests\com\codex\mediadownloader\LikeeResolverTest.java',
+    'src\com\codex\mediadownloader\PinterestResolver.java',
+    'tests\com\codex\mediadownloader\PinterestResolverTest.java',
+    'src\com\codex\mediadownloader\ThreadsResolver.java',
+    'src\com\codex\mediadownloader\ThreadsReadLimit.java',
+    'tests\com\codex\mediadownloader\ThreadsResolverTest.java',
+    'src\com\codex\mediadownloader\XResolver.java',
+    'tests\com\codex\mediadownloader\XResolverTest.java',
+    'src\com\codex\mediadownloader\DouyinResolver.java',
+    'tests\com\codex\mediadownloader\DouyinResolverTest.java',
+    'src\com\codex\mediadownloader\WeiboIds.java',
+    'src\com\codex\mediadownloader\WeiboResolver.java',
+    'tests\com\codex\mediadownloader\WeiboResolverTest.java',
+    'src\com\codex\mediadownloader\BlueskyBlob.java',
+    'src\com\codex\mediadownloader\BlueskyResolver.java',
+    'tests\com\codex\mediadownloader\BlueskyResolverTest.java',
+    'src\com\codex\mediadownloader\RedditResolver.java',
+    'src\com\codex\mediadownloader\RedditSelection.java',
+    'src\com\codex\mediadownloader\RedditPostIndex.java',
+    'src\com\codex\mediadownloader\RedditCommunity.java',
+    'src\com\codex\mediadownloader\RedditComment.java',
+    'src\com\codex\mediadownloader\RedditReplyShare.java',
+    'src\com\codex\mediadownloader\NineGagResolver.java',
+    'tests\com\codex\mediadownloader\NineGagResolverTest.java',
+    'src\com\codex\mediadownloader\RedditPage.java',
+    'src\com\codex\mediadownloader\RedditVideo.java',
+    'src\com\codex\mediadownloader\SpotlightResolver.java',
+    'tests\com\codex\mediadownloader\RedditResolverTest.java',
+    'tests\com\codex\mediadownloader\RedditCommunityTest.java',
+    'tests\com\codex\mediadownloader\RedditPostIndexTest.java',
+    'tests\com\codex\mediadownloader\RedditCommentTest.java',
+    'tests\com\codex\mediadownloader\SpotlightResolverTest.java',
+    'src\com\codex\mediadownloader\YouTubeLinks.java',
+    'src\com\codex\mediadownloader\YouTubeControls.java',
+    'src\com\codex\mediadownloader\YouTubeResolver.java',
+    'src\com\codex\mediadownloader\YouTubeVideo.java',
+    'src\com\codex\mediadownloader\YouTubePost.java',
+    'src\com\codex\mediadownloader\YouTubeTransfer.java',
+    'src\com\codex\mediadownloader\FacebookLinks.java',
+    'src\com\codex\mediadownloader\ControlProfile.java',
+    'src\com\codex\mediadownloader\FacebookControls.java',
+    'src\com\codex\mediadownloader\FacebookResolver.java',
+    'src\com\codex\mediadownloader\FacebookPage.java',
+    'src\com\codex\mediadownloader\FacebookOriginal.java',
+    'src\com\codex\mediadownloader\FacebookMedia.java',
+    'src\com\codex\mediadownloader\FacebookHtml.java',
+    'src\com\codex\mediadownloader\FacebookAlbum.java',
     'tests\com\codex\mediadownloader\ControlRequestTest.java',
     'src\com\codex\mediadownloader\ControlTargeting.java',
     'tests\com\codex\mediadownloader\ControlTargetingTest.java',
     'src\com\codex\mediadownloader\DownloadItem.java',
+    'src\com\codex\mediadownloader\DownloadSize.java',
+    'src\com\codex\mediadownloader\VideoRefresh.java',
     'src\com\codex\mediadownloader\DownloadIdentity.java',
     'src\com\codex\mediadownloader\MediaFileIdentity.java',
     'src\com\codex\mediadownloader\DownloadRetry.java',
+    'src\com\codex\mediadownloader\VideoFileSwap.java',
     'src\com\codex\mediadownloader\DownloadRepository.java',
     'src\com\codex\mediadownloader\DownloadHistoryQuery.java',
     'src\com\codex\mediadownloader\DownloadsState.java',
     'src\com\codex\mediadownloader\DownloadsController.java',
     'src\com\codex\mediadownloader\OverlayOption.java',
+    'src\com\codex\mediadownloader\OverlayPlacement.java',
+    'src\com\codex\mediadownloader\PlacementScreen.java',
+    'tests\com\codex\mediadownloader\PlacementScreenTest.java',
     'src\com\codex\mediadownloader\OverlayGeometry.java',
     'src\com\codex\mediadownloader\BoundedTreeWalker.java',
-    'src\com\codex\mediadownloader\TikTokFeedMotionGuard.java',
-    'src\com\codex\mediadownloader\InstagramPostMotionGuard.java',
     'src\com\codex\mediadownloader\InstagramReelView.java',
-    'src\com\codex\mediadownloader\RedNotePostMotionGuard.java',
+    'src\com\codex\mediadownloader\InstagramPostMotionGuard.java',
     'src\com\codex\mediadownloader\ShareControlPolicy.java',
     'src\com\codex\mediadownloader\ShareControlProfileValue.java',
     'src\com\codex\mediadownloader\CrashDialogAppMatcher.java',
@@ -55,6 +145,7 @@ $sources = @(
     'src\com\codex\mediadownloader\SourceControlCatalog.java',
     'src\com\codex\mediadownloader\SocialControlCatalog.java',
     'src\com\codex\mediadownloader\Mp4SourceMetadata.java',
+    'src\com\codex\mediadownloader\Mp4PlaybackTiming.java',
     'src\com\codex\mediadownloader\SourcePostUrl.java',
     'src\com\codex\mediadownloader\RedNoteVideoPolicy.java',
     'src\com\codex\mediadownloader\RedNotePhotoPath.java',
@@ -67,6 +158,8 @@ $sources = @(
     'src\com\codex\mediadownloader\PhotoHeaderProbe.java',
     'src\com\codex\mediadownloader\PhotoStreamProbe.java',
     'src\com\codex\mediadownloader\VideoQuality.java',
+    'src\com\codex\mediadownloader\TikTokVideoPolicy.java',
+    'src\com\codex\mediadownloader\TikTokFullResolutionPlan.java',
     'src\com\codex\mediadownloader\Mp4HeaderProbe.java',
     'src\com\codex\mediadownloader\VideoStreamProbe.java',
     'src\com\codex\mediadownloader\InstagramAlbumPage.java',
@@ -82,17 +175,17 @@ $sources = @(
     'src\com\codex\mediadownloader\HttpDeadline.java',
     'src\com\codex\mediadownloader\StreamResolver.java',
     'src\com\codex\mediadownloader\InstagramResolver.java',
+    'src\com\codex\mediadownloader\InstagramPostPages.java',
     'src\com\codex\mediadownloader\InstagramDashManifest.java',
     'src\com\codex\mediadownloader\InstagramBrowserMedia.java',
     'src\com\codex\mediadownloader\RedNoteResolver.java',
+    'src\com\codex\mediadownloader\RedNotePublicPage.java',
     'src\com\codex\mediadownloader\RedNoteLinks.java',
     'src\com\codex\mediadownloader\AlbumItemIdentity.java',
     'src\com\codex\mediadownloader\InstagramStoryCurrent.java',
     'src\com\codex\mediadownloader\SharedPostLink.java',
     'tests\com\codex\mediadownloader\ArchitectureBoundaryTest.java',
-    'tests\com\codex\mediadownloader\TikTokFeedMotionGuardTest.java',
-    'tests\com\codex\mediadownloader\InstagramPostMotionGuardTest.java',
-    'tests\com\codex\mediadownloader\RedNotePostMotionGuardTest.java',
+    'tests\com\codex\mediadownloader\InstagramReelViewTest.java',
     'tests\com\codex\mediadownloader\GenericSharePolicyTest.java',
     'tests\com\codex\mediadownloader\RepresentativeVideoCardPolicyTest.java',
     'tests\com\codex\mediadownloader\PromptObstructionPolicyTest.java',
@@ -106,9 +199,12 @@ $sources = @(
     'tests\com\codex\mediadownloader\BoundedTreeWalkerTest.java',
     'tests\com\codex\mediadownloader\DownloadHistoryQueryTest.java',
     'tests\com\codex\mediadownloader\DownloadRetryTest.java',
+    'tests\com\codex\mediadownloader\VideoFileSwapTest.java',
+    'tests\com\codex\mediadownloader\VideoRefreshTest.java',
     'tests\com\codex\mediadownloader\DownloadIdentityTest.java',
     'tests\com\codex\mediadownloader\MediaFileIdentityTest.java',
     'tests\com\codex\mediadownloader\Mp4SourceMetadataTest.java',
+    'tests\com\codex\mediadownloader\Mp4PlaybackTimingTest.java',
     'tests\com\codex\mediadownloader\DownloadFileNamesTest.java',
     'tests\host\android\util\Log.java',
     'tests\com\codex\mediadownloader\PublicMediaWithoutDetailsTest.java',
@@ -122,6 +218,7 @@ $sources = @(
     'tests\com\codex\mediadownloader\PhotoSourceMetadataTest.java',
     'tests\com\codex\mediadownloader\HeicXmpMetadataTest.java',
     'tests\com\codex\mediadownloader\VideoQualityTest.java',
+    'tests\com\codex\mediadownloader\TikTokVideoPolicyTest.java',
     'tests\com\codex\mediadownloader\VideoStreamProbeTest.java',
     'tests\com\codex\mediadownloader\InstagramAlbumPageTest.java',
     'tests\com\codex\mediadownloader\DiagnosticsFormatTest.java'
@@ -157,16 +254,60 @@ if ($LASTEXITCODE -ne 0) { throw 'ApplicationProfileTest failed' }
 if ($LASTEXITCODE -ne 0) { throw 'ProfileHistoryTest failed' }
 & java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.SetupStatusTest
 if ($LASTEXITCODE -ne 0) { throw 'SetupStatusTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.PublicSourcesTest
+if ($LASTEXITCODE -ne 0) { throw 'PublicSourcesTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.PageSequenceTest
+if ($LASTEXITCODE -ne 0) { throw 'PageSequenceTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.RedNotePublicPageTest
+if ($LASTEXITCODE -ne 0) { throw 'RedNotePublicPageTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.KwaiResolverTest
+if ($LASTEXITCODE -ne 0) { throw 'KwaiResolverTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.LikeeResolverTest
+if ($LASTEXITCODE -ne 0) { throw 'LikeeResolverTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.PinterestResolverTest
+if ($LASTEXITCODE -ne 0) { throw 'PinterestResolverTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.ThreadsResolverTest
+if ($LASTEXITCODE -ne 0) { throw 'ThreadsResolverTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.XResolverTest
+if ($LASTEXITCODE -ne 0) { throw 'XResolverTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.DouyinResolverTest
+if ($LASTEXITCODE -ne 0) { throw 'DouyinResolverTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.WeiboResolverTest
+if ($LASTEXITCODE -ne 0) { throw 'WeiboResolverTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.BlueskyResolverTest
+if ($LASTEXITCODE -ne 0) { throw 'BlueskyResolverTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.RedditResolverTest
+if ($LASTEXITCODE -ne 0) { throw 'RedditResolverTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.RedditCommunityTest
+if ($LASTEXITCODE -ne 0) { throw 'RedditCommunityTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.RedditPostIndexTest
+if ($LASTEXITCODE -ne 0) { throw 'RedditPostIndexTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.RedditCommentTest
+if ($LASTEXITCODE -ne 0) { throw 'RedditCommentTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.NineGagResolverTest
+if ($LASTEXITCODE -ne 0) { throw 'NineGagResolverTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.SpotlightResolverTest
+if ($LASTEXITCODE -ne 0) { throw 'SpotlightResolverTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.YouTubeLinksTest
+if ($LASTEXITCODE -ne 0) { throw 'YouTubeLinksTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.YouTubeMediaTest
+if ($LASTEXITCODE -ne 0) { throw 'YouTubeMediaTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.YouTubeTransferTest
+if ($LASTEXITCODE -ne 0) { throw 'YouTubeTransferTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.FacebookLinksTest
+if ($LASTEXITCODE -ne 0) { throw 'FacebookLinksTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.FacebookMediaTest
+if ($LASTEXITCODE -ne 0) { throw 'FacebookMediaTest failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.AutomaticProfileTest
+if ($LASTEXITCODE -ne 0) { throw 'AutomaticProfileTest failed' }
 & java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.TransferPoolTest
 if ($LASTEXITCODE -ne 0) { throw 'TransferPoolTest failed' }
 & java -cp $target com.codex.mediadownloader.ArchitectureBoundaryTest
 if ($LASTEXITCODE -ne 0) { throw 'Architecture tests failed' }
-& java -cp $target com.codex.mediadownloader.TikTokFeedMotionGuardTest
-if ($LASTEXITCODE -ne 0) { throw 'TikTok feed motion test failed' }
-& java -cp $target com.codex.mediadownloader.InstagramPostMotionGuardTest
-if ($LASTEXITCODE -ne 0) { throw 'Instagram post motion test failed' }
-& java -cp $target com.codex.mediadownloader.RedNotePostMotionGuardTest
-if ($LASTEXITCODE -ne 0) { throw 'RedNote post motion test failed' }
+& java -cp $target com.codex.mediadownloader.PlacementScreenTest
+if ($LASTEXITCODE -ne 0) { throw 'Placement preview tests failed' }
+& java -cp $target com.codex.mediadownloader.InstagramReelViewTest
+if ($LASTEXITCODE -ne 0) { throw 'Instagram Reel identity tests failed' }
 & java -cp "$target;$androidJar" com.codex.mediadownloader.ShareControlPolicyTest (Join-Path $project 'AndroidManifest.xml') (Join-Path $project 'FEATURES.md')
 if ($LASTEXITCODE -ne 0) { throw 'Share control policy test failed' }
 & java -cp $target com.codex.mediadownloader.ShareActionChooserTest
@@ -199,12 +340,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Share control traversal tests failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Download history query tests failed' }
 & java -cp $target com.codex.mediadownloader.DownloadRetryTest
 if ($LASTEXITCODE -ne 0) { throw 'Download retry tests failed' }
+& java -cp $target com.codex.mediadownloader.VideoFileSwapTest
+if ($LASTEXITCODE -ne 0) { throw 'Video replacement tests failed' }
+& java -cp $target com.codex.mediadownloader.VideoRefreshTest
+if ($LASTEXITCODE -ne 0) { throw 'Redownload details tests failed' }
 & java -cp $target com.codex.mediadownloader.DownloadIdentityTest
 if ($LASTEXITCODE -ne 0) { throw 'Download identity tests failed' }
 & java -cp $target com.codex.mediadownloader.MediaFileIdentityTest
 if ($LASTEXITCODE -ne 0) { throw 'Media file identity tests failed' }
 & java -cp $target com.codex.mediadownloader.Mp4SourceMetadataTest
 if ($LASTEXITCODE -ne 0) { throw 'MP4 metadata tests failed' }
+& java -cp $target com.codex.mediadownloader.Mp4PlaybackTimingTest
+if ($LASTEXITCODE -ne 0) { throw 'MP4 playback timing tests failed' }
 & java -cp $target com.codex.mediadownloader.DownloadFileNamesTest
 if ($LASTEXITCODE -ne 0) { throw 'Download filename tests failed' }
 # Synthetic parser inputs must not depend on live alternate pages. Isolate only
@@ -231,6 +378,8 @@ if ($LASTEXITCODE -ne 0) { throw 'HEIC XMP metadata tests failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Video quality tests failed' }
 & java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.VideoStreamProbeTest
 if ($LASTEXITCODE -ne 0) { throw 'Video stream probe tests failed' }
+& java -cp "$target;$jsonJar;$androidJar" com.codex.mediadownloader.TikTokVideoPolicyTest
+if ($LASTEXITCODE -ne 0) { throw 'TikTokVideoPolicyTest failed' }
 & java -cp $target com.codex.mediadownloader.InstagramAlbumPageTest
 if ($LASTEXITCODE -ne 0) { throw 'Instagram album page tests failed' }
 & java -cp $target com.codex.mediadownloader.DiagnosticsFormatTest

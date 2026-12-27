@@ -569,12 +569,12 @@ def menu_checks(report, host, digests):
             assert social[label]['sourceLabels'] == social[label]['copiedLabels'] == expected
 
     def note_views(api, first, series='finalcheck'):
-        from notes import VIEWS
+        from notes import CR013_VIEWS
         cases = run(series + '-notes' + str(api))
-        assert len(cases) == 41 and set(cases) == set(VIEWS)
+        assert len(cases) == 41 and set(cases) == set(CR013_VIEWS)
         if api == 35 and series == 'finalcheck':
             assert Counter(r['session'] for r in cases.values()) == {'first': 30, 'continued': 11}
-        for i, (case, expected) in enumerate(VIEWS.items()):
+        for i, (case, expected) in enumerate(CR013_VIEWS.items()):
             r = cases[case]
             if expected in ('ambiguous_target', 'media_changed', 'missing_control'):
                 assert r['result'] == expected and not r['acquired'] and not r['jobs'], case

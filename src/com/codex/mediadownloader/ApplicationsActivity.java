@@ -83,14 +83,15 @@ public final class ApplicationsActivity extends Activity {
             return;
         }
         ProfileHistory state = registry.details(app);
-        String name = new ApplicationList.Row(getPackageManager(), app, true, false).name;
+        ApplicationList.Row row = new ApplicationList.Row(getPackageManager(), app, true, false);
+        String name = row.info == null && state != null ? state.name : row.name;
         header(screen.isEmpty() ? "Applications" : name);
         ScrollView scroll = new ScrollView(this);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         body = column();
         body.setPadding(dp(18), 0, dp(18), dp(30));
         scroll.addView(body);
-        text(body, screen.isEmpty() ? name : title(screen), 26, TEXT, true);
+        text(body, screen.isEmpty() ? name : screenTitle(state, screen), 26, TEXT, true);
         text(body, screen.isEmpty() ? app : name, 13, MUTED, false);
         boolean builtIn = SourceControlCatalog.supports(app);
         if (state == null) {
@@ -129,10 +130,14 @@ public final class ApplicationsActivity extends Activity {
                     if (!resumed || generation != token) return;
                     list.setAdapter(new ApplicationList(rows));
                     list.setOnItemClickListener((parent, ignored, index, id) -> {
-                        picking = false;
-                        app = rows.get(index).pkg;
-                        if (!registry.registered(app)) screen = Screen.VIEWER.name();
-                        render();
+                        String selected = rows.get(index).pkg;
+                        perform(() -> {
+                            if (!registry.registered(selected)) registry.register(selected);
+                            picking = false;
+                            app = selected;
+                            screen = "";
+                            render();
+                        });
                     });
                 });
             } catch (RuntimeException failure) {
@@ -141,7 +146,34 @@ public final class ApplicationsActivity extends Activity {
         }, "application-choices").start();
     }
 
+    private static String screenTitle(ProfileHistory state, String id) {
+        if (state == null || !state.screens.containsKey(id)) return title(id);
+        Screen family = state.family(id);
+        String name = family == Screen.UNKNOWN ? "Media screen" : title(family.name());
+        return id.equals(family.name()) ? name : name + " · " + id.replace('_', ' ');
+    }
+
     private void details(ProfileHistory state, boolean builtIn, long version) {
+        if (SourceControlCatalog.isDraft(app))
+            text(body, "Draft profile · Automatic downloads are still under test.", 15, MUTED, false);
+        if (!builtIn) {
+            String type = state.type == Type.MINIMAL ? "Minimal" :
+                state.type == Type.PARTIAL ? "Partial" : "Complete";
+            text(body, type + " profile", 15, MUTED, false);
+            if (state.enabled && version >= 0) {
+                if (state.screens.isEmpty())
+                    text(body, "Needs observation", 17, ACCENT, true);
+                text(body, "Open a photo, video or Story and tap Download. Each new screen is checked when you use it.",
+                    15, TEXT, false);
+                if (!state.lastIssue.isEmpty()) text(body, state.lastIssue.equals("excluded") ?
+                    "Discovery is off for this screen." :
+                    "Show one media item or move the download button over the post you want.", 14, ERROR, false);
+                if (checks.access && checks.overlay) button(body, "Open app", true, () -> {
+                    if (registry.testScreen(app) != null) registry.cancelTest();
+                    start(null, null);
+                });
+            }
+        }
         if (version < 0) text(body, "Temporarily unavailable. Install or enable this app.", 15, ERROR, false);
         text(body, !state.enabled ? "Disabled" : builtIn ? "Built-in integration" : "Added on this device",
             15, ACCENT, true);
@@ -150,18 +182,20 @@ public final class ApplicationsActivity extends Activity {
         if (state.enabled) access();
         List<String> screens = new ArrayList<>();
         if (builtIn) screens.addAll(SourceControlCatalog.workflows(app));
-        else for (Screen key : state.screens.keySet()) screens.add(key.name());
+        else screens.addAll(state.screens.keySet());
         text(body, "Screens", 18, TEXT, true);
         for (String name : screens) {
-            ProfileHistory.Slot slot = builtIn ? null : state.screens.get(Screen.valueOf(name));
+            ProfileHistory.Slot slot = builtIn ? null : state.screens.get(name);
             SetupStatus status = checks.status(app, name, state.enabled, version, slot);
-            button(body, title(name) + "\n" + status.title, false, () -> { screen = name; render(); });
+            boolean excluded = !builtIn && state.excluded(name, state.family(name));
+            List<String> kinds = confirmedKinds(name, slot, version);
+            String verified = kinds.isEmpty() ? "" : "  ·  " + String.join(", ", kinds);
+            button(body, screenTitle(state, name) + "\n" + (excluded ? "Excluded" : status.title + verified),
+                false, () -> { screen = name; render(); });
         }
         if (!builtIn) {
             if (state.enabled) button(body, "Set up another screen", false, this::pickScreen);
-            boolean ready = false;
-            for (ProfileHistory.Slot slot : state.screens.values()) ready |= slot.working();
-            if (ready) button(body, "Export profile", false, this::exportProfile);
+            button(body, "Export profile", false, this::exportProfile);
             button(body, "Import update", false, this::chooseProfile);
             removeButton();
         }
@@ -174,14 +208,47 @@ public final class ApplicationsActivity extends Activity {
             launch(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))));
     }
 
+    private List<String> confirmedKinds(String workflow, ProfileHistory.Slot slot, long version) {
+        List<String> names = new ArrayList<>();
+        for (Kind kind : Kind.values())
+            if (checks.current(app, workflow, kind, version, slot)) names.add(mediaTitle(kind));
+        return names;
+    }
+
     private void workflow(ProfileHistory state, boolean builtIn, long version) {
-        Screen type = builtIn ? null : Screen.valueOf(screen);
+        String type = builtIn ? null : screen;
         ProfileHistory.Slot slot = builtIn ? null : state.screens.get(type);
+        if (slot != null && state.excluded(screen, state.family(screen))) {
+            text(body, "Excluded by this profile", 17, MUTED, true);
+            return;
+        }
         SetupStatus status = checks.status(app, screen, state.enabled, version, slot);
         text(body, status.title, 17, ACCENT, true);
         text(body, status.action, 15, TEXT, false);
-        if (slot != null && slot.working()) text(body, "Verified revision " + slot.active.revision +
-            "  ·  " + mediaTitle(slot.active.flow().kind), 14, MUTED, false);
+        List<String> verified = confirmedKinds(screen, slot, version);
+        if (!verified.isEmpty()) {
+            String revision = slot == null ? "" : " revision " + slot.active.revision;
+            text(body, "Verified" + revision + "  ·  " + String.join(", ", verified), 14, MUTED, false);
+        }
+        if (slot != null) {
+            if (slot.active != null) {
+                Flow flow = slot.active.flow();
+                text(body, ControlCalibration.hasSavedLayout(this, app, screen, slot.active.revision,
+                    flow.route.first(), version) ?
+                    "Saved layout on this device. Controls are checked again on every tap." :
+                    "Controls are located on the current screen.", 14, MUTED, false);
+            }
+            WorkflowProgress data = slot.progress(slot.candidate != null);
+            String progress;
+            switch (data.highest()) {
+                case VERIFIED: progress = verified.isEmpty() ? "Verify again on this device" : ""; break;
+                case PAYLOAD: progress = "Link or shared image confirmed"; break;
+                case ACTION: progress = "Sharing action confirmed"; break;
+                case OBSERVED: progress = "Media screen observed"; break;
+                default: progress = "Needs observation";
+            }
+            if (!progress.isEmpty()) text(body, progress, 14, MUTED, false);
+        }
         if (slot != null && slot.candidate != null) text(body, "Awaiting test  ·  Revision " +
             slot.candidate.revision, 14, MUTED, false);
         if (!state.enabled) {
@@ -202,7 +269,7 @@ public final class ApplicationsActivity extends Activity {
                 if (slot == null || slot.candidate != null)
                     button(body, "Later", false, () -> perform(() -> {
                     ensureDraft(type);
-                    if (registry.testScreen(app) == type) registry.cancelTest();
+                    if (type.equals(registry.testScreen(app))) registry.cancelTest();
                     screen = "";
                     render();
                 }));
@@ -216,8 +283,7 @@ public final class ApplicationsActivity extends Activity {
                 .setTitle("Reset " + title(screen) + "?")
                 .setMessage("The next test will find its controls again. Other screens and downloads stay saved.")
                 .setNegativeButton("Cancel", null).setPositiveButton("Reset", (d, i) -> {
-                    registry.reset(app, screen, "");
-                    toast("Screen calibration cleared");
+                    toast(registry.reset(app, screen, "") ? "Screen calibration cleared" : "Could not reset this screen");
                 }).show());
             if (slot != null && slot.previous != null)
                 button(body, "Restore revision " + slot.previous.revision, false, () -> perform(() -> {
@@ -227,11 +293,11 @@ public final class ApplicationsActivity extends Activity {
         }
     }
 
-    private void ensureDraft(Screen type) throws Exception {
+    private void ensureDraft(String type) throws Exception {
         if (type != null && !registry.details(app).screens.containsKey(type))
             registry.draft(app, type, Kind.AUTO, ControlRoute.AUTO);
     }
-    private void start(Screen type, Step mark) {
+    private void start(String type, Step mark) {
         perform(() -> {
             Intent intent = getPackageManager().getLaunchIntentForPackage(app);
             if (intent == null) { toast("Open the application first."); return; }
@@ -245,7 +311,7 @@ public final class ApplicationsActivity extends Activity {
         });
     }
 
-    private void repair(Screen type) {
+    private void repair(String type) {
         boolean custom = type != null;
         Step[] choices = custom ? new Step[]{Step.SHARE, Step.MORE, Step.COPY, Step.VIA} :
             new Step[]{Step.SHARE, Step.COPY};
@@ -254,8 +320,8 @@ public final class ApplicationsActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("Which control changed?").setItems(names, (dialog, index) -> {
             Step step = choices[index];
             if (!custom) {
-                registry.reset(app, screen, step.name());
-                start(null, null);
+                if (registry.reset(app, screen, step.name())) start(null, null);
+                else toast("Could not reset this control");
                 return;
             }
             new AlertDialog.Builder(this).setTitle("Identify " + names[index])
@@ -266,7 +332,7 @@ public final class ApplicationsActivity extends Activity {
         }).show();
     }
 
-    private void chooseRoute(Screen type) {
+    private void chooseRoute(String type) {
         ControlRoute[] routes = ControlRoute.values();
         String[] names = new String[routes.length];
         for (int i = 0; i < routes.length; ++i) {
@@ -282,7 +348,7 @@ public final class ApplicationsActivity extends Activity {
     }
 
     private void pickScreen() {
-        Screen[] types = Screen.values();
+        Screen[] types = { Screen.VIEWER, Screen.FEED, Screen.STORY, Screen.PLAYER };
         String[] names = new String[types.length];
         for (int i = 0; i < types.length; ++i) names[i] = title(types[i].name());
         new AlertDialog.Builder(this).setTitle("Where is the media?")
@@ -331,9 +397,9 @@ public final class ApplicationsActivity extends Activity {
                     runOnUiThread(() -> {
                         if (isDestroyed() || isFinishing()) return;
                         app = imported;
-                        screen = profile.flows.size() == 1 ? profile.flow().screen.name() : "";
+                        screen = profile.flows.size() == 1 ? profile.flow().id : "";
                         picking = false;
-                        toast("Profile imported. Verify each screen with a new item.");
+                        toast("Profile imported. Open a new item and tap Download.");
                         if (resumed) render();
                     });
                 } else {
@@ -367,15 +433,22 @@ public final class ApplicationsActivity extends Activity {
     private void toast(String message) { Toast.makeText(this, message, Toast.LENGTH_LONG).show(); }
 
     static String title(String screen) {
+        for (PublicSource provider : PublicSource.values()) {
+            if (provider.feed != null && provider.feed.name().equals(screen)) return "Scrolling posts";
+            if (provider.viewer != null && provider.viewer.name().equals(screen)) return "Opened media";
+        }
         switch (screen) {
             case "VIEWER": return "Single item";
-            case "FEED": case "INSTAGRAM_FEED": return "Scrolling feed";
-            case "STORY": case "INSTAGRAM_STORY": case "TIKTOK_STORY": return "Story";
-            case "PLAYER": case "TIKTOK_PLAYER": case "REDNOTE_PLAYER": return "Landscape player";
+            case "FEED": case "FACEBOOK_FEED": case "INSTAGRAM_FEED": return "Scrolling feed";
+            case "STORY": case "FACEBOOK_STORY": case "INSTAGRAM_STORY": case "TIKTOK_STORY": return "Story";
+            case "PLAYER": return "Full-screen player";
+            case "FACEBOOK_PLAYER": case "TIKTOK_PLAYER": case "REDNOTE_PLAYER": return "Landscape player";
             case "TIKTOK_POST": return "Videos and photos";
-            case "INSTAGRAM_REEL": return "Full-screen Reels";
-            case "REDNOTE_PHOTO": return "Full-screen photos";
-            case "REDNOTE_VIDEO": return "Full-screen video";
+            case "YOUTUBE_SHORTS": return "Shorts";
+            case "YOUTUBE_POST": return "Photo posts and albums";
+            case "FACEBOOK_REEL": case "INSTAGRAM_REEL": return "Full-screen Reels";
+            case "FACEBOOK_PHOTO": case "REDNOTE_PHOTO": return "Full-screen photos";
+            case "FACEBOOK_VIDEO": case "REDNOTE_VIDEO": return "Full-screen video";
             default: return "Post details";
         }
     }

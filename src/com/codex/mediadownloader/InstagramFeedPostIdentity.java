@@ -37,6 +37,8 @@ final class InstagramFeedPostIdentity {
         if (shareBounds.isEmpty()) return "";
         Rect window = new Rect();
         root.getBoundsInScreen(window);
+        boolean postAction = InstagramFeedSharePolicy.postAction(string(share.getViewIdResourceName()),
+            ShareButton.description(share), string(share.getText()));
         final Rect[] mediaColumn = { null };
         boolean mediaComplete = VisibleNodeWalker.walk(root, node -> {
             String id = string(node.getViewIdResourceName());
@@ -45,7 +47,7 @@ final class InstagramFeedPostIdentity {
             node.getBoundsInScreen(bounds);
             if (!node.isVisibleToUser() || bounds.isEmpty() ||
                 !InstagramFeedSharePolicy.matchesMediaColumn(
-                    "com.instagram.android:id/row_feed_button_share",
+                    postAction,
                     shareBounds.centerX(), shareBounds.top,
                     window.top, window.bottom, bounds.left, bounds.top,
                     bounds.right, bounds.bottom)) return;

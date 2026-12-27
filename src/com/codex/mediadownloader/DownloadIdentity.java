@@ -38,6 +38,16 @@ final class DownloadIdentity {
                 match = INSTAGRAM_STORY.matcher(path);
                 if (match.matches()) return "instagram:story:" + match.group(1);
             }
+            PublicLink publicPost = PublicLink.parse(uri);
+            if (publicPost != null) return publicPost.key();
+            if (YouTubeLinks.host(host)) {
+                YouTubeLinks item = YouTubeLinks.parse(value);
+                return item == null ? "" : "youtube:id:" + item.id;
+            }
+            if (FacebookLinks.host(host)) {
+                FacebookLinks.Link link = FacebookLinks.parse(value);
+                return link == null ? "" : link.key();
+            }
             if (RedNoteLinks.isPostHost(host)) {
                 match = REDNOTE.matcher(path);
                 if (match.matches()) return "rednote:id:" + match.group(1).toLowerCase(Locale.ROOT);
@@ -50,6 +60,10 @@ final class DownloadIdentity {
 
     static String fromResolved(String platform, String id) {
         if (platform == null || id == null || id.isEmpty()) return "";
+        PublicSource source = PublicSource.platform(platform);
+        if (source != null) return source.validId(id) ? platform + ":id:" + id : "";
+        if ("youtube".equals(platform) && YouTubeLinks.mediaId(id)) return "youtube:id:" + id;
+        if ("facebook".equals(platform) && FacebookLinks.mediaId(id)) return "facebook:id:" + id;
         if ("tiktok".equals(platform) && id.matches("[0-9]{15,22}")) return "tiktok:id:" + id;
         if ("instagram".equals(platform) && id.matches("[0-9]{1,24}")) return "instagram:id:" + id;
         if ("rednote".equals(platform) && id.matches("[a-fA-F0-9]{24}"))
@@ -74,8 +88,16 @@ final class DownloadIdentity {
                            String sourceUrl, String shareUrl, String videoId) {
         String entryResolved = fromEntry(sourceUrl, shareUrl, videoId);
         if (!resolvedKey.isEmpty() && resolvedKey.equals(entryResolved)) return true;
-        if (requestedUrlKey.isEmpty()) return false;
-        if (requestedUrlKey.equals(entryResolved)) return true;
-        return requestedUrlKey.equals(fromUrl(sourceUrl)) || requestedUrlKey.equals(fromUrl(shareUrl));
+        // Older versions could record a comment's short link against the parent post.
+        // Re-resolve that opaque link before trusting the historical association.
+        if (requestedUrlKey.startsWith("reddit:link:") && entryResolved.startsWith("reddit:id:") &&
+            (!resolvedKey.isEmpty() || !videoId.contains("_"))) return false;
+        if (!requestedUrlKey.isEmpty() && requestedUrlKey.equals(entryResolved)) return true;
+        // A canonical request may be active before its resolver fills in videoId.
+        boolean compareLink = !resolvedKey.isEmpty() && entryResolved.isEmpty();
+        if (requestedUrlKey.isEmpty() && !compareLink) return false;
+        String source = fromUrl(sourceUrl), shared = fromUrl(shareUrl);
+        return !requestedUrlKey.isEmpty() && (requestedUrlKey.equals(source) || requestedUrlKey.equals(shared)) ||
+            compareLink && (resolvedKey.equals(source) || resolvedKey.equals(shared));
     }
 }

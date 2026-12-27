@@ -20,6 +20,8 @@ public final class PhotoStreamProbeTest {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/small", e -> serve(e, small, ranges, complete));
         server.createContext("/large", e -> serve(e, large, ranges, complete));
+        byte[] tiled = tiledHeicPrefix();
+        server.createContext("/tiled", e -> serve(e, tiled, ranges, complete));
         AtomicInteger rateLimited = new AtomicInteger();
         server.createContext("/rate", e -> {
             rateLimited.incrementAndGet();
@@ -54,16 +56,70 @@ public final class PhotoStreamProbeTest {
                 "instagram", root, null, url -> (HttpURLConnection) url.openConnection());
             check(duplicate.choices.size() == 1 && ranges.get() == before,
                 "one distinct image URL needs no probe");
+            for (StreamResolver.PhotoCandidate.Listing source : new StreamResolver.PhotoCandidate.Listing[]{
+                    StreamResolver.PhotoCandidate.Listing.ORIGINAL_FIRST, StreamResolver.PhotoCandidate.Listing.SIZE_ONLY}) {
+                StreamResolver.PhotoCandidate original = new StreamResolver.PhotoCandidate(1, 1920, 1440,
+                    Arrays.asList(root + "/large", root + "/small", root + "/large"), "123", source);
+                PhotoStreamProbe.Plan first = PhotoStreamProbe.plan(original, "instagram", root, null,
+                    url -> (HttpURLConnection) url.openConnection());
+                int probes = source == StreamResolver.PhotoCandidate.Listing.ORIGINAL_FIRST ? 0 : 1;
+                check(first.requests == probes && first.choices.size() == 1 &&
+                    first.choices.get(0).url.endsWith("/large"), "Stop at the listed or measured original");
+                check(first.remaining != null && first.remaining.sourceId.equals("123") &&
+                    first.remaining.listing == StreamResolver.PhotoCandidate.Listing.UNKNOWN &&
+                    first.remaining.urls.size() == 1 && first.remaining.urls.get(0).endsWith("/small"),
+                    "Retain each alternative once without another attempt at the rejected original");
+            }
+            StreamResolver.PhotoCandidate delayed = new StreamResolver.PhotoCandidate(1, 1920, 1440,
+                Arrays.asList(root + "/small", root + "/large", root + "/tiled"), "124",
+                StreamResolver.PhotoCandidate.Listing.SIZE_ONLY);
+            PhotoStreamProbe.Plan later = PhotoStreamProbe.plan(delayed, "instagram", root, null,
+                url -> (HttpURLConnection) url.openConnection());
+            check(later.requests == 2 && later.choices.get(0).url.endsWith("/large") &&
+                later.remaining.urls.size() == 1 && later.remaining.urls.get(0).endsWith("/tiled"),
+                "A thumbnail cannot end the search and the unused image receives no request");
             check(plan.knownBetterAfter(0, 640, 480, small.length) == false,
                 "the highest known rendition needs no further full transfer");
             check(PhotoHeaderProbe.inspect(jpeg(800, 600)).width == 800,
                 "JPEG frame dimensions are read from the header");
+            check(PhotoHeaderProbe.inspect(tiled) == null, "Tiles alone cannot establish the original size");
+            StreamResolver.PhotoCandidate tiledPhoto = new StreamResolver.PhotoCandidate(1, 4002, 3001,
+                Arrays.asList(root + "/large", root + "/small", root + "/tiled"));
+            int initial = complete.get();
+            PhotoStreamProbe.Plan heic = PhotoStreamProbe.plan(tiledPhoto, "rednote", root, null,
+                url -> (HttpURLConnection) url.openConnection());
+            check(heic.requests == 3 && heic.choices.size() == 3 && complete.get() == initial &&
+                heic.choices.get(0).url.endsWith("/tiled") && heic.choices.get(1).url.endsWith("/large") &&
+                !heic.knownBetterAfter(0, 4002, 3001, tiled.length),
+                "Check a possible original before downloading undersized previews");
+            HttpURLConnection original = (HttpURLConnection) new URL(heic.choices.get(0).url).openConnection();
+            try (InputStream input = original.getInputStream()) {
+                byte[] buffer = new byte[8192];
+                int read = 0, n;
+                while ((n = input.read(buffer)) != -1) read += n;
+                check(read == tiled.length && complete.get() == initial + 1, "Only the original transferred fully");
+            } finally { original.disconnect(); }
+            for (int listed : new int[]{0, 1920}) {
+                PhotoStreamProbe.Plan known = PhotoStreamProbe.plan(new StreamResolver.PhotoCandidate(1,
+                    listed, listed == 0 ? 0 : 1440, Arrays.asList(root + "/tiled", root + "/large")),
+                    "rednote", root, null, url -> (HttpURLConnection) url.openConnection());
+                check(known.choices.get(0).url.endsWith("/large"),
+                    "A measured full-size option still wins over an unknown image");
+            }
             PhotoStreamProbe.plan(new StreamResolver.PhotoCandidate(1, 640, 480,
                 Arrays.asList(root + "/rate", root + "/large")), "tiktok", root,
                 new CookieManager(), url -> (HttpURLConnection) url.openConnection());
             check(rateLimited.get() == 1, "rate limits do not trigger a visitor-cookie retry");
         } finally { server.stop(0); }
         System.out.println("PhotoStreamProbeTest passed");
+    }
+
+    private static byte[] tiledHeicPrefix() {
+        java.nio.ByteBuffer data = java.nio.ByteBuffer.allocate(200000);
+        data.putInt(16).putInt(0x66747970).putInt(0x68656963).putInt(0); // ftyp, heic
+        data.putInt(20).putInt(0x69737065).putInt(0).putInt(640).putInt(896); // ispe for a tile
+        data.putInt(20).putInt(0x69737065).putInt(0).putInt(4002).putInt(3001);
+        return data.array();
     }
 
     private static byte[] png(int width, int height) {

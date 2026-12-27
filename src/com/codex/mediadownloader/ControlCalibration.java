@@ -9,8 +9,11 @@ import org.json.JSONException;
 /** Device-local, separate from the portable definitions. Mutated only on the main thread. */
 final class ControlCalibration {
     private static final String FILE = "local_control_layouts_v1";
+    static final String PAGE = "|PAGE";
     private static final LruCache<String, ControlTargeting> CACHE = new LruCache<>(48);
     private static String device;
+    private static volatile long resetEpoch;
+    static long resetEpoch() { return resetEpoch; }
     private final SharedPreferences data;
     final ControlTargeting policy;
     private final String key;
@@ -27,6 +30,23 @@ final class ControlCalibration {
             CACHE.put(key, saved);
         }
         policy = saved;
+    }
+
+    /** Reading setup status must not populate the live targeting cache,
+     * especially when redrawing the page immediately after a reset. */
+    static boolean hasSavedLayout(Context context, String app, String screen,
+                                  int revision, ControlRequest.Step role, long version) {
+        if (role == null) return false;
+        String prefix = app + "|" + screen + "|" + revision + "|PROFILE";
+        SharedPreferences data = context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
+        return confirmed(data, prefix + "|" + role.name(), version) ||
+            role == ControlRequest.Step.SHARE && confirmed(data, prefix + PAGE + "|" + role.name(), version);
+    }
+
+    private static boolean confirmed(SharedPreferences data, String key, long version) {
+        String geometry = data.getString(key, "");
+        return !geometry.isEmpty() && new ControlTargeting(ControlTargeting.DEFAULT_CONFIRMATIONS,
+            geometry, "").hasConfirmedLayout(version);
     }
 
     static String deviceScope(Context context) {
@@ -53,6 +73,7 @@ final class ControlCalibration {
 
     static void reset(Context context, String app, String screen, String role) {
         SharedPreferences data = context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
+        if (app.isEmpty()) resetEpoch++;
         String prefix = app.isEmpty() ? "" : app + "|";
         if (!screen.isEmpty()) prefix += screen + "|";
         SharedPreferences.Editor changes = data.edit();

@@ -28,7 +28,6 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.HttpCookie;
 import java.net.URL;
-import java.util.Locale;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -45,7 +44,7 @@ public class DownloadService extends Service {
     private boolean foregroundStarted;
     private final Set<Integer> activeJobIds = new HashSet<>();
 
-    private static final class Duplicate {
+    static final class Duplicate {
         final DownloadStore.Entry entry;
         final boolean active;
         final boolean present;
@@ -90,11 +89,33 @@ public class DownloadService extends Service {
             return START_NOT_STICKY;
         }
         String requested = intent == null ? null : intent.getStringExtra("shareUrl");
+        // A receipt is durable even when the user subsequently removed the
+        // profile. A first delivery must still belong to its exact revision.
+        if (intent != null && intent.getBooleanExtra(DownloadIntake.GUARDED, false) &&
+            !ApplicationRegistry.get(this).allowsIntake(requestId, intent.getStringExtra(DownloadIntake.SOURCE),
+                intent.getStringExtra(DownloadIntake.SCREEN), intent.getIntExtra(DownloadIntake.REVISION, 0),
+                requested)) {
+            DownloadIntake.reply(intent, DownloadIntake.FAILED, 0);
+            finishIgnoredStart(startId);
+            return START_NOT_STICKY;
+        }
+        if (YouTubeLinks.accepts(requested)) requested = YouTubeLinks.clean(requested);
+        PublicLink publicPost = PublicLink.parse(requested);
+        if (publicPost != null) requested = publicPost.readUrl();
+        if (FacebookLinks.accepts(requested)) requested = FacebookLinks.clean(requested);
         int requestedMediaCount = intent == null ? 0 :
             Math.max(0, Math.min(100, intent.getIntExtra("expectedMediaCount", 0)));
         boolean requestedStory = intent != null && intent.getBooleanExtra("story", false);
         int retryJobId = intent == null ? 0 : intent.getIntExtra("retryJobId", 0);
         DownloadStore.Entry retry = retryJobId != 0 ? DownloadStore.find(this, retryJobId) : null;
+        boolean replaceVideo = intent != null && intent.hasExtra(VideoReplacement.EXPECTED_UPDATE);
+        if (replaceVideo && (requested != null || !VideoReplacement.begin(this, retry,
+                intent.getLongExtra(VideoReplacement.EXPECTED_UPDATE, -1)))) {
+            feedback("Check the saved video and try again");
+            DownloadIntake.reply(intent, DownloadIntake.FAILED, 0);
+            finishIgnoredStart(startId);
+            return START_NOT_STICKY;
+        }
         if (retryJobId == 0) {
             Duplicate duplicate = findDuplicate(requested, "", 0, requestedMediaCount);
             if (duplicate != null) {
@@ -110,7 +131,7 @@ public class DownloadService extends Service {
             }
         }
         if (retryJobId != 0) {
-            if (retry == null || !canRetry(retry)) {
+            if (retry == null || !replaceVideo && !canRetry(retry)) {
                 DownloadIntake.reply(intent, DownloadIntake.FAILED, 0);
                 finishIgnoredStart(startId);
                 return START_NOT_STICKY;
@@ -119,7 +140,7 @@ public class DownloadService extends Service {
                 DownloadIdentity.fromEntry(retry.sourceUrl, retry.shareUrl, retry.videoId), retry.id,
                 retry.expectedMediaCount);
             if (other != null && DownloadRetry.blockedByOther(other.active, other.present,
-                restoringRecordedFile(retry))) {
+                replaceVideo || restoringRecordedFile(retry))) {
                 feedback(other.active ? "Already downloading" : "Already downloaded");
                 DownloadIntake.reply(intent, other.active ? DownloadIntake.ACTIVE :
                     DownloadIntake.PRESENT, other.entry.id);
@@ -157,8 +178,15 @@ public class DownloadService extends Service {
             }
         }
         DownloadStore.Entry entry = retry == null ? new DownloadStore.Entry(jobId) : retry;
+        // Capture this preference once. In-flight jobs never switch implementation.
+        entry.fullResolutionTikTok = resolver == MediaLinks.Resolver.TIKTOK &&
+            TikTokDownloadMode.read(this) == TikTokDownloadMode.FULL_RESOLUTION;
+        if (resolver == MediaLinks.Resolver.TIKTOK)
+            Log.i("MediaDownloader", "TikTok transfer mode=" +
+                (entry.fullResolutionTikTok ? "full" : "original") + " job=" + jobId);
         boolean isRetry = retry != null;
         RetryBaseline baseline = new RetryBaseline(retry);
+        if (!shareUrl.equals(entry.shareUrl)) entry.redditSelection = "";
         entry.shareUrl = shareUrl;
         entry.requestId = requestId;
         entry.profileRevision = 0;
@@ -166,9 +194,18 @@ public class DownloadService extends Service {
             entry.sourcePackage = intent.getStringExtra(DownloadIntake.SOURCE);
             entry.captureScreen = intent.getStringExtra(DownloadIntake.SCREEN);
             entry.profileRevision = intent.getIntExtra(DownloadIntake.REVISION, 0);
+            if (resolver == MediaLinks.Resolver.REDDIT && intent.getBooleanExtra(DownloadIntake.GUARDED, false) &&
+                PublicSource.REDDIT.packageName.equals(entry.sourcePackage)) {
+                RedditSelection selection = RedditSelection.decode(intent.getStringExtra(DownloadIntake.REDDIT_SELECTION));
+                if (selection != null && selection.applies(PublicLink.parse(shareUrl)))
+                    entry.redditSelection = selection.encode();
+            }
         }
         if (requestedMediaCount > 1) entry.expectedMediaCount = requestedMediaCount;
-        entry.story = entry.story || requestedStory || shareUrl.contains("/stories/");
+        if (resolver == MediaLinks.Resolver.INSTAGRAM && entry.expectedMediaCount > 1 &&
+                entry.videoId.isEmpty() && entry.photos.isEmpty())
+            entry.mediaType = "album";
+        entry.story = entry.story || requestedStory || shareUrl.contains("/stories/") || FacebookLinks.isStory(shareUrl);
         if (retry != null && !retry.photos.isEmpty()) {
             long retainedBytes = 0;
             for (DownloadStore.Entry.Photo photo : retry.photos) {
@@ -184,6 +221,7 @@ public class DownloadService extends Service {
             entry.speedBytesPerSecond = 0;
         }
         if (retry != null && retry.photos.isEmpty()) {
+            if (!replaceVideo) entry.videoRefresh = null;
             entry.downloadedBytes = 0;
             entry.totalBytes = -1;
             entry.speedBytesPerSecond = 0;
@@ -196,7 +234,7 @@ public class DownloadService extends Service {
             entry.durationMs = 0;
         }
         entry.state = "queued";
-        entry.stage = retry == null ? "Waiting to start" :
+        entry.stage = replaceVideo ? "Downloading again" : retry == null ? "Waiting to start" :
             retry.photos.isEmpty() ? "Retrying download" : "Retrying missing album items";
         entry.error = "";
         entry.finishedAt = 0;
@@ -215,7 +253,8 @@ public class DownloadService extends Service {
             return START_NOT_STICKY;
         }
         DiagnosticsStore.trace(this, "download.queued", "job=" + jobId + " retry=" + (retry != null) +
-            " resolver=" + resolver);
+            " replaceVideo=" + replaceVideo +
+            " resolver=" + resolver + " expectedItems=" + entry.expectedMediaCount);
         if (retry != null) notifications.cancel(-jobId);
         notifications.notify(jobId, notice(jobId, "Download " + jobId, "Waiting to start", 0, true, true));
         transfers.execute(resolver == MediaLinks.Resolver.SHARED_IMAGE,
@@ -224,9 +263,11 @@ public class DownloadService extends Service {
         return START_NOT_STICKY;
     }
 
-    private void runDownload(String shareUrl, int jobId, int startId, DownloadStore.Entry entry,
-                             boolean retry, RetryBaseline baseline) {
-        long transferStart = android.os.SystemClock.elapsedRealtime();
+    // Return a replacement only after an unsuccessful first attempt, before publishing a failure.
+    private StreamResolver.Result runAttempt(String shareUrl, int jobId, DownloadStore.Entry entry,
+            boolean retry, RetryBaseline baseline, StreamResolver.Result replacement) {
+        StreamResolver.Result original = null;
+        boolean replacementCommitted = false;
         String title = "Download " + jobId;
         String fileName = null;
         try {
@@ -235,14 +276,48 @@ public class DownloadService extends Service {
             DownloadStore.save(this, entry, false);
             DiagnosticsStore.trace(this, "download.resolve", "job=" + jobId + " stage=" + entry.stage);
             notifications.notify(jobId, notice(jobId, title, "Finding post media", 0, true, true));
-            StreamResolver.Trace trace = (component, detail) ->
+            StreamResolver.Trace trace = (component, detail) -> {
+                if ("public.http".equals(component)) Log.d("MediaDownloader", "Public HTTP " + detail);
+                if ("instagram.page".equals(component) || "instagram.embed".equals(component) ||
+                    "instagram.resolved".equals(component) || "instagram.redirect".equals(component) ||
+                    "instagram.album_unavailable".equals(component))
+                    Log.d("MediaDownloader", "Job " + jobId + " " + component + " " + detail);
                 DiagnosticsStore.trace(this, component, "job=" + jobId + " " + detail);
-            StreamResolver.Result result = resolveWhenConnected(shareUrl, jobId, entry, trace);
+            };
+            InstagramPostPages pages = new InstagramPostPages(trace);
+            StreamResolver.Result result = replacement != null ? replacement :
+                PageRecovery.lookup(this, shareUrl, entry, trace,
+                    () -> resolveWhenConnected(shareUrl, jobId, entry, trace, pages));
+            original = result;
             String selectedKey = MediaLinks.key(shareUrl);
             String resolvedKeyForCheck = DownloadIdentity.fromResolved(result.platform, result.videoId);
-            if ((selectedKey.startsWith("rednote:id:") || selectedKey.startsWith("tiktok:id:")) &&
+            if ((selectedKey.startsWith("facebook:id:") &&
+                 FacebookLinks.parse(shareUrl).kind != FacebookLinks.Kind.POST ||
+                 selectedKey.startsWith("youtube:id:") ||
+                 selectedKey.startsWith("rednote:id:") || selectedKey.startsWith("tiktok:id:")) &&
                 !selectedKey.equals(resolvedKeyForCheck))
                 throw new Exception("Resolved media does not match the shared post");
+            if (PublicSource.platform(result.platform) != null) {
+                PublicLink selected = PublicLink.parse(shareUrl);
+                PublicResolver.validate(selected, result, entry.expectedMediaCount);
+                PublicSource source = PublicSource.fromPackage(entry.sourcePackage);
+                if (source != null && source != selected.source)
+                    throw new Exception("The shared link belongs to another app");
+            }
+            if ("youtube".equals(result.platform)) {
+                if (SourceControlCatalog.YOUTUBE.equals(entry.sourcePackage) &&
+                    YouTubeControls.clean(entry.captureScreen, result.pageUrl).isEmpty())
+                    throw new Exception("The YouTube item does not match the selected view");
+                if (entry.expectedMediaCount > 1 && entry.expectedMediaCount != result.albumItems.size())
+                    throw new Exception("YouTube did not expose every visible album item");
+            }
+            if ("facebook".equals(result.platform)) {
+                if (SourceControlCatalog.FACEBOOK.equals(entry.sourcePackage) &&
+                    !FacebookControls.acceptsResult(entry.captureScreen, result))
+                    throw new Exception("This Facebook link belongs to a different view");
+                if (entry.expectedMediaCount > 1 && entry.expectedMediaCount != result.albumItems.size())
+                    throw new Exception("Facebook did not expose every visible album item");
+            }
             if (!ApplicationRegistry.permits(this, entry, result))
                 throw new Exception("This media type needs a separate verified setup");
             if ("instagram".equals(result.platform) &&
@@ -258,53 +333,48 @@ public class DownloadService extends Service {
                 (!result.videoId.equals(entry.videoId) ||
                  result.isAlbum() != "album".equals(entry.mediaType)))
                 throw new Exception("The source post no longer matches this download");
-            if (!retry) {
-                String resolvedKey = DownloadIdentity.fromResolved(result.platform, result.videoId);
-                Duplicate duplicate;
-                synchronized (serviceLock) {
-                    duplicate = findDuplicate(shareUrl, resolvedKey, jobId,
-                        entry.expectedMediaCount);
-                    if (duplicate == null) {
-                        entry.videoId = result.videoId;
-                        entry.sourceUrl = SharedImageAccess.PLATFORM.equals(result.platform) ? "" :
-                            SourcePostUrl.forResolved(result.platform,
-                            result.profileName, result.videoId, result.pageUrl);
-                        DownloadStore.save(this, entry, true);
+            DownloadStore.Entry previous = entry.originalVideo;
+            if (previous != null && !resolvedKeyForCheck.equals(DownloadIdentity.fromEntry(
+                    previous.sourceUrl, previous.shareUrl, previous.videoId)))
+                throw new Exception("The replacement belongs to another source");
+            Duplicate duplicate = claimResolved(entry, result, retry);
+            if (duplicate != null) {
+                ApplicationRegistry.finished(this, entry, duplicate.active ? "active" : "saved");
+                DownloadStore.delete(this, jobId);
+                // The provisional row is gone. Its durable request receipt
+                // stays valid, and the timing reflects why transfer stopped.
+                entry.state = duplicate.active ? "active_duplicate" :
+                    duplicate.present ? "saved_duplicate" : "redirected_retry";
+                if (!duplicate.active && !duplicate.present) {
+                    try {
+                        startForegroundService(new Intent(this, DownloadService.class)
+                            .putExtra("retryJobId", duplicate.entry.id)
+                            .putExtra("shareUrl", shareUrl)
+                            .putExtra("story", entry.story));
+                    } catch (RuntimeException startError) {
+                        DiagnosticsStore.record(this, "download.redownload_start", startError);
+                        feedback("Could not start redownload");
                     }
-                }
-                if (duplicate != null) {
-                    ApplicationRegistry.finished(this, entry, duplicate.active ? "active" : "saved");
-                    DownloadStore.delete(this, jobId);
-                    // The provisional row is gone. Its durable request receipt
-                    // stays valid, and the timing reflects why transfer stopped.
-                    entry.state = duplicate.active ? "active_duplicate" :
-                        duplicate.present ? "saved_duplicate" : "redirected_retry";
-                    if (!duplicate.active && !duplicate.present) {
-                        try {
-                            startForegroundService(new Intent(this, DownloadService.class)
-                                .putExtra("retryJobId", duplicate.entry.id)
-                                .putExtra("shareUrl", shareUrl)
-                                .putExtra("story", entry.story));
-                        } catch (RuntimeException startError) {
-                            DiagnosticsStore.record(this, "download.redownload_start", startError);
-                            feedback("Could not start redownload");
-                        }
-                    } else feedback(duplicate.active ? "Already downloading" : "Already downloaded");
-                    DiagnosticsStore.trace(this, "download.duplicate", "job=" + jobId +
-                        " existing=" + duplicate.entry.id + " active=" + duplicate.active +
-                        " present=" + duplicate.present);
-                    return;
-                }
+                } else feedback(duplicate.active ? "Already downloading" : "Already downloaded");
+                DiagnosticsStore.trace(this, "download.duplicate", "job=" + jobId +
+                    " existing=" + duplicate.entry.id + " active=" + duplicate.active +
+                    " present=" + duplicate.present);
+                return null;
             }
             for (HttpCookie cookie : result.cookies.getCookieStore().getCookies())
                 Log.d("MediaDownloader", "Page cookie " + cookie.getName() + " domain=" + cookie.getDomain());
+            if ("facebook".equals(result.platform)) entry.story |= FacebookLinks.isStory(result.pageUrl);
             title = result.profileName.isEmpty() ? "Post " + result.videoId :
                 result.profileName + " • " + result.videoId;
-            fileName = fileName(result, entry);
+            fileName = previous == null ? fileName(result, entry) : previous.fileName;
             entry.profileName = result.profileName;
             entry.accountId = result.accountId;
             entry.videoId = result.videoId;
             entry.publishTimeSeconds = result.publishTimeSeconds;
+            if ("reddit".equals(result.platform)) {
+                entry.shareUrl = DownloadRetry.verifiedPost(entry.shareUrl, result.readUrl, result.videoId);
+                entry.redditSelection = "";
+            }
             if (SharedImageAccess.PLATFORM.equals(result.platform)) entry.sourceUrl = "";
             else if (!retry || entry.sourceUrl.isEmpty())
                 entry.sourceUrl = SourcePostUrl.forResolved(result.platform,
@@ -321,8 +391,7 @@ public class DownloadService extends Service {
             if (result.isAlbum()) {
                 final String albumTitle = title;
                 entry.mediaType = "album";
-                fileName = result.albumItems.size() + (result.hasAlbumVideos() ? " items • post " :
-                    " photos • post ") + result.videoId;
+                fileName = DownloadFileNames.albumLabel(result.albumItems.size(), result.hasAlbumVideos(), result.videoId);
                 entry.state = "selecting";
                 entry.stage = result.albumItems.size() == 1 ?
                     (result.albumItems.get(0).video == null ? "Preparing photo" : "Preparing video") :
@@ -338,6 +407,10 @@ public class DownloadService extends Service {
                         DownloadThumbnail.fromAlbumVideo(this, jobId, item.index, saved.uri),
                         saved.bytes, saved.tracks);
                 });
+                if (replacement == null && summary.complete == 0 && summary.failed > 0) {
+                    StreamResolver.Result next = BrowserFallback.failedAlbum(this, shareUrl, entry, result);
+                    if (next != null) return next;
+                }
                 entry.state = summary.failed == 0 ? "complete" : summary.complete == 0 ? "failed" : "partial";
                 String unit = result.hasAlbumVideos() ? "items" : "photos";
                 entry.stage = result.albumItems.size() == 1 && summary.complete == 1 ?
@@ -356,24 +429,25 @@ public class DownloadService extends Service {
                     summary.failed == 0 ? "Album complete" : "Album incomplete";
                 notifications.notify(-jobId, resultNotice(resultTitle, entry.stage,
                     (result.pageUrl.isEmpty() ? "" : "Post: " + result.pageUrl + "\n") + entry.stage +
-                        "\nSize: " + formatBytes(entry.downloadedBytes), jobId));
+                        "\nSize: " + DownloadSize.format(entry.downloadedBytes), jobId));
                 DiagnosticsStore.trace(this, "download.album_result", "job=" + jobId +
                     " saved=" + summary.complete + " failed=" + summary.failed +
                     " bytes=" + entry.downloadedBytes);
-                return;
+                return null;
             }
             entry.fileName = fileName;
             entry.state = "selecting";
             entry.stage = "Selecting stream";
             DownloadStore.save(this, entry, true);
-            DownloadThumbnail.fetchAsync(this, jobId, result.coverUrl);
+            if (previous == null) DownloadThumbnail.fetchAsync(this, jobId, result.coverUrl);
             notifications.notify(jobId, detailNotice(jobId, title, fileName, "Selecting stream", 0, 0, -1, -1, null));
             SavedVideo saved;
             try {
-                saved = transfer(result, result.candidates, jobId, title, fileName, entry, 0, 0);
+                saved = downloadSingle(result, jobId, title, fileName, entry);
             } catch (Exception firstStreamError) {
                 String reason = String.valueOf(firstStreamError.getMessage()).toLowerCase(java.util.Locale.ROOT);
-                if (!"instagram".equals(result.platform) ||
+                if (firstStreamError instanceof VideoReplacement.SaveFailure ||
+                    replacement != null || !"instagram".equals(result.platform) || !pages.canRead() ||
                     !(reason.contains("stream") || reason.contains("audio") || reason.contains("http 403")))
                     throw firstStreamError;
                 DiagnosticsStore.trace(this, "instagram.browser_retry", "job=" + jobId +
@@ -393,11 +467,10 @@ public class DownloadService extends Service {
                     result.accountId, result.videoId, result.coverUrl, result.pageUrl,
                     result.postText, result.publishTimeSeconds, browser.candidates,
                     java.util.Collections.emptyList(), browser.cookies, "instagram");
-                saved = transfer(exactBrowser, exactBrowser.candidates, jobId,
-                    title, fileName, entry, 0, 0);
+                saved = downloadSingle(exactBrowser, jobId, title, fileName, entry);
             }
             entry.state = "complete";
-            entry.stage = "Complete";
+            entry.stage = previous == null ? "Complete" : "Video replaced";
             entry.fileName = saved.name;
             entry.savedUri = saved.uri.toString();
             entry.downloadedBytes = saved.bytes;
@@ -409,23 +482,53 @@ public class DownloadService extends Service {
             entry.audioMime = saved.tracks.audioMime;
             entry.durationMs = saved.tracks.durationMs;
             entry.finishedAt = System.currentTimeMillis();
-            boolean persisted = DownloadStore.save(this, entry, true);
+            boolean persisted;
+            if (previous != null) {
+                VideoReplacement.finish(this, entry);
+                replacementCommitted = true;
+                persisted = true;
+            } else persisted = DownloadStore.save(this, entry, true);
             ApplicationRegistry.finished(this, entry, persisted ? "" : "queue_failed");
             String details = "File: " + saved.name + "\nResolution: " + saved.tracks.width + " × " + saved.tracks.height +
-                "\nSize: " + formatBytes(saved.bytes) + "\nVideo: " + codecName(saved.tracks.videoMime) +
+                "\nSize: " + DownloadSize.format(saved.bytes) + "\nVideo: " + codecName(saved.tracks.videoMime) +
                 "\nAudio: " + codecName(saved.tracks.audioMime) + "\nSaved to Downloads";
-            notifications.notify(-jobId, resultNotice("Download complete", saved.name, details, jobId));
+            notifications.notify(-jobId, resultNotice(previous == null ? "Download complete" : "Video replaced",
+                saved.name, details, jobId));
             DiagnosticsStore.trace(this, "download.complete", "job=" + jobId +
                 " bytes=" + saved.bytes + " resolution=" + saved.tracks.width + "x" + saved.tracks.height +
                 " video=" + saved.tracks.videoMime + " audio=" + saved.tracks.audioMime);
         } catch (Exception error) {
-            Log.e("MediaDownloader", "Download " + jobId + " failed", error);
+            // A notification or reporting error after the durable swap cannot be
+            // treated as a transfer failure or trigger a second public download.
+            if (replacementCommitted) {
+                DiagnosticsStore.record(this, "video.replace_notice job=" + jobId, error);
+                return null;
+            }
+            if (PageEvidence.current() != null && PageEvidence.current().cancelled) {
+                DownloadStore.interrupt(this, entry);
+                return null;
+            }
+            if (replacement == null && !(error instanceof VideoReplacement.SaveFailure)) {
+                StreamResolver.Result next = BrowserFallback.afterFailure(this, shareUrl, entry, original, error);
+                if (next != null) return next;
+            }
+            // Android omits throwable text when an UnknownHostException is in
+            // the chain. Keep a non-identifying cause even in that case.
+            String category = HttpDeadline.nameLookupFailed(error) ? "dns" : error.getClass().getSimpleName();
+            Log.e("MediaDownloader", "Download " + jobId + " failed cause=" + category, error);
             DiagnosticsStore.record(this, "download.failed job=" + jobId + " stage=" + entry.stage, error);
             DiagnosticsStore.trace(this, "download.failed", "job=" + jobId + " state=" + entry.state +
                 " stage=" + entry.stage + " received=" + entry.downloadedBytes +
                 " total=" + entry.totalBytes + " option=" + entry.streamOption);
-            String reason = error.getMessage() == null ? "Unknown error" : error.getMessage();
+            String reason = BrowserFallback.failureMessage(error, entry.expectedMediaCount);
             String failureStage = "resolving".equals(entry.state) ? "extraction_failed" : "transfer_failed";
+            if (entry.originalVideo != null) {
+                boolean kept = VideoReplacement.restore(this, entry, "Download again failed. " + reason);
+                ApplicationRegistry.finished(this, entry, failureStage);
+                notifications.notify(-jobId, resultNotice("Download again failed",
+                    kept ? "Saved video kept" : entry.stage, reason, jobId));
+                return null;
+            }
             entry.state = "failed";
             entry.stage = "Failed";
             entry.error = reason;
@@ -438,6 +541,16 @@ public class DownloadService extends Service {
             notifications.notify(-jobId, restored ?
                 resultNotice("Saved file available", entry.fileName, details, jobId) :
                 resultNotice("Download failed", reason, details, jobId));
+        }
+        return null;
+    }
+
+    private void runDownload(String shareUrl, int jobId, int startId, DownloadStore.Entry entry,
+                             boolean retry, RetryBaseline baseline) {
+        long transferStart = android.os.SystemClock.elapsedRealtime();
+        try (PageEvidence scope = new PageEvidence(shareUrl)) {
+            StreamResolver.Result next = runAttempt(shareUrl, jobId, entry, retry, baseline, null);
+            if (next != null) runAttempt(shareUrl, jobId, entry, retry, baseline, next);
         } finally {
             String timing = "job=" + jobId + " state=" + entry.state + " elapsedMs=" +
                 (android.os.SystemClock.elapsedRealtime() - transferStart) + " bytes=" + entry.downloadedBytes;
@@ -507,7 +620,7 @@ public class DownloadService extends Service {
 
     private StreamResolver.Result resolveWhenConnected(String shareUrl, int jobId,
                                                        DownloadStore.Entry entry,
-                                                       StreamResolver.Trace trace) throws Exception {
+                                                       StreamResolver.Trace trace, InstagramPostPages pages) throws Exception {
         MediaLinks.Resolver resolver = MediaLinks.resolver(shareUrl);
         if (resolver == MediaLinks.Resolver.SHARED_IMAGE)
             return SharedImageAccess.resolve(this, entry);
@@ -515,43 +628,43 @@ public class DownloadService extends Service {
             waitForPostNetwork(jobId, entry);
             try {
                 if (resolver == MediaLinks.Resolver.INSTAGRAM) {
-                    // The browser fallback resolves feed posts and Reels only. A Story
-                    // must retain its exact-ID result (or its exact-ID failure).
+                    // A Story always goes to its exact-ID resolver first.
                     if (InstagramResolver.isStory(shareUrl))
                         return InstagramResolver.resolve(shareUrl, trace);
                     try {
-                        StreamResolver.Result resolved = InstagramResolver.resolve(shareUrl, trace);
-                        if (resolved.isAlbum()) return resolved;
-                        if (!resolved.candidates.isEmpty()) {
-                            try {
-                                StreamResolver.Result browser = InstagramPublicBrowser.resolve(
-                                    this, shareUrl, trace, 12_000);
-                                if (!browser.videoId.equals(resolved.videoId))
-                                    throw new Exception("Instagram browser resolved a different post");
-                                java.util.List<StreamResolver.Candidate> compared =
-                                    InstagramBrowserMedia.merge(browser.candidates, resolved.candidates);
-                                trace.event("instagram.browser_quality", "static=" +
-                                    resolved.candidates.size() + " browser=" + browser.candidates.size() +
-                                    " compared=" + compared.size());
-                                return new StreamResolver.Result(resolved.profileName,
-                                    resolved.accountId, resolved.videoId, resolved.coverUrl,
-                                    resolved.pageUrl, resolved.postText, resolved.publishTimeSeconds,
-                                    compared, resolved.photos, resolved.cookies, resolved.platform);
-                            } catch (Exception unavailable) {
-                                trace.event("instagram.browser_quality", "available=false reason=" +
-                                    unavailable.getClass().getSimpleName());
-                            }
-                            return resolved;
-                        }
+                        // The resolver has already compared the available direct renditions.
+                        // Only a failed resolution or transfer is eligible for browser recovery.
+                        return InstagramResolver.resolve(shareUrl, trace, pages, entry.expectedMediaCount);
                     } catch (Exception unavailable) {
                         String reason = String.valueOf(unavailable.getMessage()).toLowerCase(java.util.Locale.ROOT);
-                        if (reason.contains("429") || reason.contains("invalid")) throw unavailable;
+                        if (!pages.canRead() || unavailable instanceof InterruptedException ||
+                            unavailable instanceof InstagramResolver.AgeRestrictedException || reason.contains("invalid"))
+                            throw unavailable;
+                        if (entry.expectedMediaCount > 1) {
+                            trace.event("instagram.album_unavailable", "expectedItems=" +
+                                entry.expectedMediaCount + " reason=" + unavailable.getClass().getSimpleName());
+                            if (unavailable instanceof InstagramResolver.AlbumUnavailable) throw unavailable;
+                            throw new java.io.IOException("Instagram did not make all " +
+                                entry.expectedMediaCount + " album items available through the public link.", unavailable);
+                        }
                         trace.event("instagram.static_unavailable",
                             "reason=" + unavailable.getClass().getSimpleName());
+                        throw unavailable; // The shared fallback reads HTML before opening one isolated viewport.
                     }
-                    return instagramBrowserFallback(shareUrl, trace);
                 }
-                if (resolver == MediaLinks.Resolver.REDNOTE) return RedNoteResolver.resolve(shareUrl, trace);
+                if (PublicSource.fromResolver(resolver) != null)
+                    return PublicResolver.resolve(shareUrl, trace, resolver != MediaLinks.Resolver.REDDIT || NetworkRouteStore.usesProxy() ? null :
+                        item -> RedditPublicBrowser.load(getApplicationContext(), item, trace),
+                        resolver == MediaLinks.Resolver.REDDIT ? RedditSelection.decode(entry.redditSelection) : null,
+                        resolver == MediaLinks.Resolver.REDDIT && !entry.redditSelection.isEmpty() ?
+                            new RedditPostIndex(getCacheDir(),
+                                (selected, now) -> DownloadStore.redditPosts(this, selected, now)) : null);
+                if (resolver == MediaLinks.Resolver.YOUTUBE)
+                    return YouTubeResolver.resolve(shareUrl, trace);
+                if (resolver == MediaLinks.Resolver.FACEBOOK)
+                    return FacebookResolver.resolve(shareUrl, trace);
+                if (resolver == MediaLinks.Resolver.REDNOTE)
+                    return RedNoteResolver.resolve(shareUrl, trace, entry.videoId, NetworkRouteStore::open);
                 if (resolver == MediaLinks.Resolver.TIKTOK)
                     return StreamResolver.resolve(shareUrl, trace);
                 throw new Exception("No media resolver is available for this link");
@@ -607,6 +720,27 @@ public class DownloadService extends Service {
             !SavedMedia.matches(this, entry.savedUri, entry.fileName, bytes);
     }
 
+    // Alias and permalink requests can converge only after resolution. Claim the
+    // identity under the same lock used to register active jobs, including a
+    // previously failed request that has never had a media ID or file.
+    Duplicate claimResolved(DownloadStore.Entry entry, StreamResolver.Result result, boolean retry)
+            throws java.io.IOException {
+        if (!DownloadRetry.firstResolution(retry, entry.videoId, entry.fileName, entry.photos.size()))
+            return null;
+        String resolvedKey = DownloadIdentity.fromResolved(result.platform, result.videoId);
+        synchronized (serviceLock) {
+            Duplicate other = findDuplicate(entry.shareUrl, resolvedKey, entry.id, entry.expectedMediaCount);
+            if (other != null) return other;
+            entry.videoId = result.videoId;
+            entry.mediaType = result.isAlbum() ? "album" : "video";
+            entry.sourceUrl = SharedImageAccess.PLATFORM.equals(result.platform) ? "" :
+                SourcePostUrl.forResolved(result.platform, result.profileName, result.videoId, result.pageUrl);
+            if (!DownloadStore.save(this, entry, true))
+                throw new java.io.IOException("Could not record resolved media");
+            return null;
+        }
+    }
+
     private Duplicate findDuplicate(String link, String resolvedKey, int excludedId,
                                     int expectedMediaCount) {
         String urlKey = DownloadIdentity.fromUrl(link);
@@ -621,11 +755,11 @@ public class DownloadService extends Service {
             if (existing.id == excludedId || !DownloadIdentity.matches(urlKey,
                 resolvedKey == null ? "" : resolvedKey, existing.sourceUrl, existing.shareUrl,
                 existing.videoId)) continue;
-            if (activeJobs.contains(existing.id)) return new Duplicate(existing, true, false);
-            if (expectedMediaCount > 1 &&
-                (existing.expectedMediaCount > 1 &&
-                    existing.expectedMediaCount != expectedMediaCount ||
-                 existing.photos.size() != expectedMediaCount)) continue;
+            if (activeJobs.contains(existing.id) || existing.originalVideo != null)
+                return new Duplicate(existing, true, false);
+            if (!DownloadRetry.matchesAlbum(urlKey, expectedMediaCount, existing.expectedMediaCount,
+                    existing.photos.size(), existing.state, existing.videoId,
+                    existing.fileName, existing.savedUri)) continue;
             boolean present = SavedMedia.complete(this, existing);
             if (present && complete == null) complete = new Duplicate(existing, false, true);
             else if (!present && retryable == null && canRetry(existing))
@@ -651,6 +785,14 @@ public class DownloadService extends Service {
         new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(this, message, Toast.LENGTH_SHORT).show());
     }
 
+    private SavedVideo downloadSingle(StreamResolver.Result result, int jobId, String title,
+                                      String fileName, DownloadStore.Entry entry) throws Exception {
+        if (entry.originalVideo != null || entry.fullResolutionTikTok && "tiktok".equals(result.platform))
+            return new VideoTransferCopy(this, notifications).transfer(result, result.candidates,
+                jobId, title, fileName, entry);
+        return transfer(result, result.candidates, jobId, title, fileName, entry, 0, 0);
+    }
+
     private SavedVideo transfer(StreamResolver.Result result, List<StreamResolver.Candidate> candidates,
                                 int jobId, String title, String fileName, DownloadStore.Entry entry,
                                 long savedBytes, int albumIndex) throws Exception {
@@ -671,6 +813,19 @@ public class DownloadService extends Service {
             DownloadStore.save(this, entry, false);
             notifications.notify(jobId, detailNotice(jobId, title, fileName,
                 entry.stage, 0, 0, -1, -1, null));
+            if ("youtube".equals(result.platform)) {
+                NetworkWait.awaitIfOffline(this, () -> {
+                    entry.state = "waiting";
+                    entry.stage = "Waiting for connection";
+                    DownloadStore.save(this, entry, true);
+                });
+                StreamResolver.Candidate selected = YouTubeTransfer.select(candidates, NetworkRouteStore::open);
+                DiagnosticsStore.trace(this, "youtube.preflight", "job=" + jobId + " formats=" + candidates.size() +
+                    " selected=" + (candidates.indexOf(selected) + 1) + " listed=" + selected.width + "x" + selected.height);
+                candidates = java.util.Collections.singletonList(selected);
+            }
+            boolean publicVideo = PublicSource.platform(result.platform) != null;
+            long requiredPixels = publicVideo ? PublicPost.listedPixels(candidates) : 0L;
             VideoStreamProbe.Plan plan = VideoStreamProbe.plan(candidates, result.platform,
                 result.pageUrl, result.cookies);
             DiagnosticsStore.trace(this, "video.preflight", "job=" + jobId + " item=" + albumIndex +
@@ -703,6 +858,11 @@ public class DownloadService extends Service {
                     DownloadStore.save(this, entry, false);
                     Log.i("MediaDownloader", "Trying stream option " + option + " " + candidate.width +
                         "x" + candidate.height + " " + (candidate.variant.equals("default") ? "default" : "bitrate"));
+                    if ("youtube".equals(result.platform)) {
+                        long videoBytes = YouTubeTransfer.length(candidate.url);
+                        long soundBytes = candidate.audioUrl.isEmpty() ? 0 : YouTubeTransfer.length(candidate.audioUrl);
+                        entry.totalBytes = videoBytes > 0 && soundBytes >= 0 ? videoBytes + soundBytes : -1;
+                    }
                     if (!candidate.audioUrl.isEmpty()) {
                         fetchDashCandidate(result, candidate, attempt, jobId, title, fileName,
                             entry, savedBytes, albumIndex, option);
@@ -750,8 +910,21 @@ public class DownloadService extends Service {
                     DownloadStore.save(this, entry, false);
                     notifications.notify(jobId, detailNotice(jobId, title, fileName, checkStage, candidate.width,
                         candidate.height, attempt.length(), attempt.length(), null));
-                    MediaMux.Tracks inspected = MediaMux.inspectMuxedCompleteAudio(attempt,
-                        candidate.sourceSilent, candidate.shortSourceAudioMs);
+                    if (XResolver.ANIMATION.equals(candidate.variant) &&
+                        Mp4SourceMetadata.normalizeAnimationTiming(attempt))
+                        DiagnosticsStore.trace(this, "x.animation_timing", "job=" + jobId + " corrected=true");
+                    boolean original = "bluesky".equals(result.platform);
+                    if (original) BlueskyBlob.verify(candidate.url, attempt);
+                    MediaMux.Tracks inspected = original ? MediaMux.inspectVerifiedOriginal(attempt) :
+                        inspectCandidate(attempt, candidate, candidate.sourceSilent);
+                    if (publicVideo && (long) inspected.width * inspected.height < requiredPixels)
+                        throw new Exception("The saved video is below its listed resolution");
+                    if ("youtube".equals(result.platform) && (candidate.width != inspected.width ||
+                        candidate.height != inspected.height))
+                        throw new Exception("The saved YouTube video does not match the selected resolution");
+                    if ("youtube".equals(result.platform) && YouTubeTransfer.durationMs(candidate.url) > 0 &&
+                        Math.abs(YouTubeTransfer.durationMs(candidate.url) - inspected.durationMs) > 1500)
+                        throw new Exception("The saved YouTube video has an incomplete duration");
                     Log.i("MediaDownloader", "Verified muxed stream option=" + option +
                         " listed=" + candidate.width + "x" + candidate.height +
                         " actual=" + inspected.width + "x" + inspected.height +
@@ -782,6 +955,9 @@ public class DownloadService extends Service {
                     Log.w("MediaDownloader", "Skipping stream option " + option + " " +
                         candidate.width + "x" + candidate.height + ": " + candidateError.getMessage());
                     attempt.delete();
+                    if (video == null && (publicVideo || "youtube".equals(result.platform)) &&
+                        choiceIndex + 1 == plan.choices.size())
+                        throw candidateError;
                     entry.state = "retrying";
                     entry.stage = "Trying another stream";
                     entry.downloadedBytes = savedBytes;
@@ -821,8 +997,7 @@ public class DownloadService extends Service {
                 tracks.height, video.length(), video.length(), tracks));
             Mp4SourceMetadata.write(video, entry.sourceUrl, result.profileName, result.postText,
                 result.publishTimeSeconds);
-            MediaMux.Tracks taggedTracks = MediaMux.inspectMuxedCompleteAudio(video,
-                tracks.audioMime.isEmpty(), selectedCandidate.shortSourceAudioMs);
+            MediaMux.Tracks taggedTracks = inspectCandidate(video, selectedCandidate, tracks.audioMime.isEmpty());
             if (taggedTracks.width != tracks.width || taggedTracks.height != tracks.height ||
                 !taggedTracks.videoMime.equals(tracks.videoMime) || !taggedTracks.audioMime.equals(tracks.audioMime))
                 throw new Exception("MP4 source metadata changed video or audio tracks");
@@ -871,23 +1046,44 @@ public class DownloadService extends Service {
         }
     }
 
+    static MediaMux.Tracks inspectCandidate(File file, StreamResolver.Candidate candidate,
+            boolean silent) throws Exception {
+        if (YouTubeVideo.WEBM_VP9.equals(candidate.variant) && !candidate.audioUrl.isEmpty())
+            return MediaMux.inspectJoinedVp9(file);
+        // 9GAG serves both sound-on videos and silent loops as one MP4. If no
+        // audio flag was published, inspect the file and validate any track through its end.
+        if (NineGagResolver.CHECK_AUDIO.equals(candidate.variant))
+            return MediaMux.inspectVerifiedOriginal(file);
+        return MediaMux.inspectMuxedCompleteAudio(file, silent, candidate.shortSourceAudioMs);
+    }
+
     private static String fileName(StreamResolver.Result result, DownloadStore.Entry entry) {
         return DownloadFileNames.video(result.profileName, result.accountId,
             result.videoId, entry.isStory(), result.publishTimeSeconds);
     }
 
-    private void fetchDashCandidate(StreamResolver.Result result, StreamResolver.Candidate candidate,
+    void fetchDashCandidate(StreamResolver.Result result, StreamResolver.Candidate candidate,
             File combined, int jobId, String title, String fileName, DownloadStore.Entry entry,
             long savedBytes, int albumIndex, int option) throws Exception {
-        if (!"instagram".equals(result.platform)) throw new Exception("Unsupported DASH source");
-        File videoPart = new File(getCacheDir(), "dash-" + jobId + "-" + albumIndex + "-video.mp4");
+        if (!"instagram".equals(result.platform) && !"facebook".equals(result.platform) &&
+            !"youtube".equals(result.platform) && !PublicSource.supportsPairedTracks(result.platform))
+            throw new Exception("Unsupported DASH source");
+        boolean webmVp9 = "youtube".equals(result.platform) && YouTubeVideo.WEBM_VP9.equals(candidate.variant);
+        File videoPart = new File(getCacheDir(), "dash-" + jobId + "-" + albumIndex +
+            (webmVp9 ? "-video.webm" : "-video.mp4"));
         File audioPart = new File(getCacheDir(), "dash-" + jobId + "-" + albumIndex + "-audio.m4a");
         videoPart.delete();
         audioPart.delete();
         try {
-            fetch(candidate.url, result.pageUrl, result.cookies, 0, false, videoPart,
-                "Downloading video • option " + option, jobId, title, fileName,
-                candidate.width, candidate.height, entry, savedBytes, albumIndex);
+            String videoStage = "Downloading video • option " + option;
+            if (webmVp9) {
+                receiveYouTube(candidate.url, videoPart, videoStage, jobId, title, fileName,
+                    candidate.width, candidate.height, entry, savedBytes, true);
+            } else {
+                fetch(candidate.url, result.pageUrl, result.cookies, 0, false, videoPart,
+                    videoStage, jobId, title, fileName, candidate.width, candidate.height,
+                    entry, savedBytes, albumIndex);
+            }
             fetch(candidate.audioUrl, result.pageUrl, result.cookies, 0, false, audioPart,
                 "Downloading audio • option " + option, jobId, title, fileName,
                 candidate.width, candidate.height, entry, savedBytes + videoPart.length(), albumIndex);
@@ -898,18 +1094,62 @@ public class DownloadService extends Service {
             notifications.notify(jobId, detailNotice(jobId, title, fileName, entry.stage,
                 candidate.width, candidate.height, videoPart.length() + audioPart.length(),
                 videoPart.length() + audioPart.length(), null));
-            DashMp4Mux.join(videoPart, audioPart, combined);
+            DashMp4Mux.join(videoPart, audioPart, combined, webmVp9);
         } finally {
             videoPart.delete();
             audioPart.delete();
         }
     }
 
-    private void fetch(String url, String referer, java.net.CookieManager cookies, int profile,
+    private void receiveYouTube(String url, File target, String stage, int jobId, String title,
+            String fileName, int width, int height, DownloadStore.Entry entry, long previous,
+            boolean webmVp9) throws Exception {
+        long started = SystemClock.elapsedRealtime();
+        DiagnosticsStore.trace(this, "youtube.transfer", "job=" + jobId + " listed=" + width + "x" + height +
+            " trackBytes=" + YouTubeTransfer.length(url));
+        YouTubeTransfer.receive(url, target, new YouTubeTransfer.Progress() {
+            long updated;
+            long lastBytes;
+
+            @Override public void waitForNetwork() throws java.io.IOException {
+                NetworkWait.awaitIfOffline(DownloadService.this, () -> {
+                    entry.state = "waiting";
+                    entry.stage = "Waiting for connection";
+                    entry.speedBytesPerSecond = 0;
+                    DownloadStore.save(DownloadService.this, entry, true);
+                    updated = 0;
+                });
+            }
+
+            @Override public void update(long written, long total) {
+                long now = SystemClock.elapsedRealtime();
+                if (updated != 0 && now - updated < 800 && written < total) return;
+                entry.state = "downloading";
+                entry.stage = stage;
+                entry.downloadedBytes = previous + written;
+                entry.totalBytes = Math.max(entry.totalBytes, previous + total);
+                entry.speedBytesPerSecond = updated == 0 || written == total ? 0 :
+                    Math.max(0, written - lastBytes) * 1000 / Math.max(1, now - updated);
+                DownloadStore.save(DownloadService.this, entry, false);
+                notifications.notify(jobId, detailNotice(jobId, title, fileName, stage, width, height,
+                    entry.downloadedBytes, entry.totalBytes, null));
+                updated = now;
+                lastBytes = written;
+            }
+        }, webmVp9);
+        DiagnosticsStore.trace(this, "youtube.received", "job=" + jobId + " trackBytes=" + target.length() +
+            " elapsedMs=" + (SystemClock.elapsedRealtime() - started));
+    }
+
+    void fetch(String url, String referer, java.net.CookieManager cookies, int profile,
                        boolean visitorCookies,
                        File file, String label, int jobId, String title, String fileName,
                        int width, int height, DownloadStore.Entry entry, long savedBytes,
                        int albumIndex) throws Exception {
+        if (YouTubeLinks.accepts(referer)) {
+            receiveYouTube(url, file, label, jobId, title, fileName, width, height, entry, savedBytes, false);
+            return;
+        }
         long expectedTotal = -1;
         String validator = null;
         for (int retry = 0; retry <= 2; retry++) {
@@ -932,13 +1172,14 @@ public class DownloadService extends Service {
                 (HttpURLConnection) engine.openConnection(new URL(url));
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(30000);
-            connection.setInstanceFollowRedirects(true);
+            connection.setInstanceFollowRedirects(PublicLink.parse(referer) == null);
             String userAgent = profile >= 3 ?
                 "Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36" :
                 StreamResolver.USER_AGENT;
             connection.setRequestProperty("User-Agent", userAgent);
             if (profile == 0 || profile == 3 || profile == 5) connection.setRequestProperty("Referer", referer);
-            else if (profile == 1) connection.setRequestProperty("Referer", "https://www.tiktok.com/");
+            else if (profile == 1) connection.setRequestProperty("Referer",
+                FacebookLinks.accepts(referer) ? FacebookLinks.ROOT + "/" : "https://www.tiktok.com/");
             connection.setRequestProperty("Accept", "video/mp4,video/*;q=0.9,*/*;q=0.8");
             if (resumeAt > 0) {
                 connection.setRequestProperty("Range", "bytes=" + resumeAt + "-");
@@ -952,6 +1193,7 @@ public class DownloadService extends Service {
                 " resumeAt=" + resumeAt + " retry=" + retry);
             boolean continuationReady = false;
             try {
+                connection = PublicMediaRedirects.open(connection, referer, NetworkRouteStore::open);
                 int code = connection.getResponseCode();
                 DiagnosticsStore.trace(this, "video.response", "job=" + jobId + " item=" + albumIndex +
                     " host=" + connection.getURL().getHost() + " http=" + code +
@@ -1111,11 +1353,11 @@ public class DownloadService extends Service {
             .build();
     }
 
-    private Notification detailNotice(int jobId, String title, String fileName, String status, int width, int height,
+    Notification detailNotice(int jobId, String title, String fileName, String status, int width, int height,
                                       long received, long total, MediaMux.Tracks tracks) {
         String resolution = width > 0 && height > 0 ? width + " × " + height : "Unknown";
-        String size = received < 0 ? "Waiting for stream" : formatBytes(received) +
-            (total > 0 ? " / " + formatBytes(total) : " downloaded");
+        String size = received < 0 ? "Waiting for stream" : DownloadSize.format(received) +
+            (total > 0 ? " / " + DownloadSize.format(total) : " downloaded");
         int percent = total > 0 && received >= 0 ? (int) Math.min(100, received * 100 / total) : 0;
         StringBuilder details = new StringBuilder("File: ").append(fileName)
             .append("\nStatus: ").append(status)
@@ -1141,16 +1383,11 @@ public class DownloadService extends Service {
             .build();
     }
 
-    private static String formatBytes(long bytes) {
-        if (bytes < 1024) return bytes + " B";
-        if (bytes < 1024 * 1024) return String.format(Locale.US, "%.1f KB", bytes / 1024.0);
-        if (bytes < 1024L * 1024 * 1024) return String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024));
-        return String.format(Locale.US, "%.2f GB", bytes / (1024.0 * 1024 * 1024));
-    }
-
     private static String codecName(String mime) {
         if ("video/avc".equals(mime)) return "H.264";
         if ("video/hevc".equals(mime)) return "H.265";
+        if ("video/av01".equals(mime)) return "AV1";
+        if ("video/x-vnd.on2.vp9".equals(mime)) return "VP9";
         if ("audio/mp4a-latm".equals(mime)) return "AAC";
         return mime;
     }
@@ -1175,7 +1412,7 @@ public class DownloadService extends Service {
         String detail = current < 1 ? "Preparing album • " + saved + " of " + total + " saved" :
             Character.toUpperCase(kind.charAt(0)) + kind.substring(1) + " " +
                 Math.min(current, total) + " of " + total +
-                " • " + saved + " saved • " + formatBytes(entry.downloadedBytes);
+                " • " + saved + " saved • " + DownloadSize.format(entry.downloadedBytes);
         if ("waiting".equals(entry.state))
             detail = "Waiting for connection • " + saved + " of " + total + " saved";
         return new Notification.Builder(this, CHANNEL)
@@ -1198,7 +1435,7 @@ public class DownloadService extends Service {
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static final class SavedVideo {
+    static final class SavedVideo {
         final String name;
         final Uri uri;
         final long bytes;

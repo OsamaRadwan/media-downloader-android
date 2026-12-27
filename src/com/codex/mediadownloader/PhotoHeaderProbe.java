@@ -11,6 +11,9 @@ final class PhotoHeaderProbe {
 
     static Size inspect(byte[] data) {
         if (data.length < 12) return null;
+        if (data[0] == 'G' && data[1] == 'I' && data[2] == 'F' && data[3] == '8' &&
+            (data[4] == '7' || data[4] == '9') && data[5] == 'a')
+            return size((data[6] & 255) | ((data[7] & 255) << 8), (data[8] & 255) | ((data[9] & 255) << 8));
         if (data.length >= 24 && (data[0] & 255) == 0x89 && data[1] == 'P' && data[2] == 'N' && data[3] == 'G')
             return size(u32(data, 16), u32(data, 20));
         if ((data[0] & 255) == 0xff && (data[1] & 255) == 0xd8) {

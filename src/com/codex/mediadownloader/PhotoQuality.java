@@ -4,6 +4,11 @@ package com.codex.mediadownloader;
 final class PhotoQuality {
     private PhotoQuality() { }
 
+    static boolean requiresListedSize(String platform) {
+        return "instagram".equals(platform) || "facebook".equals(platform) || "rednote".equals(platform) ||
+            PublicSource.platform(platform) != null;
+    }
+
     static boolean better(int width, int height, long bytes,
                           int selectedWidth, int selectedHeight, long selectedBytes) {
         long pixels = (long) width * height;

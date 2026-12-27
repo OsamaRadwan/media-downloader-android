@@ -23,13 +23,10 @@ import java.util.regex.Pattern;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Resolves public Instagram embed data without using the installed app's session. */
+/** Resolves public Instagram media without using the installed app's session. */
 final class InstagramResolver {
     private static final long INSTAGRAM_EPOCH_MS = 1314220021721L;
-    private static final int MAX_PAGE_BYTES = 2_000_000;
-    private static final String MODERN_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36";
-
+    static final int MAX_PAGE_BYTES = 2_000_000;
     private InstagramResolver() { }
 
     static boolean accepts(String link) { return shortcode(link) != null || storyParts(link) != null; }
@@ -37,152 +34,171 @@ final class InstagramResolver {
     static boolean isStory(String link) { return storyParts(link) != null; }
 
     static StreamResolver.Result resolve(String link, StreamResolver.Trace trace) throws Exception {
+        return resolve(link, trace, new InstagramPostPages(trace));
+    }
+
+    static StreamResolver.Result resolve(String link, StreamResolver.Trace trace, InstagramPostPages pages)
+            throws Exception {
+        return resolve(link, trace, pages, 0);
+    }
+
+    static StreamResolver.Result resolve(String link, StreamResolver.Trace trace, InstagramPostPages pages,
+            int expectedItems) throws Exception {
         String[] story = storyParts(link);
         if (story != null) return resolveStory(story, trace);
         String code = shortcode(link);
         if (code == null) throw new Exception("Invalid Instagram post link");
         String kind = new URI(link).getPath().startsWith("/reel/") ? "reel" : "p";
         String canonical = "https://www.instagram.com/" + kind + "/" + code + "/";
-        // The public post embed also serves Reel media. No account or source-app cookie is attached.
-        String embed = "https://www.instagram.com/p/" + code + "/embed/";
-        String html = null;
-        for (String agent : new String[]{"Mozilla/5.0", "facebookexternalhit/1.1", "Instagram 219.0.0.12.117 Android"}) {
-            html = fetch(embed, agent, trace);
-            Log.d("MediaDownloader", "Instagram embed for " + code + " chars=" + html.length() +
-                " context=" + (contextJson(html) != null) + " agent=" + agent);
-            if (contextJson(html) != null || ("p".equals(kind) && singlePhotoProfile(html, code) != null)) break;
-        }
-        StreamResolver.Result result;
-        if (contextJson(html) != null) {
-            boolean resolvedModern = false;
+        String post = "https://www.instagram.com/p/" + code + "/";
+        String embed = post + "embed/";
+        StreamResolver.Result selected = null;
+        AlbumUnavailable pageError = null;
+        // The exact public page is the first request. A complete response needs no embed,
+        // repeated client identities, optional profile lookup or browser quality check.
+        String[] routes = "reel".equals(kind) ? new String[]{canonical, post} : new String[]{canonical};
+        for (String route : routes) {
+            if (!route.equals(canonical) && pages.readPostRoute()) break;
             try {
-                result = parse(html, canonical, code);
-            } catch (Exception legacyError) {
-                if (!"Instagram did not provide a public video stream".equals(legacyError.getMessage()))
-                    throw legacyError;
-                // A matching legacy video may omit its URL while the exact modern post
-                // still exposes a direct stream. The modern parser checks both IDs.
-                trace(trace, "instagram.legacy_video", "stream_missing=true trying_modern=true");
-                result = resolveModern(canonical, code, trace);
-                resolvedModern = true;
-            }
-            if (!resolvedModern && result.isAlbum()) {
-                try {
-                    StreamResolver.Result modern = resolveModern(canonical, code, trace);
-                    result = withPhotoRenditions(result, modern);
-                    if (result.hasAlbumVideos()) result = withSourceSilentEvidence(result, modern);
-                } catch (Exception unavailable) {
-                    trace(trace, "instagram.album_renditions", "available=false " +
-                        unavailable.getClass().getSimpleName());
-                }
-            } else if (!resolvedModern && !result.isAlbum() && !result.candidates.isEmpty()) {
-                try {
-                    StreamResolver.Result modern = resolveModern(canonical, code, trace);
-                    StreamResolver.Result merged = withVideoRenditions(result, modern);
-                    trace(trace, "instagram.video_renditions", "legacy=" + result.candidates.size() +
-                        " combined=" + merged.candidates.size());
-                    result = merged;
-                } catch (Exception unavailable) {
-                    trace(trace, "instagram.video_renditions", "available=false " +
-                        unavailable.getClass().getSimpleName());
-                }
-            }
-        } else if ("p".equals(kind)) {
-            // Some single-photo embeds omit contextJSON but still list the main image's
-            // signed renditions. Bind that image to the shortcode via ig_cache_key;
-            // other images on the page may belong to suggested posts.
-            String profile = singlePhotoProfile(html, code);
-            if (profile == null) {
-                result = resolveModern(canonical, code, trace);
-                trace(trace, "instagram.resolved", "kind=" + (result.isAlbum() ? "photos" : "video") +
-                    " photos=" + result.photos.size() + " streams=" + result.candidates.size());
-                return result;
-            }
-            String postId = idFromShortcode(code);
-            String accountId = "";
-            String caption = "";
-            try {
-                String endpoint = "https://www.instagram.com/api/v1/oembed/?url=" +
-                    URLEncoder.encode(canonical, "UTF-8");
-                JSONObject metadata = new JSONObject(fetch(endpoint, "Mozilla/5.0", trace));
-                String ownerId = metadata.optString("author_id", "");
-                if (profile.equals(metadata.optString("author_name")) && ownerId.matches("[0-9]{1,24}") &&
-                    (postId + "_" + ownerId).equals(metadata.optString("media_id"))) {
-                    accountId = ownerId;
-                    caption = metadata.optString("title", "");
-                    trace(trace, "instagram.oembed", "matched=true caption_chars=" + caption.length());
-                } else {
-                    trace(trace, "instagram.oembed", "matched=false");
-                }
+                JSONObject product = modernProduct(pages.modern(route), code, trace, expectedItems);
+                StreamResolver.Result current = parseProduct(product, canonical, code, trace);
+                selected = selected == null ? current : withVideoRenditions(selected, current);
+                if (coversOriginal(product, selected)) return resolved(selected, trace, "page");
+            } catch (InstagramPostPages.PageUnavailable | MissingMedia missing) {
+                if (missing instanceof AlbumUnavailable) pageError = (AlbumUnavailable) missing;
+                trace(trace, "instagram.public_page", "available=false reason=" + missing.getClass().getSimpleName());
+            } catch (PublicRequest.Status status) {
+                if (selected != null) return resolved(selected, trace, "page");
+                String html = pages.afterTemporaryFailure(embed, status);
+                return resolved(parseEmbed(html, canonical, code, trace, pages, expectedItems), trace, "embed");
             } catch (Exception error) {
-                trace(trace, "instagram.oembed", "available=false " + error.getClass().getSimpleName());
+                if (selected == null || error instanceof AgeRestrictedException ||
+                        error instanceof InterruptedException) throw error;
+                trace(trace, "instagram.public_page", "optional_read_failed=true reason=" + error.getClass().getSimpleName());
+                return resolved(selected, trace, "page");
             }
-            if (accountId.isEmpty() && !profile.isEmpty()) {
-                try {
-                    String profileHtml = fetch("https://www.instagram.com/" + profile + "/", "Mozilla/5.0", trace);
-                    if (profileHtml.contains("\"username\":\"" + profile + "\"")) {
-                        Matcher ownerId = Pattern.compile("\"profile_id\":\"([0-9]{1,24})\"")
-                            .matcher(profileHtml);
-                        if (ownerId.find()) accountId = ownerId.group(1);
-                    }
-                } catch (Exception error) {
-                    trace(trace, "instagram.photo_owner", "available=false " + error.getClass().getSimpleName());
-                }
-            }
-            result = parseSinglePhoto(html, accountId, caption, canonical, code);
-            try {
-                result = withPhotoRenditions(result, resolveModern(canonical, code, trace));
-            } catch (Exception unavailable) {
-                trace(trace, "instagram.photo_renditions", "available=false " +
-                    unavailable.getClass().getSimpleName());
-            }
-        } else {
-            result = resolveModern(canonical, code, trace);
         }
-        trace(trace, "instagram.resolved", "kind=" + (result.isAlbum() ? "photos" : "video") +
-            " photos=" + result.photos.size() + " streams=" + result.candidates.size());
+        // A clean, separately constructed, same-post embed can still contain media when
+        // the public page is an empty shell or directs a visitor to sign in.
+        if (selected != null && !pages.canRead()) return resolved(selected, trace, "page");
+        try {
+            String html = pages.embed(embed, null);
+            StreamResolver.Result other = parseEmbed(html, canonical, code, trace, pages, expectedItems);
+            if (selected == null) return resolved(other, trace, "embed");
+            selected = selected.isAlbum() ? withPhotoRenditions(selected, other) :
+                withVideoRenditions(selected, other);
+        } catch (Exception error) {
+            // A valid complete embed still wins over an error page. Preserve explicit
+            // restrictions, transport failures and identity errors in their own right.
+            if (selected == null && pageError != null && error instanceof MissingMedia)
+                throw pageError;
+            if (selected == null || error instanceof AgeRestrictedException ||
+                    error instanceof InterruptedException) throw error;
+            trace(trace, "instagram.embed_renditions", "available=false reason=" + error.getClass().getSimpleName());
+        }
+        return resolved(selected, trace, "page");
+    }
+
+    private static StreamResolver.Result resolved(StreamResolver.Result result, StreamResolver.Trace trace,
+            String source) {
+        trace(trace, "instagram.resolved", "source=" + source +
+            " items=" + result.albumItems.size() + " photos=" + result.photos.size() +
+            " streams=" + result.candidates.size());
         return result;
     }
 
-    private static StreamResolver.Result resolveModern(String canonical, String code,
-            StreamResolver.Trace trace) throws Exception {
-        StreamResolver.Result reel = null;
-        Exception reelError = null;
-        try {
-            reel = parseModern(fetchModern(canonical, trace), canonical, code, trace);
-        } catch (Exception first) {
-            if (canonical.contains("/p/") || String.valueOf(first.getMessage()).contains("HTTP 429")) throw first;
-            reelError = first;
+    private static boolean coversOriginal(JSONObject product, StreamResolver.Result result) {
+        // Without a listed original, compare another verified video listing when one is available.
+        if (result.isAlbum()) {
+            // The album or picture can be complete without descriptive metadata.
+            // A known original with no matching listing warrants an exact embed comparison.
+            for (StreamResolver.PhotoCandidate photo : result.photos)
+                if (photo.listing == StreamResolver.PhotoCandidate.Listing.PREVIEWS_ONLY) return false;
+            return true;
         }
-        if (canonical.contains("/p/") || reel != null && reel.isAlbum()) return reel;
-        // The Reel route can return usable direct media while its exact /p/ route
-        // exposes a higher DASH pair. Compare both, validating post and account IDs.
-        String postRoute = "https://www.instagram.com/p/" + code + "/";
-        trace(trace, "instagram.modern", "checking_post_route=true");
+        int width = product.optInt("original_width", 0), height = product.optInt("original_height", 0);
+        if (width <= 0 || height <= 0) return false;
+        for (StreamResolver.Candidate candidate : result.candidates) {
+            if (candidate.width >= width && candidate.height >= height) return true;
+        }
+        return false;
+    }
+
+    private static StreamResolver.Result parseEmbed(String html, String canonical, String code,
+            StreamResolver.Trace trace, InstagramPostPages pages, int expectedItems) throws Exception {
+        if (contextJson(html) != null) {
+            if (expectedItems <= 1) return parse(html, canonical, code);
+            try {
+                StreamResolver.Result legacy = parse(html, canonical, code);
+                if (legacy.albumItems.size() == expectedItems) return legacy;
+            } catch (MissingMedia empty) { /* Check the same document for the structured album. */ }
+        }
+        // An image-only embed cannot establish the identity of a carousel's other
+        // children. Do not fetch author details or return a cover for an album.
+        if (expectedItems > 1)
+            return parseProduct(modernProduct(html, code, trace, expectedItems), canonical, code, trace);
+        // An embed may itself contain the exact structured post. A responsive image
+        // alone is accepted only with the existing independent cache-key check.
+        String profile;
         try {
-            StreamResolver.Result post = parseModern(fetchModern(postRoute, trace), canonical, code, trace);
-            if (reel == null) return post;
-            StreamResolver.Result merged = withVideoRenditions(reel, post);
-            trace(trace, "instagram.modern", "reel=" + reel.candidates.size() +
-                " post=" + post.candidates.size() + " combined=" + merged.candidates.size());
-            return merged;
-        } catch (Exception postError) {
-            if (reel != null) {
-                trace(trace, "instagram.modern", "post_route_unavailable=" +
-                    postError.getClass().getSimpleName());
-                return reel;
+            return parseModern(html, canonical, code, trace);
+        } catch (MissingMedia absent) {
+            if (!canonical.contains("/p/")) throw absent;
+            profile = singlePhotoProfile(html, code);
+            if (profile == null) throw absent;
+        }
+        String postId = idFromShortcode(code);
+        String accountId = "";
+        String caption = "";
+        if (pages.canRead()) try {
+            String endpoint = "https://www.instagram.com/api/v1/oembed/?url=" +
+                URLEncoder.encode(canonical, "UTF-8");
+            JSONObject metadata = new JSONObject(pages.embed(endpoint, null));
+            String ownerId = metadata.optString("author_id", "");
+            if (profile.equals(metadata.optString("author_name")) && ownerId.matches("[0-9]{1,24}") &&
+                (postId + "_" + ownerId).equals(metadata.optString("media_id"))) {
+                accountId = ownerId;
+                caption = metadata.optString("title", "");
+                trace(trace, "instagram.oembed", "matched=true caption_chars=" + caption.length());
+            } else {
+                trace(trace, "instagram.oembed", "matched=false");
             }
-            if (reelError instanceof AgeRestrictedException) {
-                reelError.addSuppressed(postError);
-                throw reelError;
+        } catch (Exception error) {
+            trace(trace, "instagram.oembed", "available=false " + error.getClass().getSimpleName());
+        }
+        if (pages.canRead() && accountId.isEmpty() && !profile.isEmpty()) {
+            try {
+                String profileHtml = pages.embed("https://www.instagram.com/" + profile + "/", null);
+                if (profileHtml.contains("\"username\":\"" + profile + "\"")) {
+                    Matcher ownerId = Pattern.compile("\"profile_id\":\"([0-9]{1,24})\"")
+                        .matcher(profileHtml);
+                    if (ownerId.find()) accountId = ownerId.group(1);
+                }
+            } catch (Exception error) {
+                trace(trace, "instagram.photo_owner", "available=false " + error.getClass().getSimpleName());
             }
-            if (reelError != null) postError.addSuppressed(reelError);
-            throw postError;
+        }
+        return parseSinglePhoto(html, accountId, caption, canonical, code);
+    }
+
+    private static class MissingMedia extends Exception {
+        MissingMedia(String message) { super(message); }
+    }
+
+    static final class AlbumUnavailable extends MissingMedia {
+        AlbumUnavailable(int count) {
+            super("Instagram returned an error page for this " + count +
+                "-item album. No original files were available through the public link.");
         }
     }
 
     private static StreamResolver.Result parseModern(String html, String canonical, String code,
             StreamResolver.Trace trace) throws Exception {
+        return parseProduct(modernProduct(html, code, trace, 0), canonical, code, trace);
+    }
+
+    private static JSONObject modernProduct(String html, String code, StreamResolver.Trace trace,
+            int expectedItems) throws Exception {
         String postId = idFromShortcode(code);
         trace(trace, "instagram.modern_page", "bytes=" + html.length() +
             " mediaRef=" + html.contains("xig_polaris_media") +
@@ -190,20 +206,27 @@ final class InstagramResolver {
         Log.d("MediaDownloader", "Instagram modern page chars=" + html.length() +
             " mediaRef=" + html.contains("xig_polaris_media") +
             " versionsRef=" + html.contains("video_versions"));
-        JSONObject product = null;
-        boolean exactAgeGate = false;
+        PageScan scan = new PageScan(code, postId, expectedItems);
         for (JSONObject root : PublicPageJson.objects(html, MAX_PAGE_BYTES)) {
-            if (findExactAgeGate(root, code, postId, 0, new int[]{0})) exactAgeGate = true;
-            if (product == null)
-                product = findModernProduct(root, code, postId, 0, new int[]{0});
+            scan.inspect(root);
+            if (scan.ageRestricted) {
+                trace(trace, "instagram.public_gate", "exact=true age_restricted=true");
+                throw new AgeRestrictedException();
+            }
         }
-        if (exactAgeGate) {
-            trace(trace, "instagram.public_gate", "exact=true age_restricted=true");
-            throw new AgeRestrictedException();
+        if (scan.product == null && expectedItems > 1 && scan.errorPage) {
+            trace(trace, "instagram.public_page", "exact_error=true expectedItems=" + expectedItems);
+            throw new AlbumUnavailable(expectedItems);
         }
-        if (product == null) {
-            throw new Exception("Instagram exposed no usable public media for this post");
-        }
+        if (scan.product == null) throw new MissingMedia("Instagram exposed no usable public media for this post");
+        return scan.product;
+    }
+
+    static StreamResolver.Result parseProduct(JSONObject product, String canonical, String code,
+            StreamResolver.Trace trace) throws Exception {
+        String postId = idFromShortcode(code);
+        if (!code.equals(product.optString("code")) || !postId.equals(product.optString("pk")))
+            throw new Exception("Instagram returned media for a different post");
         JSONObject user = product.optJSONObject("user");
         String profile = user == null ? "" : user.optString("username", "");
         String account = user == null ? "" : user.optString("pk", user.optString("id", ""));
@@ -217,8 +240,10 @@ final class InstagramResolver {
             Collections.emptyList());
         String cover = modernCover(product);
         JSONArray children = albumChildren(product, account, postId);
-        if (children != null) return parseModernCarousel(children, profile, account, postId,
-            cover, canonical, postText, published, trace);
+        if (children != null) {
+            InstagramAlbumPage.requireComplete(children.length(), product.optInt("carousel_media_count", -1), false);
+            return parseModernCarousel(children, profile, account, postId, cover, canonical, postText, published, trace);
+        }
         if (product.optInt("media_type", 0) == 8)
             throw new Exception("Instagram album did not expose ordered items");
         if (product.optInt("media_type", 0) == 1 ||
@@ -233,20 +258,8 @@ final class InstagramResolver {
                 published, new ArrayList<>(), Collections.singletonList(photo),
                 new CookieManager(null, CookiePolicy.ACCEPT_NONE), "instagram");
         }
-        String dash = product.optString("video_dash_manifest", "");
-        boolean sourceSilent = product.has("has_audio") &&
-            !product.optBoolean("has_audio", true) &&
-            !dash.toLowerCase(java.util.Locale.ROOT).contains("audio");
-        List<StreamResolver.Candidate> videos = modernVideoCandidates(product,
-            "instagram-modern", sourceSilent);
-        Set<String> videoUrls = new LinkedHashSet<>();
-        for (StreamResolver.Candidate video : videos) videoUrls.add(video.url);
-        for (InstagramDashManifest.Rendition rendition : InstagramDashManifest.parse(dash))
-            if (videoUrls.add(rendition.videoUrl)) videos.add(new StreamResolver.Candidate(
-                rendition.videoUrl, rendition.width, rendition.height, rendition.bitrate,
-                "instagram-modern-dash", sourceSilent, rendition.audioUrl));
-        videos.sort((a, b) -> Long.compare((long) b.width * b.height, (long) a.width * a.height));
-        if (videos.isEmpty()) throw new Exception("Instagram did not expose a direct video stream");
+        List<StreamResolver.Candidate> videos = modernVideoCandidates(product, "instagram-modern");
+        if (videos.isEmpty()) throw new MissingMedia("Instagram did not expose a direct video stream");
         trace(trace, "instagram.modern", "matched=true streams=" + videos.size() +
             " listed=" + product.optInt("original_width", 0) + "x" + product.optInt("original_height", 0));
         return new StreamResolver.Result(profile, account, postId, cover, canonical, postText,
@@ -254,7 +267,7 @@ final class InstagramResolver {
     }
 
     /** A renamed album field is usable only when the exact parent still declares an album. */
-    private static JSONArray albumChildren(JSONObject product, String account, String postId) throws Exception {
+    static JSONArray albumChildren(JSONObject product, String account, String postId) throws Exception {
         JSONArray known = product.optJSONArray("carousel_media");
         if (known != null && known.length() > 0 || product.optInt("media_type", 0) != 8)
             return known;
@@ -354,13 +367,8 @@ final class InstagramResolver {
                 items.add(StreamResolver.AlbumItem.photo(photo, childId));
                 if (cover.isEmpty() && index == 1) cover = photo.urls.get(0);
             } else if (mediaType == 2) {
-                String dash = child.optString("video_dash_manifest", "");
-                boolean sourceSilent = child.has("has_audio") &&
-                    !child.optBoolean("has_audio", true) &&
-                    !dash.toLowerCase(java.util.Locale.ROOT).contains("audio");
-                List<StreamResolver.Candidate> videos = modernVideoCandidates(child,
-                    "instagram-modern-album-" + index, sourceSilent);
-                if (videos.isEmpty()) throw new Exception("Instagram album video " + index + " has no public stream");
+                List<StreamResolver.Candidate> videos = modernVideoCandidates(child, "instagram-modern-album-" + index);
+                if (videos.isEmpty()) throw new MissingMedia("Instagram album video " + index + " has no public stream");
                 items.add(StreamResolver.AlbumItem.video(index, videos, childId));
                 if (cover.isEmpty() && index == 1) cover = modernCover(child);
             } else throw new Exception("Instagram album item " + index + " has an unknown media type");
@@ -429,7 +437,7 @@ final class InstagramResolver {
             added |= urls.size() > before;
             StreamResolver.PhotoCandidate photo = new StreamResolver.PhotoCandidate(
                 oldItem.index, oldItem.photo.width, oldItem.photo.height,
-                new ArrayList<>(urls), oldItem.sourceId);
+                new ArrayList<>(urls), oldItem.sourceId, oldItem.photo.listing);
             photos.add(photo);
             items.add(StreamResolver.AlbumItem.photo(photo, oldItem.sourceId));
         }
@@ -478,6 +486,10 @@ final class InstagramResolver {
         int width = child.optInt("original_width", 0);
         int height = child.optInt("original_height", 0);
         Set<String> urls = new LinkedHashSet<>();
+        int bestWidth = 0, bestHeight = 0;
+        String bestUrl = "";
+        boolean sameAspect = true;
+        boolean unknownSize = false;
         JSONObject image = child.optJSONObject("image_versions2");
         JSONArray candidates = image == null ? null : image.optJSONArray("candidates");
         if (candidates != null) for (int i = 0; i < candidates.length() && i < 32; i++) {
@@ -489,33 +501,48 @@ final class InstagramResolver {
                 !PhotoQuality.matchesAspect(candidateWidth, candidateHeight, width, height))
                 continue;
             String url = candidate.optString("url", "");
-            if (https(url)) urls.add(url);
+            if (!https(url)) continue;
+            urls.add(url);
+            if (candidateWidth < 1 || candidateHeight < 1 || candidateWidth > 32768 || candidateHeight > 32768) {
+                unknownSize = true;
+                continue;
+            }
+            if (!PhotoQuality.matchesAspect(candidateWidth, candidateHeight, bestWidth, bestHeight)) sameAspect = false;
+            if ((long) candidateWidth * candidateHeight > (long) bestWidth * bestHeight) {
+                bestWidth = candidateWidth;
+                bestHeight = candidateHeight;
+                bestUrl = url;
+            }
+        }
+        StreamResolver.PhotoCandidate.Listing listing = StreamResolver.PhotoCandidate.Listing.UNKNOWN;
+        if (width > 0 && height > 0) {
+            if (PhotoQuality.matchesListed(bestWidth, bestHeight, width, height))
+                listing = StreamResolver.PhotoCandidate.Listing.ORIGINAL_FIRST;
+            else if (unknownSize || bestUrl.isEmpty())
+                listing = StreamResolver.PhotoCandidate.Listing.SIZE_ONLY;
+            else listing = StreamResolver.PhotoCandidate.Listing.PREVIEWS_ONLY;
+        }
+        // If the parent dimensions are missing, use consistent rendition sizes as a hint.
+        // Mixed crops stay unbounded so an uncertain hint cannot discard the actual original.
+        if ((width <= 0 || height <= 0) && sameAspect) {
+            width = bestWidth;
+            height = bestHeight;
         }
         String display = child.optString("display_uri", "");
         if (https(display)) urls.add(display);
         for (String url : PublicMediaUrls.collect(child, PublicMediaUrls.Kind.PHOTO,
                 32, "pk", child.optString("pk", "")))
             if (https(url)) urls.add(url);
-        if (urls.isEmpty()) throw new Exception("Instagram album photo " + index + " has no public image");
-        return new StreamResolver.PhotoCandidate(index, width, height, new ArrayList<>(urls));
+        if (urls.isEmpty()) throw new MissingMedia("Instagram album photo " + index + " has no public image");
+        List<String> ordered = new ArrayList<>(urls);
+        if (!bestUrl.isEmpty() && ordered.remove(bestUrl)) ordered.add(0, bestUrl);
+        return new StreamResolver.PhotoCandidate(index, width, height, ordered, "", listing);
     }
 
     private static List<StreamResolver.Candidate> modernVideoCandidates(JSONObject media, String label) {
-        List<StreamResolver.Candidate> videos = modernVideoCandidates(media, label, false);
-        Set<String> urls = new LinkedHashSet<>();
-        for (StreamResolver.Candidate video : videos) urls.add(video.url);
-        for (InstagramDashManifest.Rendition rendition : InstagramDashManifest.parse(
-                media.optString("video_dash_manifest", ""))) {
-            if (urls.add(rendition.videoUrl)) videos.add(new StreamResolver.Candidate(
-                rendition.videoUrl, rendition.width, rendition.height, rendition.bitrate,
-                label + "-dash", false, rendition.audioUrl));
-        }
-        videos.sort((a, b) -> Long.compare((long) b.width * b.height, (long) a.width * a.height));
-        return videos;
-    }
-
-    private static List<StreamResolver.Candidate> modernVideoCandidates(JSONObject media, String label,
-            boolean sourceSilent) {
+        String dash = media.optString("video_dash_manifest", "");
+        boolean sourceSilent = media.has("has_audio") && !media.optBoolean("has_audio", true) &&
+            !dash.toLowerCase(java.util.Locale.ROOT).contains("audio");
         List<StreamResolver.Candidate> videos = new ArrayList<>();
         Set<String> seen = new LinkedHashSet<>();
         JSONArray versions = media.optJSONArray("video_versions");
@@ -536,6 +563,11 @@ final class InstagramResolver {
             if (https(url) && seen.add(url))
                 videos.add(new StreamResolver.Candidate(url, media.optInt("original_width", 0),
                     media.optInt("original_height", 0), 0, label + "-discovered", sourceSilent));
+        for (InstagramDashManifest.Rendition rendition : InstagramDashManifest.parse(dash)) {
+            if (seen.add(rendition.videoUrl)) videos.add(new StreamResolver.Candidate(
+                rendition.videoUrl, rendition.width, rendition.height, rendition.bitrate,
+                label + "-dash", sourceSilent, rendition.audioUrl));
+        }
         videos.sort((a, b) -> Long.compare((long) b.width * b.height, (long) a.width * a.height));
         return videos;
     }
@@ -550,39 +582,85 @@ final class InstagramResolver {
         return https(cover) ? cover : "";
     }
 
-    private static JSONObject findModernProduct(Object node, String code, String postId,
-            int depth, int[] visited) {
-        if (depth > 40 || visited[0]++ >= 5000) return null;
-        if (node instanceof JSONObject) {
-            JSONObject json = (JSONObject) node;
-            JSONObject media = json.optJSONObject("xig_polaris_media");
-            JSONObject product = media == null ? null : media.optJSONObject("if_not_gated_logged_out");
-            if (product != null && code.equals(product.optString("code")) &&
-                postId.equals(product.optString("pk")) && hasModernMedia(product)) return product;
-            // The public page may rename its wrapper. An exact post object with
-            // media remains usable even when the enclosing field name changes.
-            if (code.equals(json.optString("code")) && postId.equals(json.optString("pk")) &&
-                json.optJSONObject("gating_ruling") == null &&
-                hasModernMedia(json))
-                return json;
-            Iterator<String> keys = json.keys();
-            while (keys.hasNext()) {
-                JSONObject found = findModernProduct(json.opt(keys.next()), code, postId,
-                    depth + 1, visited);
-                if (found != null) return found;
-            }
-        } else if (node instanceof JSONArray) {
-            JSONArray array = (JSONArray) node;
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject found = findModernProduct(array.opt(i), code, postId,
-                    depth + 1, visited);
-                if (found != null) return found;
+    /** Search each JSON root once. Scalar configuration values must not exhaust
+     * the structural budget before the post. Keep checking for a matching gate
+     * even if an earlier object already described playable media. */
+    private static final class PageScan {
+        private final String code, postId;
+        private final int expectedItems;
+        private int containers, fields;
+        private boolean ageRestricted, errorPage;
+        private JSONObject product;
+
+        PageScan(String code, String postId, int expectedItems) {
+            this.code = code;
+            this.postId = postId;
+            this.expectedItems = expectedItems;
+        }
+
+        void inspect(JSONObject root) throws Exception {
+            containers = fields = 0;
+            visit(root, 0);
+        }
+
+        private boolean more() {
+            return !ageRestricted && containers < 5000 && fields < 50000;
+        }
+
+        private void visit(Object node, int depth) throws Exception {
+            if (depth > 40 || !more()) return;
+            fields++;
+            if (node instanceof JSONObject) {
+                containers++;
+                JSONObject json = (JSONObject) node;
+                JSONObject route = json.optJSONObject("polarisRouteConfig");
+                if (route != null && "httpErrorPage".equals(route.optString("pageID"))) {
+                    String url = json.optString("url", "");
+                    if (url.equals("/p/" + code + "/") || url.equals("/reel/" + code + "/") ||
+                            url.equals("/tv/" + code + "/")) errorPage = true;
+                }
+                JSONObject media = json.optJSONObject("xig_polaris_media");
+                if (gated(media) || gated(json)) {
+                    ageRestricted = true;
+                    return;
+                }
+                if (product == null) {
+                    JSONObject direct = media == null ? null : media.optJSONObject("if_not_gated_logged_out");
+                    if (matches(direct) && hasModernMedia(direct, expectedItems)) product = direct;
+                    else if (matches(json) && json.optJSONObject("gating_ruling") == null &&
+                            hasModernMedia(json, expectedItems)) product = json;
+                }
+                Iterator<String> keys = json.keys();
+                while (more() && keys.hasNext()) visit(json.opt(keys.next()), depth + 1);
+            } else if (node instanceof JSONArray) {
+                containers++;
+                JSONArray array = (JSONArray) node;
+                for (int i = 0; more() && i < array.length(); i++) visit(array.opt(i), depth + 1);
             }
         }
-        return null;
+
+        private boolean matches(JSONObject post) {
+            return post != null && code.equals(post.optString("code")) && postId.equals(post.optString("pk"));
+        }
+
+        private boolean gated(JSONObject post) {
+            if (!matches(post) || post.optJSONObject("if_not_gated_logged_out") != null) return false;
+            JSONObject ruling = post.optJSONObject("gating_ruling");
+            return ruling != null && ruling.optInt("gating_type", 0) == 3;
+        }
     }
 
-    private static boolean hasModernMedia(JSONObject post) {
+    private static boolean hasModernMedia(JSONObject post, int expectedItems) throws Exception {
+        if (expectedItems > 1) {
+            // The first exact-ID object can be a cover or a truncated listing.
+            // Keep looking in the same response before trying the public embed.
+            JSONObject owner = post.optJSONObject("user");
+            String account = owner == null ? "" : owner.optString("pk", owner.optString("id", ""));
+            JSONArray children = albumChildren(post, account, post.optString("pk"));
+            int reported = post.optInt("carousel_media_count", -1);
+            return children != null && children.length() == expectedItems &&
+                (reported < 0 || reported == expectedItems);
+        }
         if (!post.optString("video_dash_manifest", "").isEmpty()) return true;
         int type = post.optInt("media_type", 0);
         // Keep the existing missing-items error for an exact declared album.
@@ -593,51 +671,17 @@ final class InstagramResolver {
             PublicMediaUrls.Kind.PHOTO, 1).isEmpty();
     }
 
-    private static boolean findExactAgeGate(Object node, String code, String postId,
-            int depth, int[] visited) {
-        if (depth > 40 || visited[0]++ >= 5000) return false;
-        if (node instanceof JSONObject) {
-            JSONObject json = (JSONObject) node;
-            JSONObject media = json.optJSONObject("xig_polaris_media");
-            if (media != null && code.equals(media.optString("code")) &&
-                postId.equals(media.optString("pk")) &&
-                media.optJSONObject("if_not_gated_logged_out") == null) {
-                JSONObject ruling = media.optJSONObject("gating_ruling");
-                if (ruling != null && ruling.optInt("gating_type", 0) == 3) return true;
-            }
-            if (code.equals(json.optString("code")) && postId.equals(json.optString("pk")) &&
-                json.optJSONObject("if_not_gated_logged_out") == null) {
-                JSONObject ruling = json.optJSONObject("gating_ruling");
-                if (ruling != null && ruling.optInt("gating_type", 0) == 3) return true;
-            }
-            Iterator<String> keys = json.keys();
-            while (keys.hasNext())
-                if (findExactAgeGate(json.opt(keys.next()), code, postId,
-                        depth + 1, visited)) return true;
-        } else if (node instanceof JSONArray) {
-            JSONArray array = (JSONArray) node;
-            for (int i = 0; i < array.length(); i++)
-                if (findExactAgeGate(array.opt(i), code, postId,
-                        depth + 1, visited)) return true;
-        }
-        return false;
-    }
-
-    private static final class AgeRestrictedException extends Exception {
+    static final class AgeRestrictedException extends Exception {
         AgeRestrictedException() {
             super("Instagram marks this post as age-restricted for logged-out visitors");
         }
-    }
-
-    private static String fetchModern(String url, StreamResolver.Trace trace) throws Exception {
-        return fetchPage(url, MODERN_USER_AGENT, trace, true);
     }
 
     /** A Story is resolved by its own ID. Never substitute an embedded/shared post. */
     private static StreamResolver.Result resolveStory(String[] story, StreamResolver.Trace trace) throws Exception {
         String profile = story[0], storyId = story[1];
         String canonical = "https://www.instagram.com/stories/" + profile + "/" + storyId + "/";
-        String html = fetch("https://www.instagram.com/" + profile + "/", "Mozilla/5.0", trace);
+        String html = new InstagramPostPages(trace).embed("https://www.instagram.com/" + profile + "/", "Mozilla/5.0");
         Matcher accountMatch = Pattern.compile("\\\"profile_id\\\":\\\"([0-9]{1,24})\\\"").matcher(html);
         if (!accountMatch.find()) throw new Exception("Instagram did not expose the Story owner ID publicly");
         String account = accountMatch.group(1);
@@ -748,11 +792,15 @@ final class InstagramResolver {
 
     static StreamResolver.Result parse(String html, String canonical, String code) throws Exception {
         String json = contextJson(html);
-        if (json == null) throw new Exception("Instagram exposed no usable public media for this post");
+        if (json == null) throw new MissingMedia("Instagram exposed no usable public media for this post");
         JSONObject data = new JSONObject(json);
         JSONObject gql = data.optJSONObject("gql_data");
         JSONObject media = gql == null ? null : gql.optJSONObject("shortcode_media");
-        if (media == null) throw new Exception("Instagram exposed no usable public media for this post");
+        if (media == null) throw new MissingMedia("Instagram exposed no usable public media for this post");
+        return parseLegacyMedia(media, canonical, code);
+    }
+
+    static StreamResolver.Result parseLegacyMedia(JSONObject media, String canonical, String code) throws Exception {
         if (!code.equals(media.optString("shortcode")))
             throw new Exception("Instagram returned a different post");
         String mediaId = media.optString("id", "");
@@ -899,7 +947,7 @@ final class InstagramResolver {
             new ArrayList<>(), photos, new CookieManager(null, CookiePolicy.ACCEPT_NONE), "instagram");
     }
 
-    private static long legacyPublishTimeSeconds(long numericId) {
+    static long legacyPublishTimeSeconds(long numericId) {
         long timestamp = (numericId >>> 23) + INSTAGRAM_EPOCH_MS;
         return timestamp < 1262304000000L || timestamp > System.currentTimeMillis() + 86400000L ?
             0 : timestamp / 1000L;
@@ -976,40 +1024,6 @@ final class InstagramResolver {
             if (ch == '"') return new JSONArray("[" + html.substring(start, i + 1) + "]").getString(0);
         }
         throw new Exception("Instagram embed contains incomplete media data");
-    }
-
-    private static String fetch(String url, String agent, StreamResolver.Trace trace) throws Exception {
-        return fetchPage(url, agent, trace, false);
-    }
-
-    private static String fetchPage(String url, String agent, StreamResolver.Trace trace,
-            boolean modern) throws Exception {
-        HttpURLConnection connection = NetworkRouteStore.open(new URL(url));
-        try {
-            connection.setConnectTimeout(15000);
-            connection.setReadTimeout(20000);
-            // Instagram's legacy public embed currently serves structured media for this
-            // minimal browser identity; a current desktop Chrome identity gets the app shell.
-            connection.setRequestProperty("User-Agent", agent);
-            connection.setRequestProperty("Accept", modern ?
-                "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" :
-                "text/html,application/xhtml+xml");
-            connection.setRequestProperty("Accept-Language", modern ? "en-us,en;q=0.5" : "en-US,en;q=0.9");
-            if (modern) connection.setRequestProperty("Sec-Fetch-Mode", "navigate");
-            int status = connection.getResponseCode();
-            trace(trace, modern ? "instagram.page" : "instagram.embed",
-                "http=" + status + " bytes=" + connection.getContentLengthLong());
-            if (status != 200) throw new Exception("Instagram public post returned HTTP " + status);
-            try (InputStream input = connection.getInputStream(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-                byte[] buffer = new byte[32768];
-                int count;
-                while ((count = input.read(buffer)) != -1) {
-                    if (output.size() + count > MAX_PAGE_BYTES) throw new Exception("Instagram public page is too large");
-                    output.write(buffer, 0, count);
-                }
-                return output.toString(StandardCharsets.UTF_8.name());
-            }
-        } finally { connection.disconnect(); }
     }
 
     private static String shortcode(String link) {

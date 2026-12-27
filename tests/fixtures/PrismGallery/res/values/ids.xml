@@ -13,4 +13,7 @@
     <item type="id" name="key_input" />
     <item type="id" name="toolbar" />
     <item type="id" name="pinned_action" />
+    <item type="id" name="fullscreen_player" />
+    <item type="id" name="gallery_local" />
+    <item type="id" name="gallery_favorites" />
 </resources>

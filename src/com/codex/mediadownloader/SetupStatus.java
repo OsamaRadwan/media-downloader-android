@@ -2,8 +2,8 @@ package com.codex.mediadownloader;
 
 /** Turn verified outcomes into guidance for the affected workflow only. */
 final class SetupStatus {
-    static final String READY = "Fully supported", PARTIAL = "Partially supported",
-        SETUP = "Setup required", VERIFY = "Verification required", REPAIR = "Repair required",
+    static final String READY = "Ready", PARTIAL = "Partially supported",
+        DISCOVERING = "Discovering", SETUP = "Needs observation", VERIFY = "Verification required", REPAIR = "Repair required",
         UNAVAILABLE = "Temporarily unavailable", RESOLVER = "Media resolver required",
         UNSUPPORTED = "Unsupported workflow", DISABLED = "Disabled";
 
@@ -11,6 +11,16 @@ final class SetupStatus {
     private SetupStatus(String title, String action) {
         this.title = title;
         this.action = action;
+    }
+
+    SetupStatus coverage(boolean missingTypes, WorkflowProgress.Level learned, boolean proposed) {
+        if (READY.equals(title) && missingTypes)
+            return new SetupStatus(PARTIAL, "Some media types still need a new download on this device.");
+        if (VERIFY.equals(title) && !proposed && learned == WorkflowProgress.Level.OBSERVED)
+            return new SetupStatus(DISCOVERING, "Show Share on the selected item to continue.");
+        if (VERIFY.equals(title) && !proposed && learned == WorkflowProgress.Level.ACTION)
+            return new SetupStatus(DISCOVERING, "The sharing menu opened. Verify its link or image next.");
+        return this;
     }
 
     static SetupStatus assess(boolean installed, boolean enabled, boolean access, boolean overlay,
@@ -27,7 +37,7 @@ final class SetupStatus {
                 "This link is for another provider. Set up the correct sharing route.");
             case "unsupported_workflow": case "unsupported_kind":
                 return new SetupStatus(UNSUPPORTED, "Choose a supported sharing option or media type.");
-            case "unidentified_media": case "ambiguous_target": case "media_changed":
+            case "unidentified_media": case "ambiguous_target": case "ambiguous_owner": case "media_changed":
                 return new SetupStatus(VERIFY, "Keep one photo or video in view and try again.");
             case "active": case "saved":
                 return new SetupStatus(verified && current && !candidate ? READY : VERIFY,

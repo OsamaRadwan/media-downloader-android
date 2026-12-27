@@ -1,13 +1,8 @@
 package com.codex.mediadownloader;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.net.CookieManager;
 import java.net.CookiePolicy;
-import java.net.HttpURLConnection;
 import java.net.URI;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -20,10 +15,8 @@ import org.json.JSONObject;
 
 /** Reads media listed by a public RedNote share page, without the installed app's session. */
 final class RedNoteResolver {
-    private static final String MOBILE_AGENT = "Mozilla/5.0 (Linux; Android 15; Pixel 9 Pro) " +
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
     private static final Pattern NOTE_PATH = Pattern.compile("^/(?:discovery/item|explore)/([a-fA-F0-9]{24})/?$");
-    private static final int MAX_PAGE_BYTES = 4_000_000;
+    static final int MAX_PAGE_BYTES = 4_000_000;
 
     private RedNoteResolver() { }
 
@@ -32,10 +25,16 @@ final class RedNoteResolver {
     }
 
     static StreamResolver.Result resolve(String link, StreamResolver.Trace trace) throws Exception {
-        if (!accepts(link)) throw new Exception("Invalid RedNote post link");
-        StringBuilder resolved = new StringBuilder();
-        String html = fetch(link, trace, resolved);
-        return parse(html, resolved.length() == 0 ? link : resolved.toString(), trace);
+        return resolve(link, trace, "", NetworkRouteStore::open);
+    }
+
+    static StreamResolver.Result resolve(String link, StreamResolver.Trace trace, String savedId,
+            VideoStreamProbe.ConnectionFactory connections) throws Exception {
+        RedNotePublicPage page = RedNotePublicPage.read(link, savedId, trace, connections);
+        StreamResolver.Result result = parse(page.html, page.url, trace);
+        if (savedId != null && !savedId.isEmpty() && !savedId.equalsIgnoreCase(result.videoId))
+            throw new java.io.IOException("RedNote returned a different post on retry");
+        return result;
     }
 
     static StreamResolver.Result parse(String html, String link, StreamResolver.Trace trace) throws Exception {
@@ -379,54 +378,6 @@ final class RedNoteResolver {
             video != null && video.length() > 0 ||
             "video".equals(note.optString("type")) &&
                 ((JSONArray) videoDiscoveryRoot(note, null)).length() > 0;
-    }
-
-    private static String fetch(String link, StreamResolver.Trace trace,
-            StringBuilder resolved) throws Exception {
-        URL current = new URL(link);
-        for (int redirect = 0; redirect < 5; redirect++) {
-            if (!accepts(current.toString())) {
-                if ("www.rednote.com".equalsIgnoreCase(current.getHost()) &&
-                    current.getPath().startsWith("/404"))
-                    throw new Exception("RedNote public post is unavailable");
-                String[] segments = current.getPath().split("/");
-                String pathKind = segments.length > 1 ? segments[1] : "root";
-                if (pathKind.matches("[0-9]+")) pathKind = "numeric-" + pathKind.length();
-                else if (pathKind.matches("[a-fA-F0-9]+")) pathKind = "hex-" + pathKind.length();
-                else if (!pathKind.matches("[A-Za-z_-]{1,32}")) pathKind = "other-" + pathKind.length();
-                throw new Exception("RedNote redirect unsupported at host " + current.getHost() +
-                    " path kind " + pathKind + " segments " + Math.max(0, segments.length - 1));
-            }
-            HttpURLConnection connection = NetworkRouteStore.open(current);
-            try {
-                connection.setInstanceFollowRedirects(false);
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(20000);
-                connection.setRequestProperty("User-Agent", MOBILE_AGENT);
-                connection.setRequestProperty("Accept", "text/html,application/xhtml+xml");
-                int status = connection.getResponseCode();
-                if (trace != null) trace.event("rednote.page", "host=" + current.getHost() + " http=" + status +
-                    " bytes=" + connection.getContentLengthLong());
-                if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
-                    String location = connection.getHeaderField("Location");
-                    if (location == null) throw new Exception("RedNote redirect has no location");
-                    current = new URL(current, location);
-                    continue;
-                }
-                if (status != 200) throw new Exception("RedNote public post returned HTTP " + status);
-                resolved.append(current);
-                try (InputStream input = connection.getInputStream(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-                    byte[] buffer = new byte[32768];
-                    int count;
-                    while ((count = input.read(buffer)) != -1) {
-                        if (output.size() + count > MAX_PAGE_BYTES) throw new Exception("RedNote post page is too large");
-                        output.write(buffer, 0, count);
-                    }
-                    return output.toString(StandardCharsets.UTF_8.name());
-                }
-            } finally { connection.disconnect(); }
-        }
-        throw new Exception("RedNote redirected too many times");
     }
 
     private static String secure(String url) {

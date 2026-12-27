@@ -41,7 +41,7 @@ final class LiveControl implements Lookup {
     private final ControlRequest request;
     private final AccessibilityNodeInfo root, scope;
     private final Step role;
-    private final boolean fixed, anchored;
+    private final boolean fixed, anchored, fullPage;
     private final ControlWindow initial;
     private final ControlCalibration calibration;
     private final Discovery discovery;
@@ -53,10 +53,21 @@ final class LiveControl implements Lookup {
     private String failure = "";
     private Decision choice;
     private int narrowVisits;
+    private final VisibleNodeWalker.Meter meter = VisibleNodeWalker.meter();
+    private final long previousVisits = meter.visited, previousWalks = meter.walks,
+        previousChecks = meter.semanticChecks;
 
     LiveControl(AccessibilityService service, View overlay, ControlRequest request,
                 AccessibilityNodeInfo root, AccessibilityNodeInfo scope, Step role,
                 String workflow, boolean fixed, boolean anchored, long started,
+                Discovery discovery, Identity identity, Verify verification) {
+        this(service, overlay, request, root, scope, role, workflow, fixed, anchored, true,
+            started, discovery, identity, verification);
+    }
+
+    LiveControl(AccessibilityService service, View overlay, ControlRequest request,
+                AccessibilityNodeInfo root, AccessibilityNodeInfo scope, Step role,
+                String workflow, boolean fixed, boolean anchored, boolean inferPage, long started,
                 Discovery discovery, Identity identity, Verify verification) {
         this.service = service;
         this.overlay = overlay;
@@ -64,27 +75,65 @@ final class LiveControl implements Lookup {
         this.root = root;
         this.scope = scope;
         this.role = role;
-        this.fixed = fixed;
-        this.anchored = anchored;
+        // Decide per action in the current owner. A collection may show
+        // ordinary rows or one settled page. Explicit profile methods win.
+        fullPage = inferPage && anchored && !fixed && role == Step.SHARE && fillsPage(root, scope);
+        this.fixed = fixed || fullPage;
+        this.anchored = anchored && !fullPage;
         this.started = started;
         this.discovery = discovery;
         this.identity = identity;
         this.verification = verification;
         long frameStart = System.nanoTime();
-        initial = new ControlWindow(service, overlay, root, fixed, anchored);
+        initial = new ControlWindow(service, overlay, root, this.fixed, this.anchored);
         long profileStart = System.nanoTime();
         frameMicros = (profileStart - frameStart) / 1000L;
-        calibration = new ControlCalibration(service, request.source.app, workflow, role.name());
+        calibration = new ControlCalibration(service, request.source.app,
+            fullPage ? workflow + ControlCalibration.PAGE : workflow, role.name());
         calibrationMicros = (System.nanoTime() - profileStart) / 1000L;
     }
 
+    private static boolean fillsPage(AccessibilityNodeInfo root, AccessibilityNodeInfo item) {
+        if (item == null || item.equals(root) || !item.isVisibleToUser()) return false;
+        AccessibilityNodeInfo parent = item.getParent();
+        return parent != null && parent.isVisibleToUser() &&
+            VisiblePostSelection.fillsPager(box(root), box(parent), box(item));
+    }
+
     String failure() { return failure; }
+    boolean keyboardVisible() { return initial.keyboard; }
     String selector() { return resource(label); }
     String parentSelector() { return label == null ? "" : resource(label.getParent()); }
 
     static boolean named(AccessibilityNodeInfo node, Step role, boolean chooser) {
+        VisibleNodeWalker.meter().semanticChecks++;
+        if (node != null && role == Step.COPY && ControlNames.copyChannelId(resource(node)))
+            return !chooser && copyChannel(node);
         return node != null && ControlNames.matches(role, resource(node),
-            string(node.getContentDescription()), string(node.getText()), chooser);
+            role == Step.SHARE ? ShareButton.description(node) : string(node.getContentDescription()),
+            string(node.getText()), chooser);
+    }
+
+    /** Validate only the tile's direct icon and caption, never adjacent destinations. */
+    static boolean copyChannel(AccessibilityNodeInfo tile) {
+        String id = resource(tile);
+        if (!ControlNames.copyChannelId(id) || !tile.isEnabled() || !tile.isVisibleToUser() ||
+            !tile.isClickable() || tile.isEditable() || tile.isPassword() || tile.isScrollable() ||
+            tile.getChildCount() > 4) return false;
+        boolean found = false;
+        for (int i = -1; i < tile.getChildCount(); i++) {
+            AccessibilityNodeInfo part = i < 0 ? tile : tile.getChild(i);
+            if (part == null || i >= 0 && (part.isClickable() || part.isEditable() ||
+                part.isPassword() || part.getChildCount() != 0 || !visible(part, tile) ||
+                !box(tile).contains(box(part)))) return false;
+            String description = i < 0 ? ShareButton.description(part) : string(part.getContentDescription());
+            String text = string(part.getText());
+            if (description.trim().isEmpty() && text.trim().isEmpty()) continue;
+            if (found || !description.trim().isEmpty() && !ControlNames.copyChannelCaption(id, description) ||
+                !text.trim().isEmpty() && !ControlNames.copyChannelCaption(id, text)) return false;
+            found = true;
+        }
+        return found;
     }
 
     static AccessibilityNodeInfo owner(AccessibilityNodeInfo node) {
@@ -262,18 +311,26 @@ final class LiveControl implements Lookup {
         return false;
     }
 
-    Sample dispatch(long budget) {
+    Sample dispatch(long budget) { return dispatch(budget, false); }
+
+    Sample dispatch(long budget, boolean earlyCopy) {
         if (choice == null || !choice.allowed()) return null;
         long validating = System.nanoTime();
         AccessibilityNodeInfo active = service.getRootInActiveWindow();
-        boolean same = active != null && active.getWindowId() == initial.id &&
-            initial.app.equals(string(active.getPackageName())) && label.refresh() &&
-            verification.matches(active, label);
+        boolean sameWindow = active != null && active.getWindowId() == initial.id &&
+            initial.app.equals(string(active.getPackageName()));
+        boolean refreshed = sameWindow && label.refresh();
+        boolean same = refreshed &&
+            verification.matches(active, label) &&
+            (!fullPage || scope.refresh() && fillsPage(active, scope));
         Live fresh = same ? inspect(label, new ControlWindow(service, overlay, active, fixed, anchored), true) : null;
         long validated = System.nanoTime();
         long check = (validated - validating) / 1000L;
         long now = SystemClock.elapsedRealtime();
-        boolean armed = choice.stillValid(fresh) && (role == Step.RESTORE ?
+        // No point gestures on an opening sheet. Only a live, identified
+        // clickable owner can use the early observation.
+        boolean armed = (!earlyCopy || role == Step.COPY && action != null) &&
+            choice.stillValid(fresh) && (role == Step.RESTORE ?
             request.restoreOnce(initial.id, now) :
             request.arm(role, now, budget, System.currentTimeMillis()) &&
                 request.dispatchOnce(request.generation(), now));
@@ -283,7 +340,13 @@ final class LiveControl implements Lookup {
                 " geometry=" + !choice.live.target.same(fresh.target) +
                 " frame=" + !choice.live.frame.matches(fresh.frame) +
                 " clear=" + fresh.clear + " identified=" + fresh.identified);
-            failure = !same ? "media_changed" : request.expired(now) ? "timeout" : "changed_before_action";
+            // Android may rebuild the destination row during the opening
+            // animation. Only a stale node in the same system window can use
+            // the bounded pre-click retry. Re-run every check on the new row.
+            boolean staleTile = sameWindow && !refreshed && (earlyCopy ||
+                role == Step.RECEIVE && ControlWindow.resolverPackage(initial.app));
+            failure = !same && !staleTile ? "media_changed" :
+                request.expired(now) ? "timeout" : "changed_before_action";
             record(false, failure, check, 0);
             return null;
         }
@@ -311,6 +374,8 @@ final class LiveControl implements Lookup {
             " variant=" + (choice.live == null ? "absent" : choice.live.structure) +
             " probes=" + choice.probes + " inspected=" + narrowVisits + " discovery=" + discovered +
             " fallback=" + choice.recovered + " reason=" + choice.reason + " result=" + result +
+            " walks=" + (meter.walks - previousWalks) + " visited=" + (meter.visited - previousVisits) +
+            " controls=" + (meter.semanticChecks - previousChecks) +
             " frameUs=" + frameMicros + " calibrationUs=" + calibrationMicros +
             " lookupUs=" + choice.lookupMicros + " validationUs=" + validation +
             " localUs=" + micros + " actionUs=" + dispatch;

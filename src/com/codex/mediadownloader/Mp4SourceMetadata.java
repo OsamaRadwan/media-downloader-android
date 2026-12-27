@@ -270,6 +270,43 @@ final class Mp4SourceMetadata {
         return bytes;
     }
 
+    /** Some X animation MP4s mark a version-zero composition-time table with reserved
+     * flag 1. Android 10 drops the entire track. Keep the offsets and samples unchanged. */
+    static boolean normalizeAnimationTiming(File file) throws IOException {
+        try (RandomAccessFile media = new RandomAccessFile(file, "rw")) {
+            long length = media.length(), offset = 0;
+            for (int budget = 64; offset < length && budget > 0; budget--) {
+                TopBox top = readTopBox(media, offset, length);
+                if (!"moov".equals(top.type)) {
+                    offset += top.size;
+                    continue;
+                }
+                if (top.size > MAX_MOOV_BYTES) return false;
+                byte[] movie = new byte[(int) top.size];
+                media.seek(offset);
+                media.readFully(movie);
+                Box track = find(movie, top.header, movie.length, "trak");
+                if (track == null || find(movie, track.end(), movie.length, "trak") != null) return false;
+                Box part = find(movie, track.offset + 8, track.end(), "mdia");
+                if (part == null) return false;
+                Box handler = find(movie, part.offset + 8, part.end(), "hdlr");
+                if (handler == null || handler.size < 20 || readInt(movie, handler.offset + 16) != 0x76696465)
+                    return false; // Only a single video track.
+                for (String name : new String[] {"minf", "stbl", "ctts"}) {
+                    part = find(movie, part.offset + 8, part.end(), name);
+                    if (part == null) return false;
+                }
+                if (part.size < 24 || readInt(movie, part.offset + 8) != 1) return false;
+                int count = readInt(movie, part.offset + 12);
+                if (count < 1 || 16L + 8L * count != part.size) return false;
+                media.seek(offset + part.offset + 11);
+                media.writeByte(0);
+                return true;
+            }
+            return false;
+        }
+    }
+
     private static TopBox readTopBox(RandomAccessFile media, long position, long length)
         throws IOException {
         if (length - position < 8) throw new IOException("Incomplete MP4 box");

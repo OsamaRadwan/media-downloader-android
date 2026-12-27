@@ -13,6 +13,16 @@ final class SourcePostUrl {
     static String forResolved(String platform, String profileName, String videoId, String pageUrl)
         throws IOException {
         String cleanPage = forMetadata(pageUrl);
+        PublicLink publicPost = PublicLink.parse(cleanPage);
+        if ((PublicSource.platform(platform) != null || publicPost != null) &&
+            (publicPost == null || !publicPost.source.platform.equals(platform) || !publicPost.id.equals(videoId)))
+            throw new IOException("Invalid resolved public post");
+        if ("youtube".equals(platform) &&
+            !DownloadIdentity.fromUrl(cleanPage).equals(DownloadIdentity.fromResolved(platform, videoId)))
+            throw new IOException("Invalid resolved YouTube item");
+        if ("facebook".equals(platform) &&
+            !DownloadIdentity.fromUrl(cleanPage).equals(DownloadIdentity.fromResolved(platform, videoId)))
+            throw new IOException("Invalid resolved Facebook post");
         if (!"tiktok".equals(platform)) return cleanPage;
         if (profileName == null || (!profileName.isEmpty() &&
             !profileName.matches("[A-Za-z0-9._-]+")) ||
@@ -32,6 +42,18 @@ final class SourcePostUrl {
                 throw new IOException("Invalid source post URL");
             String host = uri.getHost().toLowerCase(Locale.ROOT);
             String path = uri.getRawPath();
+            PublicLink post = PublicLink.parse(uri);
+            if (post != null && !post.unresolved) return post.url;
+            if (YouTubeLinks.host(host)) {
+                YouTubeLinks item = YouTubeLinks.parse(value);
+                if (item == null) throw new IOException("A public YouTube permalink is required");
+                return item.url;
+            }
+            if (FacebookLinks.host(host)) {
+                FacebookLinks.Link link = FacebookLinks.parse(value);
+                if (link != null && link.kind != FacebookLinks.Kind.SHORT) return link.url;
+                throw new IOException("A public Facebook permalink is required");
+            }
             if ((host.equals("tiktok.com") || host.equals("www.tiktok.com")) &&
                 path.matches("/@[A-Za-z0-9._-]+/(video|photo)/[0-9]{15,22}/?"))
                 return "https://www.tiktok.com" + withoutTrailingSlash(path);

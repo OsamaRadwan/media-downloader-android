@@ -2,6 +2,212 @@
 
 This log distinguishes code installed locally from GitHub releases. It summarizes completed work; `docs/architecture.md` holds the detailed verification record, `PENDING_CHANGES.md` holds actionable unfinished work, and `BLOCKED_ITEMS.md` holds requested work blocked by source access.
 
+## [v2.3.0 (88)](docs/releases/v2.3.0.md) · 27 December 2026
+
+- Added twelve enabled sources, including Facebook, YouTube Shorts, Threads, Reddit and 9GAG. [Coverage by app](docs/SUPPORTED_APP_TESTS.md#at-a-glance) distinguishes native controls, shared links and controlled tests. Kwai remains a disabled draft.
+- Added automatic setup from a minimal profile, recovery when controls move and background processing after Copy. Eligible public links can use an isolated browser attempt after the normal lookup fails.
+- Added optional full-resolution TikTok video with same-post audio. Added **Download again** with backup and verification, protection against a lower resolution or lost audio, and refreshed file comparisons and previews.
+- All 81 host test commands passed. The release APK uses the same signing certificate as v2.1.0 and the same executable code and resources as the final phone-tested build 87. [Download](https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.3.0/MediaDownloader-v2.3.0.apk) · [All versions](https://osamaradwan.github.io/media-downloader-android/)
+
+## 2.3.0-dev (87) · Redownload file details · 27 December 2026
+
+- Fixed the Downloads card reusing the first download’s start time and preview after **Download again**. A new replacement records its own start, the previous file’s details and the latest successful save time. The card keeps its place in history.
+- Added saved dimensions, codec and decimal size to collapsed video cards, with the exact byte count in details. Progress and notifications use the same size units. A refused attempt identifies which video stayed saved.
+- [Checked six redownloaded videos](docs/TIKTOK_PLAYBACK_SELECTION.md#redownload-quality-and-file-details). Tested successful replacements and a downgrade refusal on separate HMD clips, and interrupted recovery on Android 10. All 81 host test commands passed. Local development build only.
+
+## 2.3.0-dev (87) · TikTok modes and Download again · 27 December 2026
+
+- Added **Settings → TikTok full resolution**, off by default. Original keeps the existing downloader. The optional copy can save the higher-resolution picture with the same post’s audio in one MP4, using additional data when needed.
+- Added **Download again** beside **Open video** for completed single videos. Confirming replaces the verified file in place. Cancel and ordinary duplicate taps leave the original alone. A lower-resolution, audio-losing or potentially watermarked replacement is refused.
+- Installed the signed build on the HMD Skyline. [Eight existing feed posts](docs/TIKTOK_PLAYBACK_SELECTION.md#two-download-modes-on-the-hmd) produced eight files. All three 1080p upgrades retained every original audio packet and timestamp. All 80 host test commands passed. This update is local.
+
+## 2.3.0-dev (87) · TikTok hardware verification · 27 December 2026
+
+- Installed the signed APK on the HMD Skyline. The [same-post comparison](docs/TIKTOK_PLAYBACK_SELECTION.md#hmd-skyline-file-verification) verified a fresh 1080 × 1920 file with continuous stereo audio and no visible TikTok watermark. The original 576 × 1024 file was preserved. This verification used the existing build.
+
+## 2.3.0-dev (87) · TikTok watermark preference · 26 December 2026
+
+- Prefer verified TikTok playback over export and watermarked copies, even when the export is larger. Keep exports for posts with no working playback option. The same priority applies to browser recovery. No previously saved video is changed.
+- [Selection tests](docs/TIKTOK_PLAYBACK_SELECTION.md) compare the saved picture and audio against distinct source files and check which URLs the downloader actually requested.
+
+## 2.3.0-dev (87) · Background page load and stream tracking · 26 December 2026
+
+- Added combined WebView request and response tracking after page completion. Kept late full-size media for the same item and waited for a fresh, equal-or-better video after a failed transfer. Kept the existing downloader, interface, network settings and time limits.
+- [Phone and emulator results](docs/BACKGROUND_BROWSER_STREAMS.md) cover completed response bodies, audio matching, delayed media and the nine original HMD retries. The three-photo Instagram post still returned no public images. TikTok identified a saved file with audio through its normal path. No new files came from the live browser retries.
+
+## 2.3.0-dev (87) · Background recovery corrections · 26 December 2026
+
+- Reused verified embeds and added one fresh browser load for unusable initial pages. Added support for delayed carousel data, unnumbered photo strips and exact post links among neighboring posts.
+- Distinguished two recoverable lookup failures from actual refusals. Added a browser check for fresh full-quality streams when the earlier addresses failed before any bytes were saved. The normal downloader stayed unchanged.
+- Installed the [local build and retested nine unresolved jobs](docs/BACKGROUND_BROWSER_RETEST.md) on the HMD. No live job recovered. Instagram still returned an error for the original three-photo album. Controlled albums saved all three known originals. No public release.
+
+## 2.3.0-dev (87) · Instagram fallback and HMD tests · 26 December 2026
+
+- Fixed a false conflict when Instagram supplied both a canonical album link and the same post under the creator's name. The fallback checks the owner and complete album before accepting it. The ordinary downloader stayed unchanged.
+- Installed and verified `1a88f37c…` on the HMD Skyline. A two-photo public album matched both child IDs after a simulated first lookup failure. The original three-photo post still returned no accessible media. [Live retry results and controlled checks](docs/BACKGROUND_BROWSER_HMD.md). No public release.
+
+## 2.3.0-dev (87) · Background browser fallback · 25 December 2026
+
+- Added one silent, isolated browser attempt for eligible public media gaps after normal resolution and the existing HTML reader. A complete result skips it. The same job keeps the usual notifications, progress, retry and file checks.
+- Verified the corrected local APK `9ec78825…` on Android 15 and Android 10 emulators. Controlled cases covered 46 provider jobs, ordered mixed albums, matching 1080p audio and video, exact Stories, duplicate protection, interruptions and ten screen recordings. Android 10's older WebView safely skipped scripted recovery when mute was unavailable.
+- The physical and live checks were still open on 25 December. [Original evidence and limits](docs/BACKGROUND_BROWSER_VERIFICATION.md). No release published.
+
+## 2.3.0-dev (87) · Instagram album browser recovery · 25 December 2026
+
+- Restored the single browser attempt after an exact album error and empty embed. The browser reader now recognizes structured Instagram photo sets and mixed carousels. A redirect to Instagram sign-in is visible in the failure details.
+- Verified recovery of three full-size photos in an isolated HMD test. The actual post redirected to sign-in and provided zero files. [Verification details](docs/SUPPORTED_APP_TESTS.md#instagram-album-browser-recovery).
+
+## 2.3.0-dev (87) · Instagram carousel retries · 25 December 2026
+
+- Captured the slide total from the selected post, including nested layouts. A fresh tap can repair a failed job that had no item count. The download card identifies that job as an album.
+- Checked for complete media beyond initial covers and long setup data. A verified public error with an empty embed explains the album failure. The later browser recovery update supersedes this build’s exclusion.
+- Installed the local APK on the HMD. The original three-photo post still supplied no public media. The controlled three-photo transfer passed. [Live and controlled checks](docs/SUPPORTED_APP_TESTS.md#instagram-three-photo-retry).
+
+## 2.3.0-dev (87) · Instagram public downloads · 25 December 2026
+
+- Instagram requests the selected post or Reel with Android’s normal HTTP settings. Complete results skip the embed and browser comparison. The existing browser recovery stays available after eligible failures. The connection, user session, Story behavior and capture controls are unchanged.
+- Photo checks stop at a declared or measured original. If the downloaded file fails validation, the app checks remaining candidates. It rejects incomplete carousel counts and reads paired video and audio listings for album videos.
+- On the HMD Skyline the signed local APK `4f6d2a65…` saved a photo, a Reel and a five-photo album from Instagram Home. Four earlier failures also passed on retry. All seven jobs completed on the existing connection without browser recovery. The 12 files decoded, including audio on both Reels. The same APK saved 13 files from five archived links on each of two clean emulators running Android 10 and 15. See the [test table](docs/SUPPORTED_APP_TESTS.md#instagram-direct-downloads--25-december-2026). No release was published.
+
+## 2.3.0-dev (87) · Threads requests and Instagram capture · 25 December 2026
+
+- Both Threads documents use Android’s own HTTP client settings. A complete first page goes directly to media transfer. An HTTP 429 without a usable wait time stops after the refusal and starts a shared 30-second pause. Diagnostics distinguish the document type, client, rate-limit response and missing media without storing page content or account details.
+- Instagram Home and Reels again check the chosen post until Copy. After that, scrolling can continue immediately. Other apps retain their existing behavior.
+- [HMD checks](docs/SUPPORTED_APP_TESTS.md#threads-and-instagram-retest) verified 21 photos across three Threads albums. A fourth post had no public media. Instagram captured the correct post and closed Share. Its public transfer failed. These changes are local.
+
+## 2.3.0-dev (87) · Scroll after Copy · 24 December 2026
+
+- A swipe no longer cancels capture, including while Share is opening. Built-in and added sources keep the original selection. They hand its fresh link and details to the background downloader without checking the visible post again before or after Copy.
+- Instagram Stories use one fresh link for the selected account. The downloader no longer opens a second Share sheet. TikTok keeps the one-link Story rule. Delayed combined Copy actions also work when the same app replaces the viewer window.
+- A stale clipboard, multiple items, a conflicting media ID or the wrong Story account still cannot start a transfer. Duplicate protection still applies. A scroll cancels delayed navigation such as returning to a RedNote photo.
+- The HMD Skyline saved the original Reddit image after the feed moved. The [test record](docs/architecture.md#scrolling-after-copy--24-december-2026) distinguishes live downloads, controlled app screens and file checks. This is a local development build.
+
+## 2.3.0-dev (87) · Older Reddit posts · 20 December 2026
+
+- The download arrow can identify older posts from earlier public listings or verified completed downloads. The app rechecks the exact post with Reddit before requesting an original. Added week, month and year labels. No registration, third-party lookup or change to the phone’s connection or browser fallback.
+- Installed `48692c14b813` on the HMD. Across this round, four real Home photos saved, including two-, three- and four-day-old posts. Both repeated taps transferred zero bytes. Unseen posts can still fail when they have left the listing and Reddit refuses the short link. [Results by job and remaining limits](docs/architecture.md#older-reddit-posts).
+- All 78 desktop test commands, 60 Android groups and 178 separate browser checks passed. The offline Android test verified the earlier-listing and missing-file repair paths. Added a [feature and test table for every profile](docs/SUPPORTED_APP_TESTS.md). This is a local development build.
+
+## 2.3.0-dev (87) · Reddit originals from Home and full screen · 20 December 2026
+
+- A fresh tap on the download arrow can identify the selected Reddit post even when its short link is unavailable. Media Downloader checks the public community listing and the exact post before fetching the original photo, video or gallery. It keeps the existing connection and browser fallback.
+- Compact carousels now use the visible picture and their own Share control. Mobile gallery pages with one preview size per slide can provide the original files in order. The app keeps the verified post address for retries.
+- Installed `0bcc4fc08fc4` on the HMD Skyline. Across the [real feed tests](docs/architecture.md#hmd-newsfeed-results), seven posts produced ten verified files through normal downloads. Three repeated requests transferred zero media bytes. One older video lacked a listing entry and Reddit refused its short link. No release was published.
+
+## 2.3.0-dev (87) · Normal Reddit and Threads downloads · 20 December 2026
+
+- Reddit can download one identified original from a reply’s **⋯** menu. A preview-only GIF now points to that menu. A confirmed network refusal stops after one short-link lookup. A verified community URL is retained for retries.
+- Threads considers the largest trusted photo even if a square preview appears first. Repeated limits without a server wait now give Threads a 30-second pause across jobs. The app keeps every source on its configured connection.
+- Installed `c538fd19a892` on the HMD. Across the [phone checks](docs/architecture.md#physical-phone-results), one Reddit GIF and 33 Threads photo files decoded through normal resolution. Reddit still refused fresh short links and one Threads post supplied no public assets. No release was published.
+
+## 2.3.0-dev (87) · Public browser fallback · 20 December 2026
+
+- Installed `fd4957215032` on the HMD Skyline. The update recognizes compact Reddit photos under the arrow, checks the public embed after a verified Reddit community redirect and records the browser attempt separately in diagnostics.
+- The normal path saved two original GIFs and one full-size JPEG from Reddit replies. The live phone received HTTP 403 for Reddit post short links and HTTP 429 for Threads, including on recovery. The phone’s [offline checks with the actual photo files](docs/architecture.md#hmd-browser-checks) passed both paths. Live recovery remains unverified.
+
+- Added a last attempt for public posts after the normal readers or all available transfers fail. It asks for the page as a browser, looks for playback URLs or original photos belonging to the selected post and uses the same download job. An ordinary success or a partly saved album never triggers it.
+- The fallback accepts an eligible public redirect from a Reddit short link. A refused page, a different post or a comment destination stops the attempt. A short server wait is honored. The fallback keeps the configured connection and uses no signed-in account. Script-only or protected players may still have no usable public stream.
+- Added an [offline service check](tests/android/README.md#offline-browser-recovery) that runs the signed app's production code with generated videos and photos. See [verification and limits](docs/architecture.md#public-browser-fallback) for the local build and phone checks. No new release was published.
+- Fixed a case in the browser response where a cropped thumbnail appeared before a larger Threads photo with no declared original size. Both emulators saved all seven full-sized test images in order. Android 10 and 15 each passed 15 controlled service cases, 34 Reddit screen cases and 29 Threads screen cases. Earlier regression checks passed 58 app groups on each emulator. The Android 10 system player could not read VP9 in MP4 or initialize AV1. All exported tracks matched the originals on the PC, and all six tracks decoded on the HMD.
+- Earlier signed APK `19791f6e7b23` passed all 31 Reddit and 29 Threads screen checks on each of Android 10 and 15. The [verification record](docs/architecture.md#browser-build-verification) includes timing and file checks.
+
+## 2.3.0-dev (87) · Phone checks · 20 December 2026
+
+The [earlier local build and results](docs/architecture.md#signed-build-and-verification) cover 30 Reddit and 26 Threads screen cases on each of Android 10 and 15. Both emulators passed all 58 app groups. Two separate Android 10 playback probes failed for VP9 and AV1. The exported files decoded correctly on the PC with matching video and audio hashes. The HMD reconnected for the [follow-up checks](docs/architecture.md#hmd-newsfeed-retest).
+
+- Restored the Reddit viewer arrow when a toolbar reappears with extra vote controls. The HMD captured the correct viewer Share action. Reddit still refused the resulting short post link.
+- Added a single-use match for a selected Reddit comment image through Android Share. Controlled Android 15 tests rejected stale selections. In a separate online emulator test the selected image saved at 1359 × 1600. Every decoded pixel matched the original. Sharing the explicit JPEG link returned the same saved job.
+- On the HMD, sharing selected Reddit replies saved the correct 161 × 84 PNG and 2360 × 1640 JPEG. Both matched the originals pixel for pixel. Added support for an exact animated GIF attachment from the selected reply. The 480 × 361 GIF matched the original byte for byte. Sharing it again reused the saved job.
+- Threads can expose the same Copy action twice while the menu opens. The downloader now rechecks the visible tile for a short time when the same ID appears on its icon. Separate actions still stop the request. The HMD acquired the intended carousel after the update. Both public reads returned HTTP 429.
+- Fixed an intermittent Android 10 failure when the Share sheet opened before its link became visible. The app now waits for a visible preview in the same window. On both emulator versions the controlled second-reply check saved the correct full-size PNG in a single transfer after confirming its file type.
+- Reddit now accepts longer comment IDs. Sharing an open Reddit picture or tapping the arrow in its viewer saves the original even when the shared link specifies a smaller preview. A refused short link explains how to use the viewer.
+- On the HMD, the full reply link and the open picture saved identical 768 × 828 pixels. Native menu short links still returned HTTP 403. See the [phone results](docs/architecture.md#reddit-comment-pictures).
+- Fixed missing 9GAG buttons on the feed and prevented the open viewer from using the underlying post. The [HMD checks](docs/architecture.md#9gag) covered three photos and one video with stereo audio.
+- Instagram now checks the clean public permalink when the embed redirects to login. A two-photo post that originally failed on the HMD saved both 1080 × 1350 images after the fix.
+- A separate Instagram Reel saved at 1080 × 1920 with stereo audio. A restricted post now displays the reason Instagram supplied without a later video timeout.
+- Fixed unnecessary RedNote preview transfers when a tiled original has several header sizes. The HMD saved all four photos on a fresh post with four full transfers. Both albums and the video matched the displayed media. See the [phone verification](docs/architecture.md#phone-newsfeed-verification--20-december-2026).
+- Threads downloads now share a server-requested pause and check for recovery one request at a time. The Android 15 emulator passed all 26 Threads screen tests. A controlled HTTP 429 followed by recovery saved seven photos in order with seven transfers. On the HMD, the correct carousel reached Downloads but both public reads still returned 429 after 34 minutes. A live phone transfer remains unverified.
+- Kwai is now a **draft** in Settings → Applications. Automatic detection is off by default and existing choices are retained. The lightweight player supplied no new link. The downloader now closes its verified Copy dialog after a timeout without leaving the selected video.
+
+## 2.3.0-dev (87) · 9GAG · 19 December 2026
+
+- Added 9GAG to the built-in apps, with separate button positions for the feed and the media viewer. Share a public post to save its picture, video or silent animation.
+- The app checks the post ID, keeps available audio and strips referral parameters from saved links. It checks for video before using a JPEG when the public page is unavailable.
+- Three live 9GAG shares on the Android 15 emulator matched their source files. Repeating each share after restart returned the saved download. See the [verification record](docs/architecture.md#9gag) for the tested sizes and limits. The real 9GAG app and physical phone remain untested.
+
+## 2.3.0-dev (87) · Reddit comment pictures · 19 December 2026
+
+- Sharing a Reddit comment now targets that reply’s full-size picture. The saved link, filename, retry and duplicate checks distinguish comments from the post and each other.
+- A public reply saved one 4032 × 3024 JPEG through Android Share on the Android 15 emulator. Its decoded pixels matched the original. A text-only comment saved no file. See the [verification record](docs/architecture.md#reddit-comment-pictures). The physical phone was unavailable.
+
+## 2.3.0-dev (87) · Newsfeed fixes in progress · 19 December 2026
+
+- Reddit preserves the community path for post lookup and checks the official post embed for exact originals. It reports a refused short link separately from a missing post. The local tests pass. Final phone verification is pending.
+- Threads can recover a temporarily unavailable post through its public embed, with bounded waits and exact identity checking.
+- Instagram can recover an unavailable embed through the exact public post. The reader suppresses extra quality and metadata calls during a cooldown and prioritizes the largest listed image when parent dimensions are absent.
+- RedNote short links use shorter connection deadlines and one same-code fallback on transport failure. A known download can also use its verified public post ID.
+- Kwai’s combined copy tile now allows time for a fresh clipboard value and prefers an unambiguous system Copy route when offered. A stale link cannot enter the download queue.
+
+The signed local build passed 74 host checks and 18 simulated menu cases. Desktop replay matched the original Reddit photo to the selected phone post. The device was unavailable for the final installation, Android tests and live newsfeed retests.
+
+## 2.3.0-dev (87) · Reddit, Snapchat Spotlight and feed controls · 18 December 2026
+
+- Added public Reddit videos with audio when available, original photos, animated GIFs and ordered galleries. Added public Snapchat Spotlight clips. The catalog has 15 built-in sources and 31 placements. All previous placement keys retain their values.
+- Updated the shared detector for Threads posts split across rows, X timelines with multiple Share icons and Reddit footers with an unnamed action. Spotlight requires the active Spotlight tab. The detector checks the action against the visible post before tapping.
+- Kept original GIF data intact, filtered missing Spotlight captions and improved search for shared links containing extra parameters. A DNS lookup failure is now identified even when the outer request also times out.
+- Fixed a YouTube Shorts save failure on Android 10 when the native reader reported only audio in a valid VP9 MP4. A second reader now verifies the video while preserving full resolution and audio checks.
+- Fixed duplicate transfers after an interrupted short-link lookup. Retry now checks the resolved post against active and saved items. On a real Reddit gallery, a retry after a successful permalink download transferred zero bytes, leaving the original three files intact.
+- Restored the button for Kwai's icon-only Share control. The detector now checks both the Copy tile and its nested caption. On two live posts Kwai provided no fresh link, so the downloader ignored the previous clipboard value and queued nothing.
+- Installed the final development APK in place on the HMD Skyline. All 55 Android test groups passed. The three test videos and their audio decoded completely with sample hashes matching the Android 15 emulator. The ordered album, missing-file repair and retry checks also passed.
+- The follow-up HMD run saved two Shorts, one TikTok video and a Facebook photo from the newsfeed, plus a public Spotlight link. All five decoded and matched their on-phone hashes. All four videos had audio. Live Reddit, Threads, Instagram, RedNote and Kwai transfers remained blocked.
+- Verified existing newsfeed posts on the HMD and compared saved files with Android emulator downloads. Native controls, direct public links and controlled tests are reported separately in the [device results and limitations](docs/architecture.md#device-evidence-for-the-18-december-batch). This is a local development build.
+
+## 2.3.0-dev (87) · Eight additional sources · 17 December 2026
+
+- Added Kwai and Likee short videos, Pinterest image and video Pins, Threads photos, videos and carousels, X videos, GIF animations and photo sets, Douyin videos and photo posts, Weibo videos and photo albums, and Bluesky videos and image posts.
+- Added 13 placements after the existing 15. The new profiles share the existing detector, queue, download history, clean metadata, duplicate checks and partial-album retry. Moving posts recheck their controls after scrolling. Recognized icon-only Share controls can display the arrow. Where Copy link is missing, the profiles can follow an unambiguous Share via command.
+- Improved selection of late high-resolution streams, preserved X animations as MP4 and verified Bluesky originals against their content identifiers. Corrected the Likee retry path when a full post URL redirects to the homepage.
+- Added emulator controls, resolver tests and a controlled test of photo order, resolution and retry. Public video transfers succeeded for all eight providers on Android 10. Douyin’s live photo hosts timed out. The controlled album checks passed. The two emulator configurations each passed 125 control cases. The final menu wording and Likee replacement-link changes passed host checks and still need an Android rerun. Physical phone testing is deferred by request.
+- See the [per-service results and limitations](docs/architecture.md#eight-additional-public-sources). This is part of the existing local development build.
+
+## 2.3.0-dev (87) · YouTube Shorts and image posts · 17 December 2026
+
+- Added YouTube to the built-in apps with separate placement settings for the Shorts viewer and channel posts. Both use the shared Share and Copy link detector.
+- Public videos use the largest supported direct dimensions and matching audio. A full-size VP9/WebM source can also be saved as one MP4. Photos and albums use the unscaled originals in post order. Search, retry, duplicate checks and clean source links use the existing Downloads page.
+- Fixed a post lookup that stopped on an HTML redirect, a short action bar mistaken for a whole post and a Downloads search that failed on a pasted YouTube share link. A single image now has a singular label. Existing files and history stay intact.
+- Installed the development build on the HMD Skyline. The phone saved one 1080 × 1920 Short with original stereo audio and 16 matching originals from one photo post and three albums. Active and saved duplicate checks passed. All 30 selected Android groups passed. Android decoded controlled 1080p H.264 and 4K AV1 and VP9 samples. Desktop tests verified a live 4K download. On the phone a longer Short returned HTTP 403 and later requests required viewer verification. See [test evidence and limitations](docs/architecture.md#youtube-shorts-and-image-posts).
+
+## 2.3.0-dev (87) · Facebook downloads · 17 December 2026
+
+- Facebook can now find full-size media when the post, attachments and audio details arrive separately. This includes the current Story tab, mixed albums and public reshares. Conflicting IDs and active broadcasts stop the download.
+- Public photo albums can continue past the first grid of previews. The app verifies the album and the order of its photos, up to 100 items.
+- The HMD saved a 1080 × 1920 Reel with audio, a 2000 × 1414 photo and all six 2048 × 1152 photos from a previously failing reshare. The video and audio packets and decoded photo pixels matched the independent sources. [Verification details](docs/architecture.md#facebook-integration) distinguish phone downloads from controlled Android tests and the 24-photo public page replay.
+
+## 17 December 2026 · Documentation
+
+- Updated the [feature catalog](FEATURES.md) for build 87. It now distinguishes a Share scan, a learned position and a verified download, and lists the placement defaults, repair options and media limits by source. All 59 host test groups passed. A clean build matched the existing signed APK.
+
+## 2.3.0-dev (87) · Local build · 16 December 2026
+
+- Sped up direct Share menus by checking a newly opened app window for a verified Copy button. On the HMD Skyline the [median tap-to-Copy time](docs/architecture.md#tiktok-share-and-copy-timing--16-december-2026) fell from 449 to 323 ms on one TikTok post. A moving button fell back to the normal lookup without a second click.
+
+- Redesigned first-launch setup with illustrated instructions, a progress bar, a way to leave each step, and a preview of which apps will open. Detection now groups checks and reset actions by app. Both resets ask for confirmation. A manual scan checks Accessibility before clearing prior results.
+
+- Added [Minimal, Partial and Complete application profiles](docs/CR-014.md). Select an installed app or import its name and Android package. An empty profile can be exported before a download. Definition coverage, actual saves and calibration stay separate.
+- A Download press can discover the current item and sharing steps using live controls. The app keeps separate layouts for multiple feeds or Story viewers, respects exclusions, and learns missing steps without replacing unrelated working definitions. UI learning can survive a missing media resolver.
+- Fixed missed Share buttons with action descriptions and changing counts. Built-in apps and imported profiles can relearn a changed ID or position. Every shortcut still checks the live role, selected item and current layout. A detour through a menu no longer forces a returning toolbar action to stay on the slower lookup.
+- Added per-workflow status and repair, staged updates and restoration, and migration from schema 1 with a recovery copy. Importing a profile on another device requires local verification.
+- Corrected a layout match that could split one workflow when Android started exposing resource IDs. A slow Android share sheet now gets up to six short checks for a missing destination within the original deadline. A duplicate or obscured destination still needs a manual choice.
+- Fixed Android 15 share sheets that use framework IDs inside the system resolver. A disappearing receiver can be located again before a click within the original deadline. Matching captions must belong to one verified tile. No repeated click is sent.
+- Fixed enlarged RedNote photos with an empty sticker layer and brief loss of the title during collapse. A conflicting title, obscuring control or changed window still stops capture.
+- All 59 host groups passed. The [original build](docs/CR-014-REPORT.md) saved 639 independently checked gallery images across the HMD and two emulators. The subsequent HMD run saved 11 videos with audio and seven photos from the real apps. The [installed update](docs/CR-014-PHONE.md) passed seven repeat captures across all four apps, three fresh gallery saves and 105 Android 10 cases. Receiver latency missed the 100 ms p95 target. One RedNote landscape layout lacks an identifiable Share action and zoom did not always persist.
+
+## 2.1.1-dev (85) · Local build · 15 December 2026
+
+- Fixed the border arrow in Settings → Button placement. All seven layouts now preview the values being edited. Existing positions are preserved. Button appearance and Background keep the selection across rotation, including when the app opened from a notification.
+- Updated the [feature catalog](FEATURES.md) with the placement map, setup and import requirements, file naming examples, retry options and available video actions.
+- All 54 host test groups passed. Checked all seven previews on the HMD Skyline and all 21 position controls on the Android 10 emulator. Verified restart, rotation and notification routing on the emulator. Installed the final signed APK on the HMD and verified its hash. See the [verification record](docs/architecture.md). The public release remains v2.1.0.
+
 ## v2.1.0 (84) · 14 December 2026
 
 [Download APK](https://github.com/OsamaRadwan/media-downloader-android/releases/download/v2.1.0/MediaDownloader-v2.1.0.apk) · [Release notes](docs/releases/v2.1.0.md) · [All versions](https://osamaradwan.github.io/media-downloader-android/)

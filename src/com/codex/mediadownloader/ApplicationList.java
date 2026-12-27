@@ -37,7 +37,8 @@ final class ApplicationList extends BaseAdapter {
             } catch (PackageManager.NameNotFoundException ignored) { }
             info = app;
             name = title;
-            String type = SourceControlCatalog.supports(pkg) ? "Built in" : known ? "Added" : "";
+            String type = SourceControlCatalog.isDraft(pkg) ? "Draft" :
+                SourceControlCatalog.supports(pkg) ? "Built in" : known ? "Added" : "";
             detail = picker ? (known ? "Already added  ·  " : "") + pkg :
                 type + (app == null || !app.enabled ? "  ·  Unavailable" : "");
         }

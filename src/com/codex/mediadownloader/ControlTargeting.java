@@ -248,7 +248,7 @@ final class ControlTargeting {
             firstAnchor = null;
         }
         void confirm(Live live, String request, String item, int threshold) {
-            if (!live.frame.fixedAllowed && !live.completeAnchor) return;
+            if (!live.frame.fixedAllowed && !(live.frame.anchorAllowed && live.completeAnchor)) return;
             Cost position = costs[(live.frame.fixedAllowed ? Method.STATIC : Method.ANCHORED).ordinal()];
             // Two unsuccessful uses suspend this geometry. Only independent
             // successful live lookups in this exact layout can make it eligible again.
@@ -352,6 +352,12 @@ final class ControlTargeting {
         return data.toString();
     }
     int size() { return variants.size(); }
+
+    boolean hasConfirmedLayout(long version) {
+        for (Variant v : variants)
+            if (v.version == version && v.confirmations >= threshold && !v.selector.isEmpty()) return true;
+        return false;
+    }
     private Variant match(Live live) {
         for (Variant variant : variants) if (variant.sameLayout(live)) return variant;
         return null;

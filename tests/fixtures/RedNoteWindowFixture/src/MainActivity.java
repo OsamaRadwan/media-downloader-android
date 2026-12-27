@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
+import android.view.accessibility.AccessibilityEvent;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -80,7 +81,9 @@ public class MainActivity extends Activity {
         } else if (!feed && !mode.contains("share")) {
             bar.addView(action("More", R.id.moreOperateIV, () -> open("more")), dp(98), -1);
         } else {
-            bar.addView(action("Share", R.id.navBarShareBtn, () -> open("share")), dp(98), -1);
+            boolean changed = getIntent().getBooleanExtra("changed_button", false);
+            bar.addView(action(changed ? "Share this collection" : "Share",
+                changed ? R.id.alternate_control : R.id.navBarShareBtn, () -> open("share")), dp(98), -1);
         }
         layout.addView(bar, -1, dp(60));
         title = label(clue ? "Post " + post : "", feed ? R.id.noteContentText : R.id.noteTitleTV);
@@ -117,16 +120,33 @@ public class MainActivity extends Activity {
             }
             return true;
         });
-        slot.addView(image);
-        list.addView(slot);
-        FrameLayout photoArea = new FrameLayout(this);
-        photoArea.addView(list);
-        if (mode.startsWith("zoom_slot")) {
+        boolean sticker = mode.startsWith("zoom_sticker");
+        if (sticker) {
+            FrameLayout media = new FrameLayout(this);
+            media.setId(R.id.mediaContainer);
+            media.addView(image);
+            slot.addView(media);
             FrameLayout overlay = new FrameLayout(this);
-            overlay.setId(R.id.floatContainer);
+            overlay.setId(R.id.floatingStickerViewV2);
             overlay.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
             if (mode.endsWith("_action")) overlay.setOnClickListener(v -> wrong());
             if (mode.endsWith("_badge")) overlay.addView(action("Report", View.NO_ID, this::wrong));
+            if (mode.endsWith("_label")) overlay.setContentDescription("Sticker");
+            if (mode.endsWith("_inset")) {
+                FrameLayout.LayoutParams inset = new FrameLayout.LayoutParams(-1, -1);
+                inset.setMargins(dp(10), dp(10), dp(10), dp(10));
+                slot.addView(overlay, inset);
+            } else slot.addView(overlay);
+        } else slot.addView(image);
+        list.addView(slot);
+        FrameLayout photoArea = new FrameLayout(this);
+        photoArea.addView(list);
+        if (mode.startsWith("zoom_slot") || sticker) {
+            FrameLayout overlay = new FrameLayout(this);
+            overlay.setId(R.id.floatContainer);
+            overlay.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            if (!sticker && mode.endsWith("_action")) overlay.setOnClickListener(v -> wrong());
+            if (!sticker && mode.endsWith("_badge")) overlay.addView(action("Report", View.NO_ID, this::wrong));
             photoArea.addView(overlay);
         }
         detail.addView(photoArea, new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -160,6 +180,11 @@ public class MainActivity extends Activity {
             stack.removeView(layer);
             zoom = null;
             if (mode.equals("zoom_changed")) title.setText("A different post");
+            if (mode.startsWith("zoom_late")) {
+                title.setText("");
+                stack.postDelayed(() -> title.setText(mode.endsWith("_changed") ?
+                    "A different post" : "Post " + post), 480);
+            }
         });
         layer.addView(pane);
         zoom = layer;
@@ -257,6 +282,18 @@ public class MainActivity extends Activity {
                 if (mode.contains("changed")) title.setText("A different post");
                 if (mode.equals("zoom_dialog")) coverImage();
                 if (!mode.contains("sticky")) menu.dismiss();
+                if (mode.endsWith("_scroll_after_copy")) {
+                    // The next photo can have the same title and author. A real scroll
+                    // must suppress the late Back or reopen, even with identical labels.
+                    View list = findViewById(mode.startsWith("feed")
+                        ? R.id.matrix_video_feed_note_detail_list : R.id.noteDetailRoot);
+                    list.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+                    AccessibilityEvent event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_VIEW_SCROLLED);
+                    event.setScrollDeltaY(dp(240));
+                    event.setScrollY(dp(240));
+                    list.sendAccessibilityEventUnchecked(event);
+                    Log.i(TAG, "scrolled after copy");
+                }
             };
             if (mode.contains("delayed")) panel.postDelayed(copy, 1400);
             else copy.run();

@@ -101,6 +101,33 @@ final class DownloadThumbnail {
         }
     }
 
+    /** Prepare the preview without editing the running job or its rollback image.
+     * Two private slots bound storage even if the process dies before the commit. */
+    static String replacement(Context context, int jobId, File video, String previous) {
+        MediaMetadataRetriever retriever = null;
+        Bitmap frame = null;
+        try {
+            File dir = new File(context.getFilesDir(), "download_thumbnails");
+            if (!dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory()) return previous;
+            File next = new File(dir, jobId + "-replaced.jpg");
+            if (next.getAbsolutePath().equals(previous)) next = new File(dir, jobId + ".jpg");
+            retriever = new MediaMetadataRetriever();
+            retriever.setDataSource(video.getAbsolutePath());
+            frame = retriever.getScaledFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 400, 400);
+            if (frame == null) return previous;
+            try (FileOutputStream stream = new FileOutputStream(next)) {
+                if (!frame.compress(Bitmap.CompressFormat.JPEG, 82, stream)) return previous;
+            }
+            return next.getAbsolutePath();
+        } catch (Exception error) {
+            DiagnosticsStore.record(context, "thumbnail.replacement job=" + jobId, error);
+            return previous;
+        } finally {
+            if (frame != null) frame.recycle();
+            if (retriever != null) try { retriever.release(); } catch (Exception ignored) { }
+        }
+    }
+
     static void fromImage(Context context, int jobId, File imageFile) {
         if (DownloadStore.hasThumbnail(context, jobId)) return;
         try {

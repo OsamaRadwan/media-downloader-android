@@ -9,6 +9,8 @@ public final class MediaDownloaderApplication extends Application {
 
     @Override public void onCreate() {
         super.onCreate();
+        // A bound, single-use WebView worker must not restart the download registry or diagnostics.
+        if (PageHost.isPageProcess(this)) return;
         NetworkRouteStore.init(this);
         DownloadStore.interruptStale(this);
         DiagnosticsStore.prune(this);

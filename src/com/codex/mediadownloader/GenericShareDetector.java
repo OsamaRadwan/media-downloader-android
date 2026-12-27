@@ -228,7 +228,8 @@ final class GenericShareDetector {
         if (!instagramReel && !instagramMedia.isEmpty()) instagramHome = true;
         if (instagramHome) candidates.removeIf(candidate -> {
             for (Rect media : instagramMedia)
-                if (InstagramFeedSharePolicy.matchesMediaColumn(candidate.id,
+                if (InstagramFeedSharePolicy.matchesMediaColumn(InstagramFeedSharePolicy.postAction(
+                        candidate.id, candidate.description, candidate.text),
                     candidate.bounds.centerX(), candidate.bounds.top,
                     window.top, window.bottom, media.left, media.top,
                     media.right, media.bottom)) return false;
@@ -287,7 +288,7 @@ final class GenericShareDetector {
                 0, "", "", new Rect());
         }
         int unverifiedCount = 0;
-        if ("com.facebook.katana".equals(string(root.getPackageName()))) {
+        if (SourceControlCatalog.feedScanLimit(string(root.getPackageName())) > 0) {
             int keyed = 0;
             for (Candidate candidate : candidates)
                 if (!candidate.postKey.isEmpty()) keyed++;
@@ -326,7 +327,7 @@ final class GenericShareDetector {
         boolean requiresPostKey = instagramHome || instagramReel ||
             tikTokFeed || redNoteDetail ||
             (redNoteVideoFeed && !fixedRedNoteVideoShare) ||
-            "com.facebook.katana".equals(string(root.getPackageName())) ||
+            SourceControlCatalog.feedScanLimit(string(root.getPackageName())) > 0 ||
             "com.instagram.barcelona".equals(string(root.getPackageName()));
         if (!commonId.isEmpty())
             return withUnverifiedCount(new Result("discovered", candidates.size(), "id", commonId,
@@ -343,6 +344,13 @@ final class GenericShareDetector {
         result.allActionsLabeled = result.count > 0 &&
             result.actionNodes.size() == result.count && labeledActions.containsAll(result.actionNodes);
         return result;
+    }
+
+    /** The calibration scan and the live request use the same role definition. */
+    static boolean accepts(ControlProfile profile, AccessibilityNodeInfo node) {
+        return profile != null && node != null && !node.isEditable() && !node.isPassword() &&
+            profile.app.equals(string(node.getPackageName())) &&
+            profile.share(ShareButton.description(node), string(node.getText()), string(node.getViewIdResourceName()));
     }
 
     private void visit(AccessibilityNodeInfo node, Rect window) {
@@ -398,12 +406,20 @@ final class GenericShareDetector {
             node.isVisibleToUser())
             tikTokFeed = true;
         String id = string(node.getViewIdResourceName());
-        String description = string(node.getContentDescription());
+        String description = ShareButton.description(node);
         String text = string(node.getText());
         int score = GenericSharePolicy.score(description,
             text, id,
             bounds.left, bounds.top, bounds.right, bounds.bottom,
             window.left, window.top, window.right, window.bottom);
+        ControlProfile rules = SourceControlCatalog.profile(string(node.getPackageName()));
+        if (rules != null) {
+            // The profile supplies the label vocabulary. Retain the common
+            // geometry checks even for labels absent from the default vocabulary.
+            score = accepts(rules, node) && GenericSharePolicy.validBounds(
+                bounds.left, bounds.top, bounds.right, bounds.bottom,
+                window.left, window.top, window.right, window.bottom) ? 50 : 0;
+        }
         if (score == 0 && SourceControlCatalog.REDNOTE.equals(
                 string(node.getPackageName())) &&
             id.endsWith(":id/moreOperateIV")) {
@@ -420,7 +436,7 @@ final class GenericShareDetector {
         AccessibilityNodeInfo action = score > 0 ? localClickAction(node, bounds, window) : null;
         if (action != null) {
             // A nested label can appear after its clickable parent in traversal order.
-            if (GenericSharePolicy.labelScore(description) > 0 ||
+            if (rules != null || GenericSharePolicy.labelScore(description) > 0 ||
                 GenericSharePolicy.labelScore(text) > 0) labeledActions.add(action);
             Rect actionBounds = new Rect();
             action.getBoundsInScreen(actionBounds);
@@ -433,9 +449,9 @@ final class GenericShareDetector {
                 if (postKey.isEmpty() && SourceControlCatalog.TIKTOK.equals(
                         string(action.getPackageName())))
                     postKey = TikTokFeedPostIdentity.visibleCreatorCaption(action);
-                if (postKey.isEmpty() && "com.facebook.katana".equals(
-                        string(action.getPackageName())))
-                    postKey = FacebookPostIdentity.visiblePostKey(action);
+                if (postKey.isEmpty() && rules != null && !rules.feedId.isEmpty() &&
+                    rules.app.equals(string(action.getPackageName())))
+                    postKey = FeedPostIdentity.visiblePostKey(action);
                 candidates.add(new Candidate(selectorNode, actionBounds, action, postKey));
             }
         }
@@ -534,7 +550,7 @@ final class GenericShareDetector {
     }
 
     private static int semanticScore(AccessibilityNodeInfo node, Rect bounds, Rect window) {
-        return GenericSharePolicy.score(string(node.getContentDescription()),
+        return GenericSharePolicy.score(ShareButton.description(node),
             string(node.getText()), string(node.getViewIdResourceName()),
             bounds.left, bounds.top, bounds.right, bounds.bottom,
             window.left, window.top, window.right, window.bottom);

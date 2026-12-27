@@ -54,6 +54,8 @@ final class ProfileJson {
             require(take(']'));
         } else if (at < text.length() && text.charAt(at) == '"') string();
         else {
+            if (text.startsWith("true", at)) { at += 4; return; }
+            if (text.startsWith("false", at)) { at += 5; return; }
             int start = at;
             while (at < text.length() && text.charAt(at) >= '0' && text.charAt(at) <= '9') at++;
             require(at > start && at - start <= 19 && (at == start + 1 || text.charAt(start) != '0'));

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <item name="alternate_control" type="id" />
     <item type="id" name="media_group" />
     <item type="id" name="row_feed_profile_header" />
     <item type="id" name="row_feed_button_share" />

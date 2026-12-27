@@ -146,7 +146,7 @@ final class PreferencesDownloadRepository implements DownloadRepository {
             entry.profileName, entry.accountId, entry.videoId, entry.shareUrl, entry.fileName, entry.thumbnailPath,
             present ? resolved : entry.savedUri, entry.error, entry.videoMime, entry.audioMime, entry.mediaType,
             entry.sourceUrl, entry.postTitle, entry.caption, entry.hashtags, photos, present,
-            entry.isStory());
+            entry.isStory(), entry.videoRefresh);
     }
 
     private boolean knownMissing(DownloadStore.Entry entry) {

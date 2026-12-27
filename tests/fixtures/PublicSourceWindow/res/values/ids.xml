@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="actions" type="id" />
+    <item name="share_button" type="id" />
+    <item name="post_share" type="id" />
+    <item name="post_permalink" type="id" />
+    <item name="alternate_control" type="id" />
+    <item name="copy_link" type="id" />
+    <item name="ll_channel_copy_link" type="id" />
+</resources>

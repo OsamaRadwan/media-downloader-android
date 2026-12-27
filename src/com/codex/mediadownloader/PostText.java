@@ -7,7 +7,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Text from one TikTok post, ready for MP4 title, description, and keyword tags. */
+/** Text from one post, ready for MP4 title, description, and keyword tags. */
 final class PostText {
     private static final Pattern HASHTAG = Pattern.compile("[#＃]([\\p{L}\\p{M}\\p{N}_]{1,100})");
     private static final Pattern TAG_NAME = Pattern.compile("[\\p{L}\\p{M}\\p{N}_]{1,100}");
@@ -20,6 +20,14 @@ final class PostText {
         this.title = title;
         this.description = description;
         this.hashtags = hashtags;
+    }
+
+    /** A separate title can carry hashtags absent from the description. */
+    static PostText fromTitleAndCaption(String title, String caption) {
+        List<String> tags = new ArrayList<>();
+        Matcher found = HASHTAG.matcher(title == null ? "" : title);
+        while (found.find() && tags.size() < 100) tags.add(found.group(1));
+        return from(title, caption, tags);
     }
 
     static PostText from(String explicitTitle, String caption, List<String> listedHashtags) {

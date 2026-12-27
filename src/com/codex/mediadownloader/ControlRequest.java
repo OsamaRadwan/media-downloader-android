@@ -4,13 +4,19 @@ import java.util.UUID;
 
 /** One acquisition. All deadlines except Android clipboard timestamps are monotonic. */
 final class ControlRequest {
-    enum Step { SELECT, REVEAL, MORE, SHARE, VIA, COPY, RECEIVE, CONFIRM, SUBMIT, ACCEPTED, STOPPED, RESTORE }
+    enum Step { SELECT, REVEAL, MORE, SHARE, VIA, COPY, RECEIVE, SUBMIT, ACCEPTED, STOPPED, RESTORE }
 
     static final class Definition {
         final String app, screen;
         final MediaLinks.Resolver resolver;
         final boolean wantsDestination;
+        final SourceControlCatalog.Identity identity;
         Definition(String app, String screen, MediaLinks.Resolver resolver, boolean wantsDestination) {
+            this(app, screen, resolver, wantsDestination, SourceControlCatalog.Identity.CURRENT_ITEM);
+        }
+        Definition(String app, String screen, MediaLinks.Resolver resolver, boolean wantsDestination,
+                   SourceControlCatalog.Identity identity) {
+            this.identity = identity;
             this.app = app;
             this.screen = screen;
             this.resolver = resolver;
@@ -35,11 +41,12 @@ final class ControlRequest {
     ControlRequest(Definition source, String expectedKey, int originWindow, long now) {
         this.source = source;
         this.originWindow = originWindow;
-        this.expectedKey = expectedKey;
+        this.expectedKey = source.identity == SourceControlCatalog.Identity.ONE_FRESH_STORY ?
+            "" : expectedKey;
         started = now;
         expires = now + 22000;
         deadline = expires;
-        if (MediaLinks.AMBIGUOUS.equals(expectedKey)) stop("ambiguous_target");
+        if (MediaLinks.AMBIGUOUS.equals(this.expectedKey)) stop("ambiguous_target");
     }
 
     Step step() { return step; }
@@ -49,12 +56,17 @@ final class ControlRequest {
     int acceptedJob() { return acceptedJob; }
     String payloadKey() { return payloadKey; }
     boolean active() { return step != Step.ACCEPTED && step != Step.STOPPED; }
+    /** Only Instagram checks Home/Reel movement up to the instant Copy is dispatched. */
+    boolean needsLiveInstagramSelection() {
+        return SourceControlCatalog.INSTAGRAM.equals(source.app) && active() && step != Step.SUBMIT &&
+            !(dispatched && (step == Step.COPY || step == Step.RECEIVE));
+    }
     boolean isCurrent(int token) { return active() && generation == token; }
 
     boolean allowsWindow(String pkg, boolean chooser, boolean downloader, boolean preview) {
         if (!active()) return false;
         if (source.app.equals(pkg)) return true;
-        if (preview) return step == Step.COPY || step == Step.CONFIRM || step == Step.SUBMIT;
+        if (preview) return step == Step.COPY || step == Step.SUBMIT;
         if (downloader) return step == Step.RECEIVE || step == Step.SUBMIT || step == Step.COPY;
         return chooser && (step == Step.SHARE || step == Step.VIA ||
             step == Step.RECEIVE || step == Step.COPY);
@@ -64,7 +76,7 @@ final class ControlRequest {
      * callback cannot dispatch that step a second time. */
     boolean arm(Step next, long now, long budget, long wallMillis) {
         if (!active() || now > deadline || budget <= 0 || !permitted(next) ||
-            step != Step.SELECT && step != Step.CONFIRM && !dispatched) return false;
+            step != Step.SELECT && !dispatched) return false;
         step = next;
         generation++;
         dispatched = false;
@@ -80,8 +92,6 @@ final class ControlRequest {
             case MORE: return next == Step.SHARE || next == Step.COPY;
             case SHARE: return next == Step.VIA || next == Step.COPY || next == Step.RECEIVE;
             case VIA: return next == Step.RECEIVE || next == Step.COPY;
-            case COPY: return next == Step.CONFIRM;
-            case CONFIRM: return next == Step.SHARE;
             default: return false;
         }
     }
@@ -114,12 +124,32 @@ final class ControlRequest {
         if (step != Step.COPY && step != Step.RECEIVE || !dispatched) return false;
         if (now > deadline) return stop("timeout");
         if (step == Step.COPY && !fresh(timestamp)) return false;
+        return acceptLink(link, now);
+    }
+
+    /** A visible attachment is already identified before the tap. It must
+     * match the fresh selection exactly. Opaque links still require Share. */
+    boolean submitAttachment(String link, int window, long now) {
+        if (step != Step.SELECT || dispatched) return false;
+        if (now < started || now > deadline) return stop("timeout");
+        PublicLink post = PublicLink.parse(link);
+        if (window != originWindow || source.identity != SourceControlCatalog.Identity.CURRENT_ITEM ||
+            post == null || post.unresolved || !post.source.packageName.equals(source.app) ||
+            source.resolver != post.source.resolver || !post.permitsMedia(link) ||
+            !post.url.equals(link) || expectedKey.isEmpty() || !post.key().equals(expectedKey))
+            return stop("media_changed");
+        return acceptLink(link, now);
+    }
+
+    private boolean acceptLink(String link, long now) {
         MediaLinks.Resolver actual = MediaLinks.resolver(link);
-        if (actual == null) return stop("resolver_required");
+        if (actual == null) {
+            String observed = MediaLinks.observedKey(link);
+            return stop(MediaLinks.agrees(expectedKey, observed) ? "resolver_required" : "media_changed");
+        }
         if (source.resolver != null && source.resolver != actual) return stop("unsupported_url");
         String key = MediaLinks.key(link);
-        if (key.isEmpty() || !expectedKey.isEmpty() && !expectedKey.equals(key))
-            return stop("media_changed");
+        if (!MediaLinks.agrees(expectedKey, key)) return stop("media_changed");
         payloadKey = key;
         step = Step.SUBMIT;
         generation++;

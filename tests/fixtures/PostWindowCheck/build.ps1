@@ -23,6 +23,17 @@ foreach ($name in 'build.ps1','libs') {
 $source = Join-Path $project 'src/com/codex/mediadownloader'
 foreach ($file in Get-ChildItem -LiteralPath $source -Filter '*.java') {
     $code = Get-Content -LiteralPath $file.FullName -Raw -Encoding utf8
+    # Only the offline test APK can use the in-memory transport. It has no INTERNET permission.
+    if ($file.Name -eq 'NetworkRouteStore.java') {
+        $needle = 'static HttpURLConnection open(URL url) throws Exception {'
+        if (!$code.Contains($needle)) { throw 'Test HTTP hook missing' }
+        $code = $code.Replace($needle, $needle + ' if (FacebookProbe.active()) return FacebookProbe.open(url);')
+    }
+    if ($file.Name -eq 'NetworkWait.java') {
+        $needle = 'static boolean awaitIfOffline(Context context, Runnable onWaiting) throws InterruptedIOException {'
+        if (!$code.Contains($needle)) { throw 'Test network hook missing' }
+        $code = $code.Replace($needle, $needle + ' if (FacebookProbe.active()) return false;')
+    }
     if ($file.Name -in 'SourceControlCatalog.java','GenericShareDetector.java') {
         $code = $code.Replace('com.xingin.xhs','com.codex.postcheck')
     }

@@ -13,11 +13,15 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
+import java.net.SocketTimeoutException;
 
 /** Transfers ordered album items while retaining successful files on partial failure. */
 final class AlbumTransfer {
@@ -62,10 +66,10 @@ final class AlbumTransfer {
             AlbumItemIdentity.validate(item, record.index, record.kind, record.sourceId);
         }
         entry.mediaType = "album";
-        entry.fileName = result.hasAlbumVideos() ? result.albumItems.size() + " items • post " + result.videoId :
-            result.photos.size() + " photos • post " + result.videoId;
+        entry.fileName = DownloadFileNames.albumLabel(result.albumItems.size(), result.hasAlbumVideos(), result.videoId);
         entry.totalBytes = -1;
         progress.changed(entry, 0, result.albumItems.size(), false);
+        Set<String> timedOut = new HashSet<>();
         for (StreamResolver.AlbumItem item : result.albumItems) {
             DownloadStore.Entry.Photo photo = entry.photos.get(item.index - 1);
             if (!photo.savedUri.isEmpty()) continue;
@@ -97,7 +101,8 @@ final class AlbumTransfer {
                     File firstFile = new File(context.getCacheDir(), "photo-" + entry.id + "-" + item.index + "-a");
                     File secondFile = new File(context.getCacheDir(), "photo-" + entry.id + "-" + item.index + "-b");
                     try {
-                        Selection selection = selectBest(context, result, entry, candidate, progress, firstFile, secondFile);
+                        Selection selection = selectBest(context, result, entry, candidate, progress, firstFile, secondFile,
+                            timedOut);
                         PhotoFile image = selection.image;
                         File selected = selection.file;
                         if (!SharedImageAccess.PLATFORM.equals(result.platform) &&
@@ -112,8 +117,11 @@ final class AlbumTransfer {
                         photo.mime = image.mime;
                         photo.width = image.width;
                         photo.height = image.height;
-                        photo.sourceWidth = candidate.width;
-                        photo.sourceHeight = candidate.height;
+                        // Some original-image records list only the URL. Use the decoded dimensions.
+                        boolean original = "youtube".equals(result.platform) || PublicSource.platform(result.platform) != null &&
+                            (candidate.width <= 0 || candidate.height <= 0);
+                        photo.sourceWidth = original ? image.width : candidate.width;
+                        photo.sourceHeight = original ? image.height : candidate.height;
                         photo.bytes = selected.length();
                         photo.thumbnailPath = DownloadThumbnail.fromAlbumPhoto(context, entry.id, item.index, selected);
                         entry.downloadedBytes = savedBytes(entry);
@@ -143,17 +151,35 @@ final class AlbumTransfer {
 
     static Selection selectBest(Context context, StreamResolver.Result result, DownloadStore.Entry entry,
                                 StreamResolver.PhotoCandidate candidate, Progress progress,
-                                File firstFile, File secondFile) throws Exception {
+                                File firstFile, File secondFile, Set<String> timedOut) throws Exception {
         if (SharedImageAccess.PLATFORM.equals(result.platform))
             return SharedImageAccess.read(context, entry, firstFile, progress);
         PhotoStreamProbe.Plan plan = PhotoStreamProbe.plan(candidate, result.platform,
-            result.pageUrl, result.cookies);
+            result.pageUrl, result.cookies, NetworkRouteStore::open, timedOut);
+        try {
+            return selectRendition(context, result, entry, candidate, progress, firstFile, secondFile, timedOut, plan);
+        } catch (Exception failure) {
+            if (plan.remaining == null || failure instanceof InterruptedException ||
+                Thread.currentThread().isInterrupted()) throw failure;
+            DiagnosticsStore.trace(context, "album.original_unavailable", "job=" + entry.id +
+                " index=" + candidate.index + " reason=" + failure.getClass().getSimpleName());
+            PhotoStreamProbe.Plan remaining = PhotoStreamProbe.plan(plan.remaining, result.platform,
+                result.pageUrl, result.cookies, NetworkRouteStore::open, timedOut);
+            return selectRendition(context, result, entry, candidate, progress, firstFile, secondFile, timedOut, remaining);
+        }
+    }
+
+    private static Selection selectRendition(Context context, StreamResolver.Result result, DownloadStore.Entry entry,
+                                StreamResolver.PhotoCandidate candidate, Progress progress, File firstFile,
+                                File secondFile, Set<String> timedOut, PhotoStreamProbe.Plan plan) throws Exception {
         DiagnosticsStore.trace(context, "album.preflight", "job=" + entry.id +
             " index=" + candidate.index + " options=" + plan.choices.size() +
             " rangeRequests=" + plan.requests + " rangeBytes=" + plan.probeBytes);
         Log.i("MediaDownloader", "Photo preflight item=" + candidate.index +
             " options=" + plan.choices.size() + " rangeRequests=" + plan.requests +
             " rangeBytes=" + plan.probeBytes);
+        if (plan.choices.isEmpty() && !timedOut.isEmpty())
+            throw new SocketTimeoutException("The public image hosts did not respond. Retry the album later.");
         PhotoFile best = null;
         File selected = null;
         Exception lastError = null;
@@ -166,7 +192,12 @@ final class AlbumTransfer {
             try {
                 PhotoFile option = fetch(context, result, entry, candidate, url, optionFile,
                     progress, choice.visitorCookies);
-                if (("instagram".equals(result.platform) || "rednote".equals(result.platform)) &&
+                if ("bluesky".equals(result.platform)) BlueskyBlob.verify(url, optionFile);
+                if ("reddit".equals(result.platform) && (result.videoId.startsWith("comment_") ||
+                    candidate.width > 0 && candidate.height == 0) &&
+                    !RedditComment.fullSize(candidate, option.width, option.height))
+                    throw new IOException("Reddit returned a smaller copy of the selected picture");
+                if (PhotoQuality.requiresListedSize(result.platform) &&
                     !PhotoQuality.matchesAspect(option.width, option.height, candidate.width, candidate.height))
                     throw new Exception("Photo rendition has a different crop from the source listing");
                 if (best == null || PhotoQuality.better(option.width, option.height, optionFile.length(),
@@ -180,6 +211,8 @@ final class AlbumTransfer {
                     !plan.knownBetterAfter(index, best.width, best.height, selected.length())) break;
             } catch (Exception error) {
                 lastError = error;
+                if (error instanceof SocketTimeoutException && PublicSource.platform(result.platform) != null &&
+                    optionFile.length() == 0) timedOut.add(PhotoStreamProbe.mediaHost(url));
                 Log.w("MediaDownloader", "Photo candidate host=" + new URL(url).getHost() +
                     " failed: " + error.getMessage());
                 if ("tiktok".equals(result.platform) && MediaRequestCookies.retryWithVisitorCookies(error)) {
@@ -206,7 +239,7 @@ final class AlbumTransfer {
             }
         }
         if (best == null) throw new Exception(lastError == null ? "No image URL worked" : lastError.getMessage());
-        if (("instagram".equals(result.platform) || "rednote".equals(result.platform)) && listedPixels > 0 &&
+        if (PhotoQuality.requiresListedSize(result.platform) && listedPixels > 0 &&
             (long) best.width * best.height < listedPixels) {
             selected.delete();
             throw new Exception("The public page exposed only a photo below its listed resolution");
@@ -288,7 +321,8 @@ final class AlbumTransfer {
         try {
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(30000);
-            connection.setInstanceFollowRedirects(true);
+            connection.setInstanceFollowRedirects(!"youtube".equals(result.platform) &&
+                PublicSource.platform(result.platform) == null);
             connection.setRequestProperty("User-Agent", StreamResolver.USER_AGENT);
             // RedNote's public original-image CDN rejects a post Referer even though
             // the same file is available anonymously without one.
@@ -305,6 +339,7 @@ final class AlbumTransfer {
                 " host=" + connection.getURL().getHost() +
                 " mode=" + (visitorCookies ? "visitor" : "public") +
                 " listed=" + candidate.width + "x" + candidate.height);
+            connection = PublicMediaRedirects.open(connection, result.pageUrl, NetworkRouteStore::open);
             int status = connection.getResponseCode();
             DiagnosticsStore.trace(context, "album.response", "job=" + entry.id + " index=" + candidate.index +
                 " host=" + connection.getURL().getHost() + " http=" + status +
@@ -370,6 +405,10 @@ final class AlbumTransfer {
                 mime = "image/jpeg"; extension = "jpg";
             } else if ((head[0] & 255) == 0x89 && head[1] == 'P' && head[2] == 'N' && head[3] == 'G') {
                 mime = "image/png"; extension = "png";
+            } else if (head[0] == 'G' && head[1] == 'I' && head[2] == 'F' && head[3] == '8' &&
+                       (head[4] == '7' || head[4] == '9') && head[5] == 'a') {
+                // Keep all frames. Android's EXIF writer cannot update GIF metadata.
+                mime = "image/gif"; extension = "gif";
             } else if (head[0] == 'R' && head[1] == 'I' && head[2] == 'F' && head[3] == 'F' &&
                        head[8] == 'W' && head[9] == 'E' && head[10] == 'B' && head[11] == 'P') {
                 mime = "image/webp"; extension = "webp";

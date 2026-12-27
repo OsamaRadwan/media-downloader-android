@@ -22,6 +22,35 @@ def ms(event, field):
     return round(int(event[field]) / (1000 if field.endswith('Us') else 1), 3) if field in event else None
 
 
+def verify_narrow_share(log, label):
+    """Separate the Share selector from the independent picture-owner check."""
+    rechecks = 0
+    for step in events(log, 'Target'):
+        if (step['role'] != 'SHARE' or step['method'] not in ('STATIC', 'ANCHORED')
+                or step['result'] != 'dispatched'):
+            continue
+        # LiveControl.narrow must use the learned selector and skip discover().
+        assert step['discovery'] == 'false' and int(step['probes']) >= 1, label
+        assert int(step['inspected']) >= 1 and int(step['validationUs']) > 0, label
+        if step['walks'] == '0':
+            assert step['visited'] == '0', label
+            continue
+        # In Prism's compact feed the first photo can fall below the 1/7
+        # threshold while its row is still large enough for a second owner.
+        # RegisteredPost.items must then check for differently named pictures
+        # both at selection (Registry) and on the refreshed root (dispatch).
+        alternate = re.fullmatch(r'feed-(\d{3})', label)
+        named = re.fullmatch(r'item-\d+-feed\+scrolled', label)
+        assert named or (alternate and int(alternate[1]) % 2 == 1), label
+        registry, = events(log, 'Registry')
+        assert step['method'] == 'ANCHORED' and step['screen'] == 'FEED', label
+        assert registry['mediaDiscovery'] == 'true' and registry['indexedMedia'] == '2', label
+        assert 0 < int(registry['mediaVisits']) <= int(step['visited']) <= 20, label
+        assert step['walks'] == '1' and step['fallback'] == 'false', label
+        rechecks += 1
+    return rechecks
+
+
 def record(path):
     log = path.read_text(encoding='utf8')
     def first(msg):
@@ -36,29 +65,43 @@ def record(path):
     def spent(group, field='localUs'):
         samples = [int(t[field]) for t in group if field in t]
         return round(sum(samples) / 1000, 3) if samples else None
+    # A registered source can switch between Share and More on a miss.
+    # Both calls measure from the same start time inside registeredControl.
+    # Keep both attempts in controls(), but count that interval once in totals.
+    registry = first('Registry')
+    measured = list(targets)
+    if (registry and len(targets) >= 2 and targets[0].get('result') == 'missing_control'
+            and {targets[0].get('role'), targets[1].get('role')} == {'SHARE', 'MORE'}
+            and int(targets[1].get('localUs', 0)) >= int(targets[0].get('localUs', 0))):
+        measured = targets[1:]
     sources = [x for x in targets if x.get('role') in ['SHARE', 'MORE']]
+    measuredSources = [x for x in measured if x.get('role') in ['SHARE', 'MORE']]
     copies = [x for x in targets if x.get('role') == 'COPY']
     source, copy = attempt(sources), attempt(copies)
     total = first('Capture')
-    registry = first('Registry')
     row = dict(case=path.stem, screen=total.get('screen'), result=total.get('result', 'no_result'),
                cold=source.get('cold', 'unknown'), attempted=source.get('attempted'),
                method=source.get('method', 'NONE'), probes=source.get('probes'),
                discovery=source.get('discovery'), mediaDiscovery=registry.get('mediaDiscovery'),
-               mediaVisits=registry.get('mediaVisits'), profileReads=registry.get('reads'),
+               mediaVisits=registry.get('mediaVisits'), indexedMedia=registry.get('indexedMedia'),
+               markerNodes=registry.get('markerNodes'), markerQueries=registry.get('markerQueries'),
+               profileReads=registry.get('reads'), revision=total.get('revision'),
+               menuLookups=total.get('menuLookups'), menuVisits=total.get('menuVisits'),
+               destinationRechecks=total.get('destinationRechecks'),
+               menuControls=total.get('menuControls'), menuDetection=ms(total, 'menuUs'),
                fallback=source.get('fallback'), reason=source.get('reason'),
                feedback=ms(first('Feedback'), 'frameUs'), profile=ms(registry, 'profileUs'),
                select=ms(registry, 'selectUs'), layout=ms(source, 'frameUs'),
                calibration=ms(source, 'calibrationUs'), lookup=ms(source, 'lookupUs'),
                validation=ms(source, 'validationUs'), local=ms(source, 'localUs'),
-               sourceAttempts=len(sources), sourceCostAll=spent(sources),
+               sourceAttempts=len(sources), sourceCostAll=spent(measuredSources),
                firstCold=sources[0].get('cold') if sources else None,
                sourceActionsAll=spent(sources, 'actionUs'),
                dispatchAll=spent(targets, 'actionUs'),
                transitions=len(transitions),
                transitionWaitAll=sum(int(t['waitMs']) for t in transitions if 'waitMs' in t)
                if transitions else None,
-               controlCostAll=spent(targets), validationAll=spent(targets, 'validationUs'),
+               controlCostAll=spent(measured), validationAll=spent(targets, 'validationUs'),
                copyCostAll=spent(copies), dispatch=ms(source, 'actionUs'),
                menu=ms(first('Transition'), 'waitMs'),
                copyLocal=ms(copy, 'localUs'), copyDispatch=ms(copy, 'actionUs'),
@@ -76,7 +119,7 @@ def controls(path):
     for index, target in enumerate(events(log, 'Target')):
         row = {'case': path.stem, 'step': index, 'outcome': result}
         for key in ('screen', 'role', 'cold', 'attempted', 'method', 'probes', 'inspected',
-                    'discovery', 'fallback', 'reason', 'result', 'variant'):
+                    'discovery', 'fallback', 'reason', 'result', 'variant', 'walks', 'visited', 'controls'):
             row[key] = target.get(key)
         for key in ('frame', 'calibration', 'lookup', 'validation', 'local', 'action'):
             row[key] = ms(target, key + 'Us')

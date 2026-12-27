@@ -44,6 +44,9 @@ final class ProfileDocuments {
             case ApplicationProfile.UNSUPPORTED: case "Unsupported engine capability":
             case "Invalid workflow transition":
                 return "Unsupported workflow. This profile needs a different sharing operation.";
+            case ProfileSchema.INCOMPLETE: case ProfileSchema.CONFLICT:
+            case "Invalid workflow ID": case "Invalid application identity": case "Invalid version range":
+            case "Invalid selector": case "Too many workflows": return text + ".";
             case "Application ownership conflict":
                 return "This profile conflicts with a built-in app.";
             case "This revision is already installed or under test":

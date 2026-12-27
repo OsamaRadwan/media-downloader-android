@@ -53,7 +53,7 @@ final class DiagnosticsFormat {
         return result.length() > 2048 ? result.substring(0, 2048) + "…" : result.toString();
     }
 
-    /** Only supported public post paths; query and fragment are never exported. */
+    /** Only public identities. Some photo and watch URLs require an ID in the query. */
     static String publicPostUrl(String value) {
         try {
             URI uri = new URI(value);
@@ -62,6 +62,12 @@ final class DiagnosticsFormat {
             if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null || uri.getPort() != -1 || path == null)
                 return "unavailable";
             String domain = host.toLowerCase(java.util.Locale.ROOT);
+            PublicLink publicPost = PublicLink.parse(uri);
+            if (publicPost != null) return publicPost.unresolved ? "unavailable" : publicPost.url;
+            if (FacebookLinks.host(domain) || YouTubeLinks.host(domain)) {
+                String clean = YouTubeLinks.host(domain) ? YouTubeLinks.clean(value) : FacebookLinks.clean(value);
+                return clean.isEmpty() ? "unavailable" : clean;
+            }
             boolean tiktok = (domain.equals("tiktok.com") || domain.endsWith(".tiktok.com")) &&
                 path.matches("/[A-Za-z0-9@._/-]{1,220}");
             boolean instagram = (domain.equals("instagram.com") || domain.equals("www.instagram.com")) &&

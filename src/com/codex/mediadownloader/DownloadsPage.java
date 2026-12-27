@@ -1,6 +1,7 @@
 package com.codex.mediadownloader;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -163,7 +164,7 @@ final class DownloadsPage {
         topPreviousPage.setOnClickListener(v -> changePage(pageIndex - 1));
         topNextPage.setOnClickListener(v -> changePage(pageIndex + 1));
         topPaging.setVisibility(View.GONE);
-        empty = text(page, "No downloads yet. Open a TikTok or Instagram post and tap the floating arrow.", 15, MUTED, false, 24);
+        empty = text(page, "No downloads yet. Open a supported post and tap the floating arrow.", 15, MUTED, false, 24);
         list.addHeaderView(page, null, false);
         LinearLayout footer = new LinearLayout(activity);
         footer.setOrientation(LinearLayout.VERTICAL);
@@ -306,7 +307,7 @@ final class DownloadsPage {
             Toast.makeText(activity, "Clipboard has no text", Toast.LENGTH_SHORT).show();
             return;
         }
-        search.setText(value);
+        search.setText(DownloadHistoryQuery.searchInput(value.toString()));
         search.setSelection(search.length());
     }
 
@@ -356,6 +357,8 @@ final class DownloadsPage {
         final TextView tiktokLink;
         final LinearLayout albumPhotos;
         final ProgressBar progress;
+        final LinearLayout videoActions;
+        final Button again;
         final Button open;
         final Button retryButton;
         final Button findFileButton;
@@ -404,19 +407,35 @@ final class DownloadsPage {
             root.addView(progress, progressParams);
             size = text(root, "", 14, TEXT, false, 10);
             speed = text(root, "", 14, MUTED, false, 4);
+            videoActions = new LinearLayout(activity);
+            videoActions.setGravity(Gravity.END);
+            videoActions.setPadding(0, dp(8), 0, 0);
+            root.addView(videoActions, new LinearLayout.LayoutParams(-1, -2));
+            again = new Button(activity);
+            again.setText("Download again");
+            again.setAllCaps(false);
+            again.setTextSize(14);
+            again.setTextColor(ACCENT);
+            again.setMinWidth(0);
+            again.setMinHeight(dp(40));
+            again.setPadding(dp(12), 0, dp(12), 0);
+            again.setBackgroundTintList(android.content.res.ColorStateList.valueOf(AppPalette.BORDER));
+            videoActions.addView(again, new LinearLayout.LayoutParams(-2, -2));
             open = new Button(activity);
             open.setText("Open video");
             open.setAllCaps(false);
             open.setTextSize(14);
             open.setTextColor(PAGE);
             open.setMinWidth(0);
-            open.setMinHeight(0);
             open.setPadding(dp(12), 0, dp(12), 0);
             open.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ACCENT));
-            LinearLayout.LayoutParams openParams = new LinearLayout.LayoutParams(-2, dp(40));
-            openParams.gravity = Gravity.END;
-            openParams.topMargin = dp(8);
-            root.addView(open, openParams);
+            open.setMinHeight(dp(40));
+            videoActions.addView(open, new LinearLayout.LayoutParams(-2, -2));
+            videoActions.addOnLayoutChangeListener((view, left, y, right, bottom, a, b, c, d) -> {
+                float needed = again.getPaint().measureText("Download again") +
+                    open.getPaint().measureText("Open video") + dp(56);
+                videoActions.setOrientation(needed > right - left ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+            });
             retryButton = new Button(activity);
             retryButton.setText("Retry download");
             retryButton.setAllCaps(false);
@@ -475,6 +494,7 @@ final class DownloadsPage {
                 shownAvailabilityFingerprint = 0;
                 shownPhotoFingerprint = 0;
                 shownThumbnail = "";
+                thumbnail.setTag(null);
                 displayedEntry = null;
                 albumPhotos.removeAllViews();
                 albumPhotosBuilt = false;
@@ -489,15 +509,15 @@ final class DownloadsPage {
         }
 
         void update(DownloadItem entry) {
-            displayedEntry = entry;
             int availabilityFingerprint = 31 * (entry.savedFilePresent ? 1 : 0) +
                 (entry.thumbnailPath == null ? 0 : entry.thumbnailPath.hashCode());
             for (DownloadItem.PhotoItem photo : entry.photos)
                 availabilityFingerprint = 31 * availabilityFingerprint +
                     31 * (photo.filePresent ? 1 : 0) +
                     (photo.thumbnailPath == null ? 0 : photo.thumbnailPath.hashCode());
-            if (shownUpdatedAt == entry.updatedAt &&
+            if (shownUpdatedAt == entry.updatedAt && VideoRefresh.sameDisplay(displayedEntry, entry) &&
                 shownAvailabilityFingerprint == availabilityFingerprint && !entry.isActive()) return;
+            displayedEntry = entry;
             shownUpdatedAt = entry.updatedAt;
             shownAvailabilityFingerprint = availabilityFingerprint;
             boolean album = "album".equals(entry.mediaType);
@@ -507,17 +527,26 @@ final class DownloadsPage {
             final boolean mixedAlbum = hasAlbumVideo;
             boolean story = entry.story;
             title.setText(entry.profileName.isEmpty() ?
-                (entry.videoId.isEmpty() ? story ? "Story download" : "Download" :
+                (entry.videoId.isEmpty() ? story ? "Story download" : album ? "Album download" : "Download" :
                     (story ? "Story " : album ? "Album " : "Video ") + entry.videoId) :
                 "@" + entry.profileName + (story ? album ? " • photo Story" : " • video Story" :
                     album ? hasAlbumVideo ? " • media album" : entry.photos.isEmpty() ? " • album" :
                         entry.photos.size() == 1 ? " • photo" : " • photo album" : ""));
-            file.setText(entry.fileName.isEmpty() ? story ? "Reading Story details…" : "Reading post details…" : entry.fileName);
+            String pendingLabel = story ? "Reading Story details…" : "Reading post details…";
+            // Preserve earlier records and display the current single-photo label.
+            String fileLabel = album && !mixedAlbum && entry.photos.size() == 1 &&
+                entry.fileName.equals("1 photos • post " + entry.videoId) ?
+                DownloadFileNames.albumLabel(1, false, entry.videoId) : entry.fileName;
+            file.setText(!fileLabel.isEmpty() ? fileLabel : entry.isActive() ?
+                pendingLabel : entry.sourceName() + (story ? " Story" : album ? " album" : " post"));
             int availablePhotos = 0;
             for (DownloadItem.PhotoItem photo : entry.photos) if (photo.filePresent) availablePhotos++;
             boolean missingMedia = entry.missingFile();
+            boolean refreshed = VideoRefresh.updated(entry);
+            boolean savedVideo = !album && "complete".equals(entry.state) && !missingMedia;
             state.setText(missingMedia ? album ? mixedAlbum ? "Album items missing or changed" :
                 "Photos missing or changed" : "Video missing or changed" :
+                savedVideo && VideoRefresh.kept(entry.stage) ? "Saved video kept" :
                 entry.stage.isEmpty() ? entry.state : entry.stage);
             state.setTextColor(missingMedia || "failed".equals(entry.state) ||
                 "partial".equals(entry.state) ? ERROR : ACCENT);
@@ -538,23 +567,25 @@ final class DownloadsPage {
                 progress.setVisibility(View.GONE);
             }
             String amount;
-            if (album && entry.photos.isEmpty()) amount = "No album items saved";
+            if (savedVideo && entry.downloadedBytes > 0) {
+                amount = VideoRefresh.file(entry.width, entry.height, codec(entry.videoMime), entry.downloadedBytes);
+            } else if (album && entry.photos.isEmpty()) amount = "No album items saved";
             else if (album) amount = (entry.photos.size() == 1 && availablePhotos == 1 ?
                 "1 " + (mixedAlbum ? "item" : "photo") + " on phone" :
                 availablePhotos + " of " + entry.photos.size() +
                     (mixedAlbum ? " items" : " photos") + " on phone") +
-                " • " + bytes(entry.downloadedBytes);
+                " • " + DownloadSize.format(entry.downloadedBytes);
             else {
-                amount = missingMedia ? "Previously downloaded: " + bytes(entry.downloadedBytes) :
-                    "Downloaded: " + bytes(entry.downloadedBytes) + " / " +
-                    (entry.totalBytes > 0 ? bytes(entry.totalBytes) : "size unknown");
+                amount = missingMedia ? "Previously downloaded: " + DownloadSize.format(entry.downloadedBytes) :
+                    "Downloaded: " + DownloadSize.format(entry.downloadedBytes) + " / " +
+                    (entry.totalBytes > 0 ? DownloadSize.format(entry.totalBytes) : "size unknown");
                 if (!missingMedia && entry.totalBytes > 0)
                     amount += " (" + Math.min(100, entry.downloadedBytes * 100 / entry.totalBytes) + "%)";
             }
             size.setText(amount);
             if ("downloading".equals(entry.state)) {
                 long currentSpeed = System.currentTimeMillis() - entry.updatedAt < 3000 ? entry.speedBytesPerSecond : 0;
-                String speedLabel = "Speed: " + bytes(currentSpeed) + "/s";
+                String speedLabel = "Speed: " + DownloadSize.format(currentSpeed) + "/s";
                 if (entry.totalBytes > 0 && currentSpeed > 0 && entry.downloadedBytes < entry.totalBytes) {
                     long remaining = (entry.totalBytes - entry.downloadedBytes) / currentSpeed;
                     speedLabel += "  •  About " + duration(remaining) + " left";
@@ -565,25 +596,47 @@ final class DownloadsPage {
                 speed.setVisibility(View.GONE);
             }
             StringBuilder metadata = new StringBuilder();
-            if (!entry.videoId.isEmpty()) metadata.append(story ? "Story ID: " : album || entry.fromInstagram() || entry.fromRedNote() ? "Post ID: " : "Video ID: ").append(entry.videoId).append('\n');
+            if (refreshed && !missingMedia) {
+                if (savedVideo && entry.finishedAt > 0)
+                    metadata.append("Last saved: ").append(preciseDate(entry.finishedAt)).append('\n');
+                VideoRefresh change = VideoRefresh.comparison(entry);
+                if (change != null) {
+                    metadata.append("Redownload started: ").append(preciseDate(change.startedAt)).append('\n');
+                    if (savedVideo && change.sameDetails(entry)) {
+                        metadata.append("Same resolution, video codec and size as before.\n");
+                    } else {
+                        metadata.append(savedVideo ? "Previous file: " : "Saved file: ")
+                            .append(VideoRefresh.file(change.previousWidth, change.previousHeight,
+                                codec(change.previousMime), change.previousBytes)).append('\n');
+                    }
+                }
+            }
+            if (!entry.videoId.isEmpty()) metadata.append(story ? "Story ID: " : album || entry.fromInstagram() || entry.fromRedNote() || entry.fromFacebook() ? "Post ID: " : "Video ID: ").append(entry.videoId).append('\n');
             if (!entry.accountId.isEmpty()) metadata.append("Account ID: ").append(entry.accountId).append('\n');
             if (entry.publishTimeSeconds > 0) metadata.append("Published: ").append(date(entry.publishTimeSeconds * 1000L)).append('\n');
-            if (entry.width > 0 && entry.height > 0) metadata.append("Resolution: ").append(entry.width).append(" × ").append(entry.height).append('\n');
+            if (entry.width > 0 && entry.height > 0) metadata
+                .append(refreshed && entry.isActive() ? "Incoming resolution: " : "Resolution: ")
+                .append(entry.width).append(" × ").append(entry.height).append('\n');
+            if (savedVideo && entry.downloadedBytes > 0)
+                metadata.append("File size: ").append(String.format(Locale.US, "%,d bytes", entry.downloadedBytes)).append('\n');
             if (entry.durationMs > 0) metadata.append("Duration: ").append(duration(entry.durationMs / 1000L)).append('\n');
             if (!entry.videoMime.isEmpty()) metadata.append("Video: ").append(codec(entry.videoMime)).append('\n');
             if (!entry.audioMime.isEmpty()) metadata.append("Audio: ").append(codec(entry.audioMime)).append('\n');
             if (!entry.postTitle.isEmpty()) metadata.append("Title: ").append(entry.postTitle).append('\n');
             if (!entry.caption.isEmpty()) metadata.append("Caption: ").append(entry.caption).append('\n');
             if (!entry.hashtags.isEmpty()) metadata.append("Hashtags: ").append(entry.hashtags).append('\n');
-            metadata.append("Started: ").append(date(entry.createdAt));
-            if (entry.finishedAt > 0) metadata.append("\nFinished: ").append(date(entry.finishedAt));
-            if ("complete".equals(entry.state) && !missingMedia) metadata.append("\nSaved in: Downloads");
+            if (!refreshed) {
+                metadata.append("Started: ").append(date(entry.createdAt)).append('\n');
+                if (entry.finishedAt > 0) metadata.append("Finished: ").append(date(entry.finishedAt)).append('\n');
+            }
+            if ("complete".equals(entry.state) && !missingMedia) metadata.append("Saved in: Downloads");
+            else if (metadata.length() > 0) metadata.setLength(metadata.length() - 1);
             details.setText(metadata.toString());
             String displayError = missingMedia ? "Saved file name or size differs, or the file is missing" : entry.error;
             error.setVisibility(displayError.isEmpty() ? View.GONE : View.VISIBLE);
             error.setText(displayError.isEmpty() ? "" : missingMedia ? displayError : "Error: " + displayError);
             String postUrl = entry.postUrl();
-            String appName = entry.fromInstagram() ? "Instagram" : entry.fromRedNote() ? "RedNote" : "TikTok";
+            String appName = entry.sourceName();
             tiktokLink.setText("Open in " + appName + " ↗");
             tiktokLink.setContentDescription("Open this post in " + appName);
             tiktokLink.setVisibility(postUrl.isEmpty() ? View.GONE : View.VISIBLE);
@@ -600,7 +653,11 @@ final class DownloadsPage {
             final DownloadItem.PhotoItem availableVideo = firstAlbumVideo;
             boolean canOpen = (!album && "complete".equals(entry.state) && entry.savedFilePresent) ||
                 availableVideo != null;
-            open.setVisibility(canOpen ? View.VISIBLE : View.GONE);
+            videoActions.setVisibility(canOpen ? View.VISIBLE : View.GONE);
+            boolean canReplace = canOpen && DownloadRetry.canReplace(entry.state, entry.mediaType,
+                entry.photos.size(), entry.savedFilePresent, entry.shareUrl, entry.sourceUrl, entry.videoId);
+            again.setVisibility(canReplace ? View.VISIBLE : View.GONE);
+            again.setOnClickListener(canReplace ? v -> confirmReplacement(entry) : null);
             open.setText(availableVideo == null ? "Open video" : "Open video " + availableVideo.index);
             open.setOnClickListener(v -> openVideo(availableVideo == null ? entry.savedUri : availableVideo.savedUri));
             DownloadItem.PhotoItem firstAvailable = null;
@@ -669,7 +726,7 @@ final class DownloadsPage {
                 }
                 String label = ("video".equals(photo.kind) ? "Video " : "Photo ") +
                     photo.index + " / " + entry.photos.size() + " • " +
-                    (photo.filePresent ? bytes(photo.bytes) + " • " + photo.width + " × " + photo.height :
+                    (photo.filePresent ? DownloadSize.format(photo.bytes) + " • " + photo.width + " × " + photo.height :
                         !photo.savedUri.isEmpty() ? "missing or changed on phone" :
                         photo.error.isEmpty() ? "waiting" : "failed: " + photo.error);
                 text(photoRow, label, 13, photo.filePresent || photo.error.isEmpty() && photo.savedUri.isEmpty() ?
@@ -740,19 +797,25 @@ final class DownloadsPage {
             String visibleThumbnail = album ? availablePreview == null ? "" :
                 !availablePreview.thumbnailPath.isEmpty() ? availablePreview.thumbnailPath :
                     availablePreview.index == 1 ? entry.thumbnailPath : "" : entry.thumbnailPath;
-            if (!visibleThumbnail.equals(shownThumbnail)) {
-                shownThumbnail = visibleThumbnail;
+            String previewKey = VideoRefresh.previewKey(visibleThumbnail, entry);
+            if (!previewKey.equals(shownThumbnail)) {
+                shownThumbnail = previewKey;
+                thumbnail.setTag(null);
                 thumbnail.setImageResource(android.R.drawable.ic_menu_gallery);
                 thumbnail.setColorFilter(MUTED);
                 if (!visibleThumbnail.isEmpty())
-                    loadThumbnail(visibleThumbnail, thumbnail, dp(82));
+                    loadThumbnail(visibleThumbnail, thumbnail, dp(82), previewKey);
             }
         }
     }
 
     private void loadThumbnail(String path, ImageView image, int targetPixels) {
-        image.setTag(path);
-        String cacheKey = targetPixels + ":" + path;
+        loadThumbnail(path, image, targetPixels, path);
+    }
+
+    private void loadThumbnail(String path, ImageView image, int targetPixels, String version) {
+        String cacheKey = targetPixels + ":" + version;
+        image.setTag(cacheKey);
         Bitmap cached = imageCache.get(cacheKey);
         if (cached != null) {
             image.clearColorFilter();
@@ -763,7 +826,7 @@ final class DownloadsPage {
             Bitmap bitmap = decodeThumbnail(path, targetPixels);
             if (bitmap != null) imageCache.put(cacheKey, bitmap);
             activity.runOnUiThread(() -> {
-                if (bitmap == null || activity.isDestroyed() || !path.equals(image.getTag())) return;
+                if (bitmap == null || activity.isDestroyed() || !cacheKey.equals(image.getTag())) return;
                 image.clearColorFilter();
                 image.setImageBitmap(bitmap);
             });
@@ -782,6 +845,23 @@ final class DownloadsPage {
             bounds.outHeight / (options.inSampleSize * 2) >= targetPixels)
             options.inSampleSize *= 2;
         return BitmapFactory.decodeFile(path, options);
+    }
+
+    private void confirmReplacement(DownloadItem video) {
+        new AlertDialog.Builder(activity)
+            .setTitle("Replace saved video?")
+            .setMessage("The new download will replace this file after verification. If it fails, your original stays saved.\n\n" +
+                video.fileName)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Download again", (dialog, which) -> {
+                Intent intent = new Intent(activity, DownloadService.class)
+                    .putExtra("retryJobId", video.id)
+                    .putExtra(VideoReplacement.EXPECTED_UPDATE, video.updatedAt);
+                try { activity.startForegroundService(intent); }
+                catch (RuntimeException failure) {
+                    Toast.makeText(activity, "Could not download again", Toast.LENGTH_LONG).show();
+                }
+            }).show();
     }
 
     private void openVideo(String savedUri) {
@@ -813,9 +893,27 @@ final class DownloadsPage {
         Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(url))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
-            String packageName = "Instagram".equals(appName) ? "com.instagram.android" :
-                "RedNote".equals(appName) ? "com.xingin.xhs" : "com.zhiliaoapp.musically";
-            activity.startActivity(new Intent(open).setPackage(packageName));
+            PublicLink post = PublicLink.parse(url);
+            String packageName = post != null ? post.source.packageName :
+                "YouTube".equals(appName) ? SourceControlCatalog.YOUTUBE :
+                "Facebook".equals(appName) ? SourceControlCatalog.FACEBOOK :
+                "Instagram".equals(appName) ? SourceControlCatalog.INSTAGRAM :
+                "RedNote".equals(appName) ? SourceControlCatalog.REDNOTE : SourceControlCatalog.TIKTOK;
+            Intent target = new Intent(open).setPackage(packageName);
+            if (SourceControlCatalog.FACEBOOK.equals(packageName)) {
+                // A Facebook installation can expose two handlers for the same
+                // link. Prefer its public URI router only when Android lists it.
+                for (android.content.pm.ResolveInfo info : activity.getPackageManager()
+                        .queryIntentActivities(target, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)) {
+                    android.content.pm.ActivityInfo handler = info.activityInfo;
+                    if (handler != null && handler.exported && packageName.equals(handler.packageName) &&
+                        (packageName + ".IntentUriHandler").equals(handler.name) && handler.permission == null) {
+                        target.setClassName(packageName, handler.name);
+                        break;
+                    }
+                }
+            }
+            activity.startActivity(target);
         } catch (ActivityNotFoundException missingApp) {
             try { activity.startActivity(open); }
             catch (ActivityNotFoundException missingHandler) {
@@ -846,13 +944,6 @@ final class DownloadsPage {
         return background;
     }
 
-    private static String bytes(long value) {
-        if (value < 1024) return value + " B";
-        if (value < 1024 * 1024) return String.format(Locale.US, "%.1f KB", value / 1024.0);
-        if (value < 1024L * 1024 * 1024) return String.format(Locale.US, "%.1f MB", value / (1024.0 * 1024));
-        return String.format(Locale.US, "%.2f GB", value / (1024.0 * 1024 * 1024));
-    }
-
     private static String duration(long seconds) {
         long hours = seconds / 3600;
         long minutes = (seconds % 3600) / 60;
@@ -865,9 +956,15 @@ final class DownloadsPage {
         return new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(new Date(millis));
     }
 
+    private static String preciseDate(long millis) {
+        return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date(millis));
+    }
+
     private static String codec(String mime) {
         if ("video/avc".equals(mime)) return "H.264";
         if ("video/hevc".equals(mime)) return "H.265";
+        if ("video/av01".equals(mime)) return "AV1";
+        if ("video/x-vnd.on2.vp9".equals(mime)) return "VP9";
         if ("audio/mp4a-latm".equals(mime)) return "AAC";
         return mime;
     }

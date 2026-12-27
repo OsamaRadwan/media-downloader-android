@@ -49,6 +49,10 @@ public final class InstagramDashManifestTest {
         check(found.get(0).audioUrl.equals("https://cdn.test/a96.m4a") &&
             found.get(1).videoUrl.equals("https://cdn.test/low.mp4?a=1&b=2"),
             "both video options are paired with the best listed audio");
+        String reversed = xml.replace("64000", "128000");
+        InstagramDashManifest.Rendition best = InstagramDashManifest.parse(reversed).get(0);
+        check(best.bitrate == 1200000 && best.audioUrl.equals("https://cdn.test/a64.m4a"),
+            "Video bandwidth and the highest audio bandwidth survive reordering");
         String namespaced = xml.replace("<MPD>",
             "<MPD xmlns='urn:mpeg:dash:schema:mpd:2011'>");
         List<InstagramDashManifest.Rendition> namespacedFound = InstagramDashManifest.parse(namespaced);

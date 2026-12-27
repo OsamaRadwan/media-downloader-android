@@ -20,6 +20,7 @@ final class ControlWindow {
     final String app;
     private final List<AccessibilityWindowInfo> windows;
     private final Rect button = new Rect();
+    final boolean keyboard;
 
     ControlWindow(AccessibilityService service, View overlay, AccessibilityNodeInfo root,
                   boolean fixed, boolean anchored) {
@@ -46,7 +47,7 @@ final class ControlWindow {
                 .append(insets.getDisplayCutout() == null ? "-" : insets.getDisplayCutout().getBoundingRects());
         }
         windows = service.getWindows();
-        boolean transientWindow = device.isEmpty() || version < 0;
+        boolean inputMethod = false;
         for (AccessibilityWindowInfo w : windows) {
             if (w.getId() == id) {
                 Rect bounds = new Rect();
@@ -56,9 +57,11 @@ final class ControlWindow {
             }
             if (w.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
                 state.append("/keyboard");
-                transientWindow = true;
+                inputMethod = true;
             }
         }
+        keyboard = inputMethod;
+        boolean transientWindow = device.isEmpty() || version < 0 || keyboard;
         frame = new Frame(state.toString(), version, box(root),
             fixed && !transientWindow, anchored && !transientWindow, !transientWindow);
     }
@@ -107,16 +110,31 @@ final class ControlWindow {
             node.getWindowId() == root.getWindowId() &&
             string(root.getPackageName()).equals(string(node.getPackageName()));
     }
+    private static final String[] CHOOSER_MARKERS = {
+        "resolver_list", "chooser_list", "chooser_header", "chooser_grid", "resolver_drawer",
+        "chooser_action_row", "chooser_copy_button"
+    };
+
+    static boolean resolverPackage(String pkg) {
+        return "android".equals(pkg) || "com.android.intentresolver".equals(pkg) ||
+            "com.google.android.intentresolver".equals(pkg);
+    }
+
     static boolean chooser(AccessibilityNodeInfo root) {
         if (root == null) return false;
         String pkg = string(root.getPackageName());
-        if (!"android".equals(pkg) && !"com.android.intentresolver".equals(pkg) &&
-            !"com.google.android.intentresolver".equals(pkg)) return false;
-        for (String id : new String[]{"resolver_list", "chooser_list", "chooser_header",
-            "chooser_grid", "resolver_drawer", "chooser_action_row", "chooser_copy_button"}) {
-            List<AccessibilityNodeInfo> found = root.findAccessibilityNodeInfosByViewId(pkg + ":id/" + id);
-            if (found != null && !found.isEmpty()) return true;
+        if (!resolverPackage(pkg)) return false;
+        // A modular Android resolver can inflate framework-owned views. Check
+        // both namespaces only inside the system windows allowed above.
+        for (String id : CHOOSER_MARKERS) {
+            if (hasView(root, "android:id/" + id) ||
+                !"android".equals(pkg) && hasView(root, pkg + ":id/" + id)) return true;
         }
         return false;
+    }
+
+    private static boolean hasView(AccessibilityNodeInfo root, String id) {
+        List<AccessibilityNodeInfo> found = root.findAccessibilityNodeInfosByViewId(id);
+        return found != null && !found.isEmpty();
     }
 }

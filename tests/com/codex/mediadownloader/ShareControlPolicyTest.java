@@ -38,7 +38,22 @@ public final class ShareControlPolicyTest {
         EnumSet<ShareControlPolicy.Screen> coveredScreens = EnumSet.of(
             ShareControlPolicy.Screen.TIKTOK_POST, ShareControlPolicy.Screen.TIKTOK_STORY,
             ShareControlPolicy.Screen.INSTAGRAM_FEED, ShareControlPolicy.Screen.INSTAGRAM_REEL,
-            ShareControlPolicy.Screen.INSTAGRAM_STORY, ShareControlPolicy.Screen.REDNOTE_POST);
+            ShareControlPolicy.Screen.INSTAGRAM_STORY, ShareControlPolicy.Screen.REDNOTE_POST,
+            ShareControlPolicy.Screen.FACEBOOK_FEED, ShareControlPolicy.Screen.FACEBOOK_REEL,
+            ShareControlPolicy.Screen.FACEBOOK_PHOTO, ShareControlPolicy.Screen.FACEBOOK_VIDEO,
+            ShareControlPolicy.Screen.FACEBOOK_PLAYER, ShareControlPolicy.Screen.FACEBOOK_STORY,
+            ShareControlPolicy.Screen.YOUTUBE_SHORTS, ShareControlPolicy.Screen.YOUTUBE_POST,
+            ShareControlPolicy.Screen.KWAI_VIDEO,
+            ShareControlPolicy.Screen.LIKEE_VIDEO,
+            ShareControlPolicy.Screen.PINTEREST_PIN, ShareControlPolicy.Screen.PINTEREST_FEED,
+            ShareControlPolicy.Screen.THREADS_VIEWER, ShareControlPolicy.Screen.THREADS_FEED,
+            ShareControlPolicy.Screen.X_VIEWER, ShareControlPolicy.Screen.X_FEED,
+            ShareControlPolicy.Screen.DOUYIN_VIEWER,
+            ShareControlPolicy.Screen.WEIBO_VIEWER, ShareControlPolicy.Screen.WEIBO_FEED,
+            ShareControlPolicy.Screen.BLUESKY_VIEWER, ShareControlPolicy.Screen.BLUESKY_FEED,
+            ShareControlPolicy.Screen.REDDIT_VIEWER, ShareControlPolicy.Screen.REDDIT_FEED,
+            ShareControlPolicy.Screen.SNAPCHAT_SPOTLIGHT,
+            ShareControlPolicy.Screen.NINEGAG_VIEWER, ShareControlPolicy.Screen.NINEGAG_FEED);
         for (SourceControlCatalog.Source source : SourceControlCatalog.sources()) {
             check(packages.add(source.packageName), "Duplicate source registration");
             String featureName = featureName(source.packageName);
@@ -78,6 +93,21 @@ public final class ShareControlPolicyTest {
         check(SourceControlCatalog.supports(SourceControlCatalog.TIKTOK), "TikTok registered");
         check(SourceControlCatalog.supports(SourceControlCatalog.INSTAGRAM,
             ShareControlPolicy.Screen.INSTAGRAM_STORY), "Instagram Story registered");
+        check(SourceControlCatalog.workflows(SourceControlCatalog.YOUTUBE).size() == 2 &&
+            ShareControlPolicy.hasFixedSharePosition(ShareControlPolicy.Screen.YOUTUBE_SHORTS) &&
+            !ShareControlPolicy.hasFixedSharePosition(ShareControlPolicy.Screen.YOUTUBE_POST),
+            "YouTube uses the shared viewer and scrolling post policies");
+        check(SourceControlCatalog.workflows(SourceControlCatalog.FACEBOOK).size() == 6,
+            "Facebook setup screens");
+        for (ShareControlPolicy.Screen s : SourceControlCatalog.screens(SourceControlCatalog.FACEBOOK)) {
+            check(ShareControlPolicy.hasFixedSharePosition(s) == (s != ShareControlPolicy.Screen.FACEBOOK_FEED),
+                "Facebook position class " + s);
+            check(score(s, candidate("Share, 488 shares", "", "", 960, 1700, 1070, 1840)) > 0, "Reel share");
+            check(score(s, candidate("Share button. Double tap to share the post.", "", "",
+                360, 1270, 540, 1380)) > 0, "Facebook post");
+            check(score(s, candidate("Share now", "Share", "action_share", 802, 1360, 1002, 1460)) == 0,
+                "Posting action cannot substitute for Share");
+        }
         check(!SourceControlCatalog.supports("com.example.other"), "unknown app excluded");
         check(!ShareControlPolicy.hasFixedSharePosition(ShareControlPolicy.Screen.TIKTOK_POST) &&
             !ShareControlPolicy.hasFixedSharePosition(ShareControlPolicy.Screen.INSTAGRAM_FEED),
@@ -88,6 +118,15 @@ public final class ShareControlPolicyTest {
             ShareControlPolicy.hasFixedSharePosition(ShareControlPolicy.Screen.REDNOTE_POST),
             "fixed post views may use a screen-specific hint");
 
+        for (String label : new String[]{"Share this recording", "مشاركة المقطع، ٧ مشاركات",
+                "分享视频，21次分享", "Share album. 1.2K shares"}) {
+            check(score(ShareControlPolicy.Screen.TIKTOK_POST,
+                candidate(label, "", "pkg:id/g65", 970, 1350, 1040, 1440)) > 0, label);
+        }
+        for (String label : new String[]{"Share video to feed", "Like video", "Share with", "Send post."}) {
+            check(score(ShareControlPolicy.Screen.TIKTOK_POST,
+                candidate(label, "", "pkg:id/share_video", 970, 1350, 1040, 1440)) == 0, label);
+        }
         check(score(ShareControlPolicy.Screen.TIKTOK_POST,
             candidate("Share video", "", "", 970, 1350, 1040, 1440)) > 0,
             "TikTok post Share accepted");
@@ -176,6 +215,10 @@ public final class ShareControlPolicyTest {
         if (SourceControlCatalog.TIKTOK.equals(packageName)) return "TikTok";
         if (SourceControlCatalog.INSTAGRAM.equals(packageName)) return "Instagram";
         if (SourceControlCatalog.REDNOTE.equals(packageName)) return "RedNote";
+        if (SourceControlCatalog.FACEBOOK.equals(packageName)) return "Facebook";
+        if (SourceControlCatalog.YOUTUBE.equals(packageName)) return "YouTube";
+        PublicSource source = PublicSource.fromPackage(packageName);
+        if (source != null) return source.name;
         return "";
     }
 
@@ -194,6 +237,31 @@ public final class ShareControlPolicyTest {
             case INSTAGRAM_STORY:
                 return "| Instagram opened Reel and current Story tab |";
             case REDNOTE_POST: return "| RedNote opened photo or video post |";
+            case FACEBOOK_FEED: return "| Facebook scrolling feed and posts |";
+            case FACEBOOK_REEL: case FACEBOOK_VIDEO: case FACEBOOK_PLAYER:
+                return "| Facebook Reels, videos and rotated player |";
+            case FACEBOOK_PHOTO: return "| Facebook photo viewer |";
+            case FACEBOOK_STORY: return "| Facebook current Story tab |";
+            case KWAI_VIDEO: return "| Kwai short videos |";
+            case LIKEE_VIDEO: return "| Likee short videos |";
+            case PINTEREST_PIN: return "| Pinterest Pin viewer |";
+            case PINTEREST_FEED: return "| Pinterest scrolling Pins |";
+            case THREADS_VIEWER: return "| Threads media viewer |";
+            case THREADS_FEED: return "| Threads feed |";
+            case X_VIEWER: return "| X media viewer |";
+            case X_FEED: return "| X timeline |";
+            case DOUYIN_VIEWER: return "| Douyin post viewer |";
+            case WEIBO_VIEWER: return "| Weibo media viewer |";
+            case WEIBO_FEED: return "| Weibo feed |";
+            case BLUESKY_VIEWER: return "| Bluesky media viewer |";
+            case BLUESKY_FEED: return "| Bluesky feed |";
+            case REDDIT_VIEWER: return "| Reddit media viewer |";
+            case REDDIT_FEED: return "| Reddit feed |";
+            case SNAPCHAT_SPOTLIGHT: return "| Snapchat Spotlight |";
+            case NINEGAG_VIEWER: return "| 9GAG media viewer |";
+            case NINEGAG_FEED: return "| 9GAG feed |";
+            case YOUTUBE_SHORTS: return "| YouTube Shorts viewer |";
+            case YOUTUBE_POST: return "| YouTube photo posts |";
             default: return "";
         }
     }

@@ -1,0 +1,27 @@
+{
+  "name": "Example Media App",
+  "package": "com.example.media",
+  "schema": 2,
+  "revision": 2,
+  "type": "Partial",
+  "screens": [
+    {
+      "id": "home",
+      "screen": "FEED",
+      "controls": [
+        {
+          "role": "SHARE",
+          "resource": "com.example.media:id/send_post",
+          "alternatives": [
+            "com.example.media:id/share_card"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "following",
+      "screen": "FEED",
+      "marker": "com.example.media:id/following"
+    }
+  ]
+}

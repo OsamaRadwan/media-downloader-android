@@ -178,9 +178,10 @@ final class RepresentativePostNavigator {
         return complete && !ambiguous[0] ? first[0] : null;
     }
 
-    /** Reveal a Facebook Home post footer only from its live, scrollable feed. */
-    static Rect facebookFeedToReveal(AccessibilityNodeInfo root, String packageName) {
-        if (root == null || !"com.facebook.katana".equals(packageName) ||
+    /** Reveal a row only in the feed explicitly declared by its profile. */
+    static Rect profileFeedToReveal(AccessibilityNodeInfo root, String packageName) {
+        ControlProfile rules = SourceControlCatalog.profile(packageName);
+        if (root == null || rules == null || rules.feedId.isEmpty() ||
             root.getPackageName() == null ||
             !packageName.contentEquals(root.getPackageName())) return null;
         Rect window = new Rect();
@@ -190,7 +191,7 @@ final class RepresentativePostNavigator {
             if (feed[0] != null || !node.isVisibleToUser() ||
                 node.getPackageName() == null ||
                 !packageName.contentEquals(node.getPackageName()) ||
-                !"android:id/list".equals(node.getViewIdResourceName()) ||
+                !rules.feedId.equals(node.getViewIdResourceName()) ||
                 !node.isScrollable()) return;
             Rect bounds = new Rect();
             node.getBoundsInScreen(bounds);

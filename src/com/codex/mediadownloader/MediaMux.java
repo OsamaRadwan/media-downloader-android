@@ -42,12 +42,36 @@ final class MediaMux {
         return inspectMuxed(file, sourceSilent, true, shortSourceAudioMs);
     }
 
-    private static Tracks inspectMuxed(File file, boolean sourceSilent,
-            boolean requireCompleteAudio, long shortSourceAudioMs) throws Exception {
+    /** Only for the local MP4 made by joining a verified VP9 WebM track with AAC. */
+    static Tracks inspectJoinedVp9(File file) throws Exception {
         MediaExtractor extractor = new MediaExtractor();
         try {
             extractor.setDataSource(file.getAbsolutePath());
-            return inspect(extractor, sourceSilent, requireCompleteAudio, shortSourceAudioMs);
+            Tracks t = inspect(extractor, false, true, 0, false, file);
+            if (!"video/x-vnd.on2.vp9".equals(t.videoMime) || !"audio/mp4a-latm".equals(t.audioMime))
+                throw new Exception("Unexpected video or audio codec in VP9 MP4");
+            return t;
+        } finally {
+            extractor.release();
+        }
+    }
+
+    /** An exact original may be silent. Any audio it contains must pass the normal checks. */
+    static Tracks inspectVerifiedOriginal(File file) throws Exception {
+        return inspectMuxed(file, false, true, 0, true);
+    }
+
+    private static Tracks inspectMuxed(File file, boolean sourceSilent,
+            boolean requireCompleteAudio, long shortSourceAudioMs) throws Exception {
+        return inspectMuxed(file, sourceSilent, requireCompleteAudio, shortSourceAudioMs, false);
+    }
+
+    private static Tracks inspectMuxed(File file, boolean sourceSilent,
+            boolean requireCompleteAudio, long shortSourceAudioMs, boolean verifiedOriginal) throws Exception {
+        MediaExtractor extractor = new MediaExtractor();
+        try {
+            extractor.setDataSource(file.getAbsolutePath());
+            return inspect(extractor, sourceSilent, requireCompleteAudio, shortSourceAudioMs, verifiedOriginal, null);
         } finally {
             extractor.release();
         }
@@ -57,14 +81,15 @@ final class MediaMux {
         MediaExtractor extractor = new MediaExtractor();
         try {
             extractor.setDataSource(context, uri, null);
-            return inspect(extractor, false, false, 0);
+            return inspect(extractor, false, false, 0, false, null);
         } finally {
             extractor.release();
         }
     }
 
     private static Tracks inspect(MediaExtractor extractor, boolean sourceSilent,
-            boolean requireCompleteAudio, long shortSourceAudioMs) throws Exception {
+            boolean requireCompleteAudio, long shortSourceAudioMs, boolean verifiedOriginal,
+            File joinedVp9) throws Exception {
             int videoIndex = -1;
             int audioIndex = -1;
             for (int i = 0; i < extractor.getTrackCount(); i++) {
@@ -73,12 +98,17 @@ final class MediaMux {
                 if (videoIndex < 0 && mime.startsWith("video/")) videoIndex = i;
                 if (audioIndex < 0 && mime.startsWith("audio/")) audioIndex = i;
             }
-            if (videoIndex < 0) throw new Exception("MP4 has no video track");
-            if (audioIndex < 0 && !sourceSilent) throw new Exception("MP4 has no audio track");
-            MediaFormat video = extractor.getTrackFormat(videoIndex);
-            extractor.selectTrack(videoIndex);
-            if (extractor.getSampleTrackIndex() != videoIndex) throw new Exception("MP4 video track has no samples");
-            extractor.unselectTrack(videoIndex);
+            MediaFormat video;
+            if (videoIndex < 0) {
+                if (joinedVp9 == null || audioIndex < 0) throw new Exception("MP4 has no video track");
+                video = DashMp4Mux.readVp9Output(joinedVp9);
+            } else {
+                video = extractor.getTrackFormat(videoIndex);
+                extractor.selectTrack(videoIndex);
+                if (extractor.getSampleTrackIndex() != videoIndex) throw new Exception("MP4 video track has no samples");
+                extractor.unselectTrack(videoIndex);
+            }
+            if (audioIndex < 0 && !sourceSilent && !verifiedOriginal) throw new Exception("MP4 has no audio track");
             String audioMime = "";
             if (audioIndex >= 0) {
                 MediaFormat audio = extractor.getTrackFormat(audioIndex);

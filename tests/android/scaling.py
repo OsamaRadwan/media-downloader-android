@@ -59,7 +59,7 @@ def measure(d, number, first, samples):
     time.sleep(1.5)
     pid = d.shell('pidof', PKG).strip()
     hz = int(d.shell('getconf', 'CLK_TCK').strip())
-    prior = d.log('Prism')
+    prior = d.mark_log()
     stats['pssBeforeKiB'] = memory(d)
     t0 = time.monotonic()
     zero = cpu(d, pid)
@@ -68,7 +68,7 @@ def measure(d, number, first, samples):
     duration = time.monotonic() - t0
     stats['idleWall'] = round(duration, 2)
     stats['idleCPUms'] = (idle - zero)*1000/hz
-    stats['idleTargets'] = d.log('Prism')[len(prior):].count('Target source=')
+    stats['idleTargets'] = d.log('Prism', since=prior).count('Target source=')
     assert stats['idleTargets'] == 0
     start = time.monotonic()
     before = cpu(d, pid)
@@ -97,8 +97,19 @@ if __name__ == '__main__':
     parser.add_argument('--run', default='scale')
     parser.add_argument('--first', type=int, default=1000)
     parser.add_argument('--samples', type=int, default=11)
+    parser.add_argument('--proof', action='store_true',
+                        help='Check the installed APK, gallery isolation and all saved files again at the end')
     args = parser.parse_args()
+    if args.proof and (not __debug__ or not 2 <= args.samples <= 100 or not 0 < args.first < 59500):
+        parser.error('Proof needs assertions enabled, 2–100 samples and an unused gallery range')
     device = Gallery(args.serial, args.run)
+    if args.proof:
+        from automatic_profiles import checked, independent, config, record, identity
+        assert 'Active default network: none' in device.shell('dumpsys', 'connectivity')
+        assert not (device.directory / 'results.jsonl').exists(), 'Use an empty run directory'
+        independent()
+        record(device, 'before', identity(device))
+        record(device, 'device', config(device))
     failed = []
     try:
         for index, number in enumerate([0, 10, 100]):
@@ -107,3 +118,5 @@ if __name__ == '__main__':
         instrument(device, 0)
     if failed:
         raise SystemExit('Failed scaling cases: ' + ', '.join(failed))
+    if args.proof:
+        checked(device)

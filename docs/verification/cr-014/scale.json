@@ -1,0 +1,5509 @@
+{
+  "apk": "b1a313614fa243097f59637a1ae1de36f135b16484347898faae09aac1a5690b",
+  "statistics": "n, median, nearest-rank p95. Time in milliseconds.",
+  "columns": [
+    "case",
+    "workflow",
+    "revision",
+    "result",
+    "elapsedMs",
+    "actions",
+    "item",
+    "job",
+    "width",
+    "height",
+    "bytes",
+    "sha256"
+  ],
+  "runs": {
+    "cr014-scale-c29": {
+      "package": "org.axis.frames",
+      "identity": {
+        "versionCode": "87 minSdk=29 targetSdk=35",
+        "versionName": "2.3.0-dev",
+        "firstInstallTime": "2026-12-13 22:06:23",
+        "lastUpdateTime": "2026-12-16 09:10:25",
+        "sha256": "b1a313614fa243097f59637a1ae1de36f135b16484347898faae09aac1a5690b",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "device": {
+        "getprop ro.product.manufacturer": "unknown",
+        "getprop ro.product.model": "Android SDK built for x86",
+        "getprop ro.build.version.sdk": "29",
+        "getprop ro.product.cpu.abi": "x86",
+        "wm size": "Physical size: 720x1280",
+        "wm density": "Physical density: 320",
+        "settings get system font_scale": "null",
+        "settings get secure navigation_mode": "0",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw360dp-w360dp-h568dp-normal-notlong-notround-nowidecg-lowdr-port-notnight-xhdpi-finger-keysexposed-qwerty-navhidden-nonav-1184x720-v29\r\nabi: x86"
+      },
+      "jobs": 99,
+      "captures": 99,
+      "bytes": 1945842,
+      "outcomes": {
+        "accepted": 99
+      },
+      "documents": {
+        "scale-000": "2492def873b21c2071b5f76c442a96f7e81054ea7265f349e5d934d5e3c35b78",
+        "scale-010": "1f9019125c9a5a532702e10c8ff3390acbe652a3801e4206ae438f4a74155a54",
+        "scale-100": "479249f56aab1591a7a96318bbeaca2ba7473695934d778ff0d665580b774df2"
+      },
+      "scale": {
+        "scale-000": {
+          "registry": "profiles=0 indexEntries=3 n=31 unrelatedReads=0 startupUs=111/208 coldUs=1284/2269 lookupUs=72/182 warmNs=27719/63462",
+          "profiles": 0,
+          "startMs": 653,
+          "pssBeforeKiB": 24158,
+          "idleWall": 8.12,
+          "idleCPUms": 0.0,
+          "idleTargets": 0,
+          "errors": [],
+          "captureWall": 77.66,
+          "captureCPUms": 8710.0,
+          "pssAfterKiB": 37408
+        },
+        "scale-010": {
+          "registry": "profiles=10 indexEntries=13 n=31 unrelatedReads=0 startupUs=156/256 coldUs=1405/2536 lookupUs=242/691 warmNs=132604/151226",
+          "profiles": 10,
+          "startMs": 626,
+          "pssBeforeKiB": 29235,
+          "idleWall": 8.14,
+          "idleCPUms": 10.0,
+          "idleTargets": 0,
+          "errors": [],
+          "captureWall": 84.52,
+          "captureCPUms": 10170.0,
+          "pssAfterKiB": 40818
+        },
+        "scale-100": {
+          "registry": "profiles=100 indexEntries=103 n=31 unrelatedReads=0 startupUs=551/914 coldUs=968/1499 lookupUs=239/436 warmNs=128099/147252",
+          "profiles": 100,
+          "startMs": 616,
+          "pssBeforeKiB": 32266,
+          "idleWall": 8.14,
+          "idleCPUms": 10.0,
+          "idleTargets": 0,
+          "errors": [],
+          "captureWall": 79.0,
+          "captureCPUms": 9370.0,
+          "pssAfterKiB": 47618
+        }
+      },
+      "timing": {
+        "all": {
+          "outcomes": {
+            "accepted": 99
+          },
+          "requests": {
+            "feedback": [
+              99,
+              11.05,
+              20.725
+            ],
+            "profile": [
+              99,
+              0.37,
+              1.891
+            ],
+            "select": [
+              99,
+              1.427,
+              10.893
+            ],
+            "mediaVisits": [
+              99,
+              0.0,
+              0.0
+            ],
+            "indexedMedia": [
+              99,
+              1.0,
+              1.0
+            ],
+            "markerNodes": [
+              99,
+              9.0,
+              9.0
+            ],
+            "markerQueries": [
+              99,
+              0.0,
+              0.0
+            ],
+            "sourceCostAll": [
+              99,
+              15.632,
+              29.97
+            ],
+            "copyCostAll": [
+              99,
+              18.415,
+              28.686
+            ],
+            "validationAll": [
+              99,
+              14.684,
+              27.128
+            ],
+            "controlCostAll": [
+              99,
+              32.082,
+              56.312
+            ],
+            "menuVisits": [
+              99,
+              0.0,
+              0.0
+            ],
+            "menuControls": [
+              99,
+              2.0,
+              2.0
+            ],
+            "menuDetection": [
+              99,
+              7.087,
+              12.161
+            ],
+            "destinationRechecks": [
+              99,
+              0.0,
+              0.0
+            ],
+            "dispatchAll": [
+              99,
+              39.596,
+              84.527
+            ],
+            "transitionWaitAll": [
+              99,
+              464.0,
+              551.0
+            ],
+            "acquired": [
+              99,
+              705.0,
+              813.0
+            ],
+            "queue": [
+              99,
+              88.0,
+              152.0
+            ],
+            "transfer": [
+              99,
+              154.0,
+              337.0
+            ],
+            "total": [
+              99,
+              798.0,
+              966.0
+            ]
+          },
+          "compactFeedOwnerRechecks": 0,
+          "steps": {
+            "COPY/DYNAMIC": {
+              "results": {
+                "dispatched": 99
+              },
+              "fallbacks": {},
+              "cold": 3,
+              "totalWalks": 0,
+              "discovery": 99,
+              "above100ms": 0,
+              "probes": [
+                99,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                99,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                99,
+                3.0,
+                3.0
+              ],
+              "lookup": [
+                99,
+                0.136,
+                1.691
+              ],
+              "validation": [
+                99,
+                9.154,
+                17.089
+              ],
+              "local": [
+                99,
+                18.415,
+                28.686
+              ],
+              "action": [
+                99,
+                26.727,
+                71.189
+              ]
+            },
+            "SHARE/STATIC": {
+              "results": {
+                "dispatched": 99
+              },
+              "fallbacks": {},
+              "cold": 3,
+              "totalWalks": 0,
+              "discovery": 0,
+              "above100ms": 0,
+              "probes": [
+                99,
+                1.0,
+                1.0
+              ],
+              "visited": [
+                99,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                99,
+                13.0,
+                13.0
+              ],
+              "lookup": [
+                99,
+                0.656,
+                7.32
+              ],
+              "validation": [
+                99,
+                3.78,
+                14.217
+              ],
+              "local": [
+                99,
+                15.632,
+                29.97
+              ],
+              "action": [
+                99,
+                12.796,
+                28.357
+              ]
+            }
+          }
+        },
+        "scale-000": {
+          "outcomes": {
+            "accepted": 33
+          },
+          "requests": {
+            "feedback": [
+              33,
+              11.001,
+              19.526
+            ],
+            "profile": [
+              33,
+              0.408,
+              1.864
+            ],
+            "select": [
+              33,
+              1.429,
+              4.684
+            ],
+            "mediaVisits": [
+              33,
+              0.0,
+              0.0
+            ],
+            "indexedMedia": [
+              33,
+              1.0,
+              1.0
+            ],
+            "markerNodes": [
+              33,
+              9.0,
+              9.0
+            ],
+            "markerQueries": [
+              33,
+              0.0,
+              0.0
+            ],
+            "sourceCostAll": [
+              33,
+              10.919,
+              27.828
+            ],
+            "copyCostAll": [
+              33,
+              18.097,
+              25.445
+            ],
+            "validationAll": [
+              33,
+              11.952,
+              26.104
+            ],
+            "controlCostAll": [
+              33,
+              28.867,
+              48.729
+            ],
+            "menuVisits": [
+              33,
+              0.0,
+              0.0
+            ],
+            "menuControls": [
+              33,
+              2.0,
+              2.0
+            ],
+            "menuDetection": [
+              33,
+              6.737,
+              10.538
+            ],
+            "destinationRechecks": [
+              33,
+              0.0,
+              0.0
+            ],
+            "dispatchAll": [
+              33,
+              36.656,
+              71.57
+            ],
+            "transitionWaitAll": [
+              33,
+              450.0,
+              524.0
+            ],
+            "acquired": [
+              33,
+              691.0,
+              773.0
+            ],
+            "queue": [
+              33,
+              76.0,
+              125.0
+            ],
+            "transfer": [
+              33,
+              146.0,
+              234.0
+            ],
+            "total": [
+              33,
+              773.0,
+              898.0
+            ]
+          },
+          "compactFeedOwnerRechecks": 0,
+          "steps": {
+            "COPY/DYNAMIC": {
+              "results": {
+                "dispatched": 33
+              },
+              "fallbacks": {},
+              "cold": 1,
+              "totalWalks": 0,
+              "discovery": 33,
+              "above100ms": 0,
+              "probes": [
+                33,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                33,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                33,
+                3.0,
+                3.0
+              ],
+              "lookup": [
+                33,
+                0.095,
+                1.822
+              ],
+              "validation": [
+                33,
+                8.406,
+                14.282
+              ],
+              "local": [
+                33,
+                18.097,
+                25.445
+              ],
+              "action": [
+                33,
+                26.727,
+                47.876
+              ]
+            },
+            "SHARE/STATIC": {
+              "results": {
+                "dispatched": 33
+              },
+              "fallbacks": {},
+              "cold": 1,
+              "totalWalks": 0,
+              "discovery": 0,
+              "above100ms": 0,
+              "probes": [
+                33,
+                1.0,
+                1.0
+              ],
+              "visited": [
+                33,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                33,
+                13.0,
+                13.0
+              ],
+              "lookup": [
+                33,
+                0.734,
+                2.591
+              ],
+              "validation": [
+                33,
+                2.711,
+                11.822
+              ],
+              "local": [
+                33,
+                10.919,
+                27.828
+              ],
+              "action": [
+                33,
+                12.796,
+                23.843
+              ]
+            }
+          }
+        },
+        "scale-010": {
+          "outcomes": {
+            "accepted": 33
+          },
+          "requests": {
+            "feedback": [
+              33,
+              12.737,
+              21.998
+            ],
+            "profile": [
+              33,
+              0.376,
+              1.973
+            ],
+            "select": [
+              33,
+              1.326,
+              17.106
+            ],
+            "mediaVisits": [
+              33,
+              0.0,
+              0.0
+            ],
+            "indexedMedia": [
+              33,
+              1.0,
+              1.0
+            ],
+            "markerNodes": [
+              33,
+              9.0,
+              9.0
+            ],
+            "markerQueries": [
+              33,
+              0.0,
+              0.0
+            ],
+            "sourceCostAll": [
+              33,
+              17.844,
+              44.923
+            ],
+            "copyCostAll": [
+              33,
+              18.49,
+              30.386
+            ],
+            "validationAll": [
+              33,
+              17.027,
+              28.773
+            ],
+            "controlCostAll": [
+              33,
+              35.904,
+              56.624
+            ],
+            "menuVisits": [
+              33,
+              0.0,
+              0.0
+            ],
+            "menuControls": [
+              33,
+              2.0,
+              2.0
+            ],
+            "menuDetection": [
+              33,
+              8.31,
+              12.573
+            ],
+            "destinationRechecks": [
+              33,
+              0.0,
+              0.0
+            ],
+            "dispatchAll": [
+              33,
+              40.268,
+              96.973
+            ],
+            "transitionWaitAll": [
+              33,
+              485.0,
+              562.0
+            ],
+            "acquired": [
+              33,
+              727.0,
+              843.0
+            ],
+            "queue": [
+              33,
+              96.0,
+              234.0
+            ],
+            "transfer": [
+              33,
+              169.0,
+              361.0
+            ],
+            "total": [
+              33,
+              834.0,
+              1025.0
+            ]
+          },
+          "compactFeedOwnerRechecks": 0,
+          "steps": {
+            "COPY/DYNAMIC": {
+              "results": {
+                "dispatched": 33
+              },
+              "fallbacks": {},
+              "cold": 1,
+              "totalWalks": 0,
+              "discovery": 33,
+              "above100ms": 0,
+              "probes": [
+                33,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                33,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                33,
+                3.0,
+                3.0
+              ],
+              "lookup": [
+                33,
+                0.166,
+                1.622
+              ],
+              "validation": [
+                33,
+                9.848,
+                17.089
+              ],
+              "local": [
+                33,
+                18.49,
+                30.386
+              ],
+              "action": [
+                33,
+                26.949,
+                80.14
+              ]
+            },
+            "SHARE/STATIC": {
+              "results": {
+                "dispatched": 33
+              },
+              "fallbacks": {},
+              "cold": 1,
+              "totalWalks": 0,
+              "discovery": 0,
+              "above100ms": 0,
+              "probes": [
+                33,
+                1.0,
+                1.0
+              ],
+              "visited": [
+                33,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                33,
+                13.0,
+                13.0
+              ],
+              "lookup": [
+                33,
+                0.594,
+                8.786
+              ],
+              "validation": [
+                33,
+                8.663,
+                16.746
+              ],
+              "local": [
+                33,
+                17.844,
+                44.923
+              ],
+              "action": [
+                33,
+                11.057,
+                29.222
+              ]
+            }
+          }
+        },
+        "scale-100": {
+          "outcomes": {
+            "accepted": 33
+          },
+          "requests": {
+            "feedback": [
+              33,
+              10.892,
+              20.285
+            ],
+            "profile": [
+              33,
+              0.325,
+              1.891
+            ],
+            "select": [
+              33,
+              1.432,
+              10.956
+            ],
+            "mediaVisits": [
+              33,
+              0.0,
+              0.0
+            ],
+            "indexedMedia": [
+              33,
+              1.0,
+              1.0
+            ],
+            "markerNodes": [
+              33,
+              9.0,
+              9.0
+            ],
+            "markerQueries": [
+              33,
+              0.0,
+              0.0
+            ],
+            "sourceCostAll": [
+              33,
+              15.064,
+              35.798
+            ],
+            "copyCostAll": [
+              33,
+              18.224,
+              30.328
+            ],
+            "validationAll": [
+              33,
+              15.604,
+              26.579
+            ],
+            "controlCostAll": [
+              33,
+              32.107,
+              62.875
+            ],
+            "menuVisits": [
+              33,
+              0.0,
+              0.0
+            ],
+            "menuControls": [
+              33,
+              2.0,
+              2.0
+            ],
+            "menuDetection": [
+              33,
+              6.792,
+              13.121
+            ],
+            "destinationRechecks": [
+              33,
+              0.0,
+              0.0
+            ],
+            "dispatchAll": [
+              33,
+              39.596,
+              74.724
+            ],
+            "transitionWaitAll": [
+              33,
+              458.0,
+              556.0
+            ],
+            "acquired": [
+              33,
+              697.0,
+              805.0
+            ],
+            "queue": [
+              33,
+              93.0,
+              131.0
+            ],
+            "transfer": [
+              33,
+              157.0,
+              224.0
+            ],
+            "total": [
+              33,
+              798.0,
+              906.0
+            ]
+          },
+          "compactFeedOwnerRechecks": 0,
+          "steps": {
+            "COPY/DYNAMIC": {
+              "results": {
+                "dispatched": 33
+              },
+              "fallbacks": {},
+              "cold": 1,
+              "totalWalks": 0,
+              "discovery": 33,
+              "above100ms": 0,
+              "probes": [
+                33,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                33,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                33,
+                3.0,
+                3.0
+              ],
+              "lookup": [
+                33,
+                0.097,
+                1.691
+              ],
+              "validation": [
+                33,
+                9.631,
+                18.128
+              ],
+              "local": [
+                33,
+                18.224,
+                30.328
+              ],
+              "action": [
+                33,
+                25.083,
+                57.471
+              ]
+            },
+            "SHARE/STATIC": {
+              "results": {
+                "dispatched": 33
+              },
+              "fallbacks": {},
+              "cold": 1,
+              "totalWalks": 0,
+              "discovery": 0,
+              "above100ms": 0,
+              "probes": [
+                33,
+                1.0,
+                1.0
+              ],
+              "visited": [
+                33,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                33,
+                13.0,
+                13.0
+              ],
+              "lookup": [
+                33,
+                0.799,
+                9.941
+              ],
+              "validation": [
+                33,
+                4.995,
+                12.828
+              ],
+              "local": [
+                33,
+                15.064,
+                35.798
+              ],
+              "action": [
+                33,
+                13.398,
+                28.958
+              ]
+            }
+          }
+        }
+      },
+      "items": [
+        [
+          "scale-000-00",
+          "VIEWER",
+          "1",
+          "accepted",
+          874.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33400,
+          3480,
+          664,
+          750,
+          18653,
+          "8dce8499fec163825e040928282ee532b45fd16440082599dd4cf269d2d9ad20"
+        ],
+        [
+          "scale-000-01",
+          "VIEWER",
+          "1",
+          "accepted",
+          719.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33401,
+          3481,
+          665,
+          751,
+          19069,
+          "f71831ddbb630b3ac98cc546dda18be2ac91d729d86e7c3e8582a59e6faf34d7"
+        ],
+        [
+          "scale-000-02",
+          "VIEWER",
+          "1",
+          "accepted",
+          779.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33402,
+          3482,
+          666,
+          752,
+          19089,
+          "6d9a8bcb66c106bc4bf669a7704f7103bf6311fbef2b9d71ca8c8421ecac51c7"
+        ],
+        [
+          "scale-000-03",
+          "VIEWER",
+          "1",
+          "accepted",
+          684.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33403,
+          3483,
+          667,
+          753,
+          17945,
+          "d26eca190f2e0dd8725fb3332b739b461b52b1195e8c674cc6770254be7c9111"
+        ],
+        [
+          "scale-000-04",
+          "VIEWER",
+          "1",
+          "accepted",
+          844.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33404,
+          3484,
+          668,
+          754,
+          17304,
+          "9620f203540f1e3a7f38a8f7e4282872018b64f4f3209b2da23896e8eae22575"
+        ],
+        [
+          "scale-000-05",
+          "VIEWER",
+          "1",
+          "accepted",
+          820.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33405,
+          3485,
+          669,
+          755,
+          18845,
+          "b5a9ccb98cf0d520130e5e88314739371bdf83610b595b23598093cbbae9f7b3"
+        ],
+        [
+          "scale-000-06",
+          "VIEWER",
+          "1",
+          "accepted",
+          805.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33406,
+          3486,
+          670,
+          756,
+          19299,
+          "38bd48026d2f5b0881fe2d99ed53aab0981b621f34be6f7db94c7d6577f7422f"
+        ],
+        [
+          "scale-000-07",
+          "VIEWER",
+          "1",
+          "accepted",
+          727.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33407,
+          3487,
+          671,
+          757,
+          18495,
+          "fd47778e50e2ef34169cc3e74fc04afd456e7e4e2e7c77ec96b68fac78a0730d"
+        ],
+        [
+          "scale-000-08",
+          "VIEWER",
+          "1",
+          "accepted",
+          943.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33408,
+          3488,
+          672,
+          758,
+          20053,
+          "dd0c20fa4442301c2fde706622ea4a2dcf99dab94b8a01dabd982ed4412ffa73"
+        ],
+        [
+          "scale-000-09",
+          "VIEWER",
+          "1",
+          "accepted",
+          707.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33409,
+          3489,
+          673,
+          759,
+          20000,
+          "bf1153f06d3adbfc1a8a9833d670392aa262193d91a02576d4d97ef545c72e50"
+        ],
+        [
+          "scale-000-10",
+          "VIEWER",
+          "1",
+          "accepted",
+          813.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33410,
+          3490,
+          674,
+          760,
+          19148,
+          "ee638e65697cb6de4b521d2f6382b679c9d3ae102f32f5b95355590e852f527a"
+        ],
+        [
+          "scale-000-11",
+          "VIEWER",
+          "1",
+          "accepted",
+          766.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33411,
+          3491,
+          675,
+          761,
+          17989,
+          "066da76b44ffd158c26e1f511ae025c5d02d363bf203a3ffca7052787d2b0a69"
+        ],
+        [
+          "scale-000-12",
+          "VIEWER",
+          "1",
+          "accepted",
+          761.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33412,
+          3492,
+          676,
+          762,
+          18679,
+          "90528a49f622f7720661d5d29867123b76c0eb5f12cdf95d74bc2d9ed1312b34"
+        ],
+        [
+          "scale-000-13",
+          "VIEWER",
+          "1",
+          "accepted",
+          781.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33413,
+          3493,
+          677,
+          763,
+          17896,
+          "b63f2f68f43833926ddec5257490bbd474c807a036dc84c921953a0fcf738d4b"
+        ],
+        [
+          "scale-000-14",
+          "VIEWER",
+          "1",
+          "accepted",
+          806.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33414,
+          3494,
+          678,
+          764,
+          18278,
+          "71dd8fa8f1acb4054798b60ad63241d99d40fe23178fbe66fc34f03f47e20b94"
+        ],
+        [
+          "scale-000-15",
+          "VIEWER",
+          "1",
+          "accepted",
+          898.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33415,
+          3495,
+          679,
+          765,
+          18280,
+          "6b6615379cf33b621ea47cbee579ed8f2424ef9cda32d9ede794b0e0934e7b3f"
+        ],
+        [
+          "scale-000-16",
+          "VIEWER",
+          "1",
+          "accepted",
+          693.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33416,
+          3496,
+          680,
+          766,
+          19152,
+          "b219029247cdabb1d29770c1c6f434ef7ea6e85df8d5e1f06d28c76dd47e4c93"
+        ],
+        [
+          "scale-000-17",
+          "VIEWER",
+          "1",
+          "accepted",
+          844.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33417,
+          3497,
+          681,
+          767,
+          18918,
+          "2b6944952d0a64db40499e8a254c63004908eef6c701c7882498586d17a471c3"
+        ],
+        [
+          "scale-000-18",
+          "VIEWER",
+          "1",
+          "accepted",
+          773.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33418,
+          3498,
+          682,
+          768,
+          19280,
+          "a4ed4331c897f4cc536f3a085c7ed073d46f8e6c0dbfb5fd37cf8e6505aea6f5"
+        ],
+        [
+          "scale-000-19",
+          "VIEWER",
+          "1",
+          "accepted",
+          718.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33419,
+          3499,
+          683,
+          769,
+          19535,
+          "cb5c8712f35cb290c29cf8df28eeccf6b4f60c9d7b694b53e16ba5625287202c"
+        ],
+        [
+          "scale-000-20",
+          "VIEWER",
+          "1",
+          "accepted",
+          698.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33420,
+          3500,
+          684,
+          770,
+          19936,
+          "36490264ea06282776d6a254f1bdd6edebfa8eca8ccf5e74c13823d589058474"
+        ],
+        [
+          "scale-000-21",
+          "VIEWER",
+          "1",
+          "accepted",
+          678.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33421,
+          3501,
+          685,
+          771,
+          18429,
+          "0558e3ed444aaa74721473dd6c958fd31db1f0274809557c151b593543d74e1a"
+        ],
+        [
+          "scale-000-22",
+          "VIEWER",
+          "1",
+          "accepted",
+          777.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33422,
+          3502,
+          686,
+          772,
+          18413,
+          "3623d5b05a20c91050d7950578eb3f85c5eabf820009a47427b23a95f35ebf7a"
+        ],
+        [
+          "scale-000-23",
+          "VIEWER",
+          "1",
+          "accepted",
+          739.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33423,
+          3503,
+          687,
+          773,
+          19235,
+          "0bc21e480d302c5e9247962102536ed2e8bc0589c3c684e5d29c3b54b8fe364f"
+        ],
+        [
+          "scale-000-24",
+          "VIEWER",
+          "1",
+          "accepted",
+          739.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33424,
+          3504,
+          688,
+          774,
+          18938,
+          "18ddb757331d356d5b25fa0cb9e3269f4f38e0cbca28fad2f148e0039eb8b87b"
+        ],
+        [
+          "scale-000-25",
+          "VIEWER",
+          "1",
+          "accepted",
+          738.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33425,
+          3505,
+          689,
+          775,
+          19340,
+          "4a12698061037f2194834eb4981fe8fee1d5862eaad7c3eec760477e9a1c84b3"
+        ],
+        [
+          "scale-000-26",
+          "VIEWER",
+          "1",
+          "accepted",
+          736.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33426,
+          3506,
+          690,
+          776,
+          20032,
+          "6bb51cfb8bfacddb8a02b3d11e9d304820360ee3b4bd52ddabc148c10a12ab7e"
+        ],
+        [
+          "scale-000-27",
+          "VIEWER",
+          "1",
+          "accepted",
+          807.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33427,
+          3507,
+          691,
+          777,
+          19813,
+          "20cf7ac5324e9f89f2e90a0666f381eceaead7fe8d7494a97af8f5d447af6a8e"
+        ],
+        [
+          "scale-000-28",
+          "VIEWER",
+          "1",
+          "accepted",
+          833.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33428,
+          3508,
+          692,
+          778,
+          20138,
+          "9b7a53d5e82e3df987fa8ebb3cc270f3cb6123be409f6aa4b231668cc3a0d208"
+        ],
+        [
+          "scale-000-29",
+          "VIEWER",
+          "1",
+          "accepted",
+          663.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33429,
+          3509,
+          693,
+          779,
+          19550,
+          "187bc923658fbdac1855fe8e16ce0b541c573e0a6c6c36701193729f39c7ed0d"
+        ],
+        [
+          "scale-000-30",
+          "VIEWER",
+          "1",
+          "accepted",
+          792.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33430,
+          3510,
+          694,
+          780,
+          18053,
+          "50d2f546781b6cf1a6080689f3e56407f954d3d20623ffcf5b89ac1383a6cdaf"
+        ],
+        [
+          "scale-000-31",
+          "VIEWER",
+          "1",
+          "accepted",
+          822.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33431,
+          3511,
+          695,
+          781,
+          18265,
+          "b52a65e34a7e8a15b5bad53e98001930c67cad0c12c5663aeb59bca9f912c37f"
+        ],
+        [
+          "scale-000-32",
+          "VIEWER",
+          "1",
+          "accepted",
+          773.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33432,
+          3512,
+          696,
+          782,
+          19177,
+          "d7fd10d3403b5ce86b66c46c215679f20e583bd3396c74deb1dfca0ec59b78ee"
+        ],
+        [
+          "scale-010-00",
+          "VIEWER",
+          "1",
+          "accepted",
+          857.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33500,
+          3513,
+          764,
+          741,
+          20196,
+          "0f5bf2fdc5f218ffc4f3a611092c093a9f3cdf02e7185d1e1e24961dd014c988"
+        ],
+        [
+          "scale-010-01",
+          "VIEWER",
+          "1",
+          "accepted",
+          684.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33501,
+          3514,
+          765,
+          742,
+          19495,
+          "585ce974a176b01e08e65df39e0ecc96a2bf54c88011283972531092780ec103"
+        ],
+        [
+          "scale-010-02",
+          "VIEWER",
+          "1",
+          "accepted",
+          828.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33502,
+          3515,
+          766,
+          743,
+          20191,
+          "bd9b859646e6209eb80f5234389d8b8f9623701da2bbbe6445cfe022c43e5031"
+        ],
+        [
+          "scale-010-03",
+          "VIEWER",
+          "1",
+          "accepted",
+          785.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33503,
+          3516,
+          767,
+          744,
+          20584,
+          "60656edfb00d43262bf701068d7163cf375d0238e9d8773486023a9287f284e1"
+        ],
+        [
+          "scale-010-04",
+          "VIEWER",
+          "1",
+          "accepted",
+          757.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33504,
+          3517,
+          768,
+          745,
+          20445,
+          "168836ea2ccd18710b78c64cdc25bb884340d5a55a72e0eaa76416cb3672136e"
+        ],
+        [
+          "scale-010-05",
+          "VIEWER",
+          "1",
+          "accepted",
+          895.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33505,
+          3518,
+          769,
+          746,
+          20268,
+          "d7907aad33458777c459c1fbab71834910e9dbb7a2bd2711647b6a84c9a55256"
+        ],
+        [
+          "scale-010-06",
+          "VIEWER",
+          "1",
+          "accepted",
+          818.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33506,
+          3519,
+          770,
+          747,
+          21214,
+          "3cd2fe6a09ed8c90108cb68d875046c04ee9063833d25b88c344d798cd9f8a7c"
+        ],
+        [
+          "scale-010-07",
+          "VIEWER",
+          "1",
+          "accepted",
+          982.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33507,
+          3520,
+          771,
+          748,
+          21050,
+          "4a3268af3117905b2f6c91f020fe9e71b21f48e6ebce0f055fda19fa10071ff2"
+        ],
+        [
+          "scale-010-08",
+          "VIEWER",
+          "1",
+          "accepted",
+          820.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33508,
+          3521,
+          772,
+          749,
+          21529,
+          "1017704343cbb57b0ea780475895ccbda0adc581b3f07df438fbcfc6745e973c"
+        ],
+        [
+          "scale-010-09",
+          "VIEWER",
+          "1",
+          "accepted",
+          873.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33509,
+          3522,
+          773,
+          750,
+          20812,
+          "b3c04d68c1cee91033cf941e370e15441daf432e5762ce1c35679b247774a573"
+        ],
+        [
+          "scale-010-10",
+          "VIEWER",
+          "1",
+          "accepted",
+          721.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33510,
+          3523,
+          774,
+          751,
+          19684,
+          "bd948e0aa2b31e484d49e0b4ea1327b8847d7f63033ea5623d53cf147075b297"
+        ],
+        [
+          "scale-010-11",
+          "VIEWER",
+          "1",
+          "accepted",
+          884.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33511,
+          3524,
+          775,
+          752,
+          20032,
+          "64f0fcf5a6c1d5f1f2695cedc0b16c73e7027b095890976bcebe229267adc3e7"
+        ],
+        [
+          "scale-010-12",
+          "VIEWER",
+          "1",
+          "accepted",
+          867.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33512,
+          3525,
+          776,
+          753,
+          20560,
+          "bef45269267358bf7748ca49ede3cc0df63631a7a4b96dc33fdd80c708db149e"
+        ],
+        [
+          "scale-010-13",
+          "VIEWER",
+          "1",
+          "accepted",
+          853.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33513,
+          3526,
+          777,
+          754,
+          19369,
+          "81de6e50297f5495704c87b51c9ce28817592c376e5248d0464d107874b793d0"
+        ],
+        [
+          "scale-010-14",
+          "VIEWER",
+          "1",
+          "accepted",
+          783.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33514,
+          3527,
+          778,
+          755,
+          20418,
+          "f9997429eedf8dc108cd6b373687984edff40338190464ba8928672522eee22d"
+        ],
+        [
+          "scale-010-15",
+          "VIEWER",
+          "1",
+          "accepted",
+          789.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33515,
+          3528,
+          779,
+          756,
+          20519,
+          "9d2ca88b2d19f85bfa90d72ea9399768068d3663c85a4e3984d338b5897b51d1"
+        ],
+        [
+          "scale-010-16",
+          "VIEWER",
+          "1",
+          "accepted",
+          855.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33516,
+          3529,
+          780,
+          757,
+          21100,
+          "85778bfe822d6230508a76057146d91c30431c553c80470ebf2822716d374d93"
+        ],
+        [
+          "scale-010-17",
+          "VIEWER",
+          "1",
+          "accepted",
+          966.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33517,
+          3530,
+          781,
+          758,
+          20259,
+          "c8f7b61f0b00588c8167cc93723112232f2196c71aa121e575f3aa9f8c59f6cb"
+        ],
+        [
+          "scale-010-18",
+          "VIEWER",
+          "1",
+          "accepted",
+          874.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33518,
+          3531,
+          782,
+          759,
+          20332,
+          "0a45404b7d03d97969a3c7a262569612c9bbf73ca2dabb080c24ba48a71cc4ef"
+        ],
+        [
+          "scale-010-19",
+          "VIEWER",
+          "1",
+          "accepted",
+          693.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33519,
+          3532,
+          783,
+          760,
+          19766,
+          "3c1e8e5435c2b9952d5fa82e4cd7062166b2056c28de0362c5f52284188636b6"
+        ],
+        [
+          "scale-010-20",
+          "VIEWER",
+          "1",
+          "accepted",
+          768.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33520,
+          3533,
+          784,
+          761,
+          20665,
+          "b1f6989c881bd5b1243170305ae9f522a9a591ea5d2c0dda686fdf3a9da3393c"
+        ],
+        [
+          "scale-010-21",
+          "VIEWER",
+          "1",
+          "accepted",
+          694.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33521,
+          3534,
+          785,
+          762,
+          21111,
+          "ab613505cb94a11ded0c1dbf803fa27e485c9575569b9e4ffc88f40c24667def"
+        ],
+        [
+          "scale-010-22",
+          "VIEWER",
+          "1",
+          "accepted",
+          797.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33522,
+          3535,
+          786,
+          763,
+          21047,
+          "7e85b0f1a6904ce8d760ea294ef71475bb7a277f853629808450f749fd2954a5"
+        ],
+        [
+          "scale-010-23",
+          "VIEWER",
+          "1",
+          "accepted",
+          834.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33523,
+          3536,
+          787,
+          764,
+          21462,
+          "84d29f246641cab42ad2ee5fa028c3b9887719dea897e184b540f7fe6548cb6a"
+        ],
+        [
+          "scale-010-24",
+          "VIEWER",
+          "1",
+          "accepted",
+          838.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33524,
+          3537,
+          788,
+          765,
+          21410,
+          "50e3399029828196dd66bcc2a20ea070ba9d3bbde23d05cd38b3886b49480280"
+        ],
+        [
+          "scale-010-25",
+          "VIEWER",
+          "1",
+          "accepted",
+          834.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33525,
+          3538,
+          640,
+          766,
+          18380,
+          "9082287a57e18dfcbc0db2cb9b85fbf655e0b6da188509f71f4dcb93ffc60073"
+        ],
+        [
+          "scale-010-26",
+          "VIEWER",
+          "1",
+          "accepted",
+          753.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33526,
+          3539,
+          641,
+          767,
+          19485,
+          "63dae27a5899a3a5c39ad82af01b40187f29cf2d6229257522f861798a477ad7"
+        ],
+        [
+          "scale-010-27",
+          "VIEWER",
+          "1",
+          "accepted",
+          687.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33527,
+          3540,
+          642,
+          768,
+          18343,
+          "54b10b7a1444c6da9afa0f29e5200dc183a49d927c07f45cb6cc7c75fd639036"
+        ],
+        [
+          "scale-010-28",
+          "VIEWER",
+          "1",
+          "accepted",
+          804.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33528,
+          3541,
+          643,
+          769,
+          18971,
+          "1486249dd3b8ea6f00d8953146ee570a42bf80a216613823cff7808c6572eb79"
+        ],
+        [
+          "scale-010-29",
+          "VIEWER",
+          "1",
+          "accepted",
+          1025.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33529,
+          3542,
+          644,
+          770,
+          18947,
+          "5aa43040fed68b7d94776f71895cba179ed3b11550a025aae65c69cfd4444bc6"
+        ],
+        [
+          "scale-010-30",
+          "VIEWER",
+          "1",
+          "accepted",
+          1078.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33530,
+          3543,
+          645,
+          771,
+          18590,
+          "1e29b0ea7488509c0a38e6363bd8996c7ecceb65da2e1051d1f14e166d96e333"
+        ],
+        [
+          "scale-010-31",
+          "VIEWER",
+          "1",
+          "accepted",
+          872.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33531,
+          3544,
+          646,
+          772,
+          16933,
+          "b9553cffb80e1d81c6a5054ae59dc72a378768ccc481bfcfec1eb420d72448a4"
+        ],
+        [
+          "scale-010-32",
+          "VIEWER",
+          "1",
+          "accepted",
+          916.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33532,
+          3545,
+          647,
+          773,
+          19319,
+          "fdb176fb8fa9ab2243966b577963358184950e2c0ea4fe79e623ebe9c99307db"
+        ],
+        [
+          "scale-100-00",
+          "VIEWER",
+          "1",
+          "accepted",
+          906.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33600,
+          3546,
+          715,
+          732,
+          19182,
+          "7fd2f827e3df95bdd85b71e26d2eaa12df68f14011e622c13cbe7165c75457b1"
+        ],
+        [
+          "scale-100-01",
+          "VIEWER",
+          "1",
+          "accepted",
+          991.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33601,
+          3547,
+          716,
+          733,
+          19674,
+          "37a858bdc12f01f1050348b381d198506bf86f3305c381788fea4e10966ef65d"
+        ],
+        [
+          "scale-100-02",
+          "VIEWER",
+          "1",
+          "accepted",
+          828.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33602,
+          3548,
+          717,
+          734,
+          20080,
+          "e74110fca13a40bd988f45ac88859a7199b07d9255dc435f8ca1615f33657a6a"
+        ],
+        [
+          "scale-100-03",
+          "VIEWER",
+          "1",
+          "accepted",
+          717.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33603,
+          3549,
+          718,
+          735,
+          19342,
+          "0cecc3f958d86bec30aaaab3438e3f531a07085c0ce49ba5843787be4c579c37"
+        ],
+        [
+          "scale-100-04",
+          "VIEWER",
+          "1",
+          "accepted",
+          726.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33604,
+          3550,
+          719,
+          736,
+          20099,
+          "6e57ad4192a67553670ef35fea4a71ecedb0ef3e8024c616eb9ff62c93f1e62a"
+        ],
+        [
+          "scale-100-05",
+          "VIEWER",
+          "1",
+          "accepted",
+          805.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33605,
+          3551,
+          720,
+          737,
+          20857,
+          "c3929cbceb596f9f9051e6234201564a29923df3d6f3c9c4ce4df35b3cc443c8"
+        ],
+        [
+          "scale-100-06",
+          "VIEWER",
+          "1",
+          "accepted",
+          790.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33606,
+          3552,
+          721,
+          738,
+          19699,
+          "a575d8d9b9e69331100735e0b3c4b2992bda51c7f7a6397eed62a9548915e274"
+        ],
+        [
+          "scale-100-07",
+          "VIEWER",
+          "1",
+          "accepted",
+          801.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33607,
+          3553,
+          722,
+          739,
+          17715,
+          "2a5360c0ff1e0420d08ba59145d27c1b2a111f8f4c8cef4e5d451cf82bcdb9c1"
+        ],
+        [
+          "scale-100-08",
+          "VIEWER",
+          "1",
+          "accepted",
+          718.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33608,
+          3554,
+          723,
+          740,
+          20925,
+          "db59224a7314c286c2c3bb36be5efb9a8400b78b1665fbd13f32e42d803b9f17"
+        ],
+        [
+          "scale-100-09",
+          "VIEWER",
+          "1",
+          "accepted",
+          841.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33609,
+          3555,
+          724,
+          741,
+          20662,
+          "428b0ea2e07994f9a3416ba76a1f4bf6d0d5e5eeefbc0339c3a0b4e2f41cdbac"
+        ],
+        [
+          "scale-100-10",
+          "VIEWER",
+          "1",
+          "accepted",
+          706.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33610,
+          3556,
+          725,
+          742,
+          20233,
+          "b269f15430858b2d83bc1e6a0d7a7a4350f8b34f6ead6642d307e71a951674ee"
+        ],
+        [
+          "scale-100-11",
+          "VIEWER",
+          "1",
+          "accepted",
+          839.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33611,
+          3557,
+          726,
+          743,
+          18610,
+          "ad3581dc332c43a20306b0820f092c655f2ddc185006fa0327abf2bfbb787b97"
+        ],
+        [
+          "scale-100-12",
+          "VIEWER",
+          "1",
+          "accepted",
+          727.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33612,
+          3558,
+          727,
+          744,
+          20376,
+          "18672219e6f30cb0d4fd2052c9c7c1c404d11783eda5c1fa557c18b6b0259446"
+        ],
+        [
+          "scale-100-13",
+          "VIEWER",
+          "1",
+          "accepted",
+          757.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33613,
+          3559,
+          728,
+          745,
+          19693,
+          "8eb283ec39710a9199f63f72a93c64cfb818783247e2fbd6acc191a1535a0caa"
+        ],
+        [
+          "scale-100-14",
+          "VIEWER",
+          "1",
+          "accepted",
+          787.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33614,
+          3560,
+          729,
+          746,
+          19908,
+          "2001d5c5c82f998e15ac9f8aa2d80ed6a1f33f7390da73194b115590f8b520fe"
+        ],
+        [
+          "scale-100-15",
+          "VIEWER",
+          "1",
+          "accepted",
+          705.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33615,
+          3561,
+          730,
+          747,
+          19732,
+          "7502dd7d71c3c4331dd8beb93c467f728ef6d07cdaf4bf1f559503eb2b746b34"
+        ],
+        [
+          "scale-100-16",
+          "VIEWER",
+          "1",
+          "accepted",
+          791.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33616,
+          3562,
+          731,
+          748,
+          18821,
+          "f8c07469610f8e6cb7ce5c9ebdb951e815d33dd16bf71d8ff975c938a3934182"
+        ],
+        [
+          "scale-100-17",
+          "VIEWER",
+          "1",
+          "accepted",
+          903.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33617,
+          3563,
+          732,
+          749,
+          19673,
+          "3a8b7fdc6f6e3325eca6311aae1c25903d23e423a5f10aeeaa64a39f8788a856"
+        ],
+        [
+          "scale-100-18",
+          "VIEWER",
+          "1",
+          "accepted",
+          805.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33618,
+          3564,
+          733,
+          750,
+          20364,
+          "d278e4325b5ebd4e1295ea510d2b189f31da03442bcf749ed5fe38b5d07284a6"
+        ],
+        [
+          "scale-100-19",
+          "VIEWER",
+          "1",
+          "accepted",
+          856.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33619,
+          3565,
+          734,
+          751,
+          19458,
+          "01b7560cb4eeecba917d4b5772b63af0aae041e24b68072083430cf348fcb2a1"
+        ],
+        [
+          "scale-100-20",
+          "VIEWER",
+          "1",
+          "accepted",
+          740.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33620,
+          3566,
+          735,
+          752,
+          19141,
+          "706bfa1b44ff2ed43799243f968d7ec92761d4a93e35cad6d4aae4bfde40258a"
+        ],
+        [
+          "scale-100-21",
+          "VIEWER",
+          "1",
+          "accepted",
+          755.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33621,
+          3567,
+          736,
+          753,
+          20883,
+          "bf933cfe92c88ac45e6a86edc4f68255caf2144f6f30ad0b3f157173423ac9fa"
+        ],
+        [
+          "scale-100-22",
+          "VIEWER",
+          "1",
+          "accepted",
+          840.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33622,
+          3568,
+          737,
+          754,
+          19260,
+          "7c6761580b07cd8263a54b82ef31d9d3ef75b9f1a6fa47ba8416708eac29aeac"
+        ],
+        [
+          "scale-100-23",
+          "VIEWER",
+          "1",
+          "accepted",
+          798.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33623,
+          3569,
+          738,
+          755,
+          20363,
+          "cb488e391397efb32fa3a1cae8cadc959d99d524eda6b222321eef97e4f20360"
+        ],
+        [
+          "scale-100-24",
+          "VIEWER",
+          "1",
+          "accepted",
+          698.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33624,
+          3570,
+          739,
+          756,
+          20304,
+          "40882749e0e29ea81600bdb6257269ee5b11e14c3415b1c5bf1e7111df582d3a"
+        ],
+        [
+          "scale-100-25",
+          "VIEWER",
+          "1",
+          "accepted",
+          889.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33625,
+          3571,
+          740,
+          757,
+          20865,
+          "754fefb3712d724fa8e891f465088c94b7c622894fc6f81728aa22a6fa0fb009"
+        ],
+        [
+          "scale-100-26",
+          "VIEWER",
+          "1",
+          "accepted",
+          904.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33626,
+          3572,
+          741,
+          758,
+          19693,
+          "131bce32d9b048d4e987f9cee664eac58e5dc79a075aabe0d3d81d2b81fe17dd"
+        ],
+        [
+          "scale-100-27",
+          "VIEWER",
+          "1",
+          "accepted",
+          807.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33627,
+          3573,
+          742,
+          759,
+          20531,
+          "df2561d1267d363f0a1fe603c1cf8070637d608b2ad6cec7167cae8a9208b26d"
+        ],
+        [
+          "scale-100-28",
+          "VIEWER",
+          "1",
+          "accepted",
+          660.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33628,
+          3574,
+          743,
+          760,
+          21013,
+          "294da4a8b278d3b258056b4ef33595efd744eb8df3dc72389575f7c3ada90cf0"
+        ],
+        [
+          "scale-100-29",
+          "VIEWER",
+          "1",
+          "accepted",
+          682.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33629,
+          3575,
+          744,
+          761,
+          21185,
+          "410b9eeb92de22ca0c4f40609eff08bc8ba4f9451f11598d80b45f99e53f0fdf"
+        ],
+        [
+          "scale-100-30",
+          "VIEWER",
+          "1",
+          "accepted",
+          850.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33630,
+          3576,
+          745,
+          762,
+          20055,
+          "a08f82e5205e2026cda84764f2710fe9c6c3d4ee332cee8306151391824a10ae"
+        ],
+        [
+          "scale-100-31",
+          "VIEWER",
+          "1",
+          "accepted",
+          690.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33631,
+          3577,
+          746,
+          763,
+          19452,
+          "4022d5514fc41d74901811ece16ee5bf06694474df23200f19a8f1f963869532"
+        ],
+        [
+          "scale-100-32",
+          "VIEWER",
+          "1",
+          "accepted",
+          840.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          33632,
+          3578,
+          747,
+          764,
+          20282,
+          "a7dc6ac66014e64bc9ecd4daf7fbaf3a541da27bf92a494a3afb5cbe07840156"
+        ]
+      ]
+    },
+    "cr014-scale-c35": {
+      "package": "org.arden.photos",
+      "identity": {
+        "versionCode": "87 minSdk=29 targetSdk=35",
+        "versionName": "2.3.0-dev",
+        "firstInstallTime": "2026-11-30 07:33:21",
+        "lastUpdateTime": "2026-12-16 11:32:18",
+        "sha256": "b1a313614fa243097f59637a1ae1de36f135b16484347898faae09aac1a5690b",
+        "signer": "1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
+      },
+      "device": {
+        "getprop ro.product.manufacturer": "Google",
+        "getprop ro.product.model": "sdk_gphone64_x86_64",
+        "getprop ro.build.version.sdk": "35",
+        "getprop ro.product.cpu.abi": "x86_64",
+        "wm size": "Physical size: 1080x2400",
+        "wm density": "Physical density: 420",
+        "settings get system font_scale": "1.0",
+        "settings get secure navigation_mode": "2",
+        "am get-config": "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h914dp-normal-long-notround-nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navhidden-nonav-2400x1080-v35\r\nabi: x86_64,arm64-v8a"
+      },
+      "jobs": 99,
+      "captures": 99,
+      "bytes": 1951920,
+      "outcomes": {
+        "accepted": 99
+      },
+      "documents": {
+        "scale-000": "262637fb591cc7a2976d6a27a86aa194dc0c620d75aba56c4cc2d439dcd7998e",
+        "scale-010": "c922ec4578f251ec23b0c3e8f0a56fb0bf9831f752328421a22341fb1a448588",
+        "scale-100": "39c25d1ec532c974d82b495a38f576e0339e55fb3479573d401197cb1ae3c102"
+      },
+      "scale": {
+        "scale-000": {
+          "registry": "profiles=0 indexEntries=1 n=31 unrelatedReads=0 startupUs=101/874 coldUs=1151/2216 lookupUs=16/38 warmNs=700/2152",
+          "profiles": 0,
+          "startMs": 821,
+          "pssBeforeKiB": 37592,
+          "idleWall": 8.14,
+          "idleCPUms": 0.0,
+          "idleTargets": 0,
+          "errors": [],
+          "captureWall": 96.2,
+          "captureCPUms": 6170.0,
+          "pssAfterKiB": 43281
+        },
+        "scale-010": {
+          "registry": "profiles=10 indexEntries=11 n=31 unrelatedReads=0 startupUs=111/533 coldUs=983/3054 lookupUs=14/26 warmNs=661/2970",
+          "profiles": 10,
+          "startMs": 960,
+          "pssBeforeKiB": 41111,
+          "idleWall": 8.12,
+          "idleCPUms": 0.0,
+          "idleTargets": 0,
+          "errors": [],
+          "captureWall": 91.62,
+          "captureCPUms": 6080.0,
+          "pssAfterKiB": 44578
+        },
+        "scale-100": {
+          "registry": "profiles=100 indexEntries=101 n=31 unrelatedReads=0 startupUs=286/882 coldUs=817/2724 lookupUs=15/35 warmNs=690/1730",
+          "profiles": 100,
+          "startMs": 1185,
+          "pssBeforeKiB": 42748,
+          "idleWall": 8.19,
+          "idleCPUms": 0.0,
+          "idleTargets": 0,
+          "errors": [],
+          "captureWall": 96.06,
+          "captureCPUms": 7310.0,
+          "pssAfterKiB": 41921
+        }
+      },
+      "timing": {
+        "all": {
+          "outcomes": {
+            "accepted": 99
+          },
+          "requests": {
+            "feedback": [
+              99,
+              14.647,
+              30.507
+            ],
+            "profile": [
+              99,
+              0.056,
+              0.438
+            ],
+            "select": [
+              99,
+              11.164,
+              74.671
+            ],
+            "mediaVisits": [
+              99,
+              0.0,
+              0.0
+            ],
+            "indexedMedia": [
+              99,
+              1.0,
+              1.0
+            ],
+            "markerNodes": [
+              99,
+              9.0,
+              9.0
+            ],
+            "markerQueries": [
+              99,
+              0.0,
+              0.0
+            ],
+            "sourceCostAll": [
+              99,
+              77.017,
+              136.988
+            ],
+            "copyCostAll": [
+              99,
+              54.011,
+              152.359
+            ],
+            "validationAll": [
+              99,
+              32.159,
+              81.843
+            ],
+            "controlCostAll": [
+              99,
+              141.738,
+              221.625
+            ],
+            "menuVisits": [
+              99,
+              0.0,
+              0.0
+            ],
+            "menuControls": [
+              99,
+              2.0,
+              4.0
+            ],
+            "menuDetection": [
+              99,
+              24.896,
+              86.274
+            ],
+            "destinationRechecks": [
+              99,
+              0.0,
+              0.0
+            ],
+            "dispatchAll": [
+              99,
+              62.883,
+              96.183
+            ],
+            "transitionWaitAll": [
+              99,
+              624.0,
+              1305.0
+            ],
+            "acquired": [
+              99,
+              1069.0,
+              1354.0
+            ],
+            "queue": [
+              99,
+              103.0,
+              191.0
+            ],
+            "transfer": [
+              99,
+              147.0,
+              458.0
+            ],
+            "total": [
+              99,
+              1184.0,
+              1463.0
+            ]
+          },
+          "compactFeedOwnerRechecks": 0,
+          "steps": {
+            "COPY/DYNAMIC": {
+              "results": {
+                "dispatched": 99,
+                "changed_before_action": 24
+              },
+              "fallbacks": {
+                "layout_changed": 49
+              },
+              "cold": 3,
+              "totalWalks": 0,
+              "discovery": 123,
+              "above100ms": 9,
+              "probes": [
+                123,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                123,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                123,
+                3.0,
+                3.0
+              ],
+              "lookup": [
+                123,
+                0.081,
+                0.36
+              ],
+              "validation": [
+                123,
+                8.758,
+                23.053
+              ],
+              "local": [
+                123,
+                36.613,
+                109.569
+              ],
+              "action": [
+                123,
+                16.957,
+                40.696
+              ]
+            },
+            "COPY/NONE": {
+              "results": {
+                "ambiguous_target": 5
+              },
+              "fallbacks": {},
+              "cold": 0,
+              "totalWalks": 0,
+              "discovery": 5,
+              "above100ms": 1,
+              "probes": [
+                5,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                5,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                5,
+                2.0,
+                2.0
+              ],
+              "lookup": [
+                5,
+                0.073,
+                0.095
+              ],
+              "validation": [
+                5,
+                0.0,
+                0.0
+              ],
+              "local": [
+                5,
+                78.04,
+                156.149
+              ],
+              "action": [
+                5,
+                0.0,
+                0.0
+              ]
+            },
+            "SHARE/DYNAMIC": {
+              "results": {
+                "dispatched": 3
+              },
+              "fallbacks": {},
+              "cold": 0,
+              "totalWalks": 0,
+              "discovery": 3,
+              "above100ms": 2,
+              "probes": [
+                3,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                3,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                3,
+                21.0,
+                21.0
+              ],
+              "lookup": [
+                3,
+                1.743,
+                33.517
+              ],
+              "validation": [
+                3,
+                35.339,
+                41.163
+              ],
+              "local": [
+                3,
+                134.271,
+                168.234
+              ],
+              "action": [
+                3,
+                81.556,
+                88.541
+              ]
+            },
+            "SHARE/STATIC": {
+              "results": {
+                "dispatched": 96
+              },
+              "fallbacks": {},
+              "cold": 3,
+              "totalWalks": 0,
+              "discovery": 0,
+              "above100ms": 24,
+              "probes": [
+                96,
+                1.0,
+                1.0
+              ],
+              "visited": [
+                96,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                96,
+                13.0,
+                13.0
+              ],
+              "lookup": [
+                96,
+                5.429,
+                39.041
+              ],
+              "validation": [
+                96,
+                20.052,
+                58.479
+              ],
+              "local": [
+                96,
+                75.926,
+                134.868
+              ],
+              "action": [
+                96,
+                38.416,
+                65.191
+              ]
+            }
+          }
+        },
+        "scale-000": {
+          "outcomes": {
+            "accepted": 33
+          },
+          "requests": {
+            "feedback": [
+              33,
+              15.305,
+              52.606
+            ],
+            "profile": [
+              33,
+              0.05,
+              0.201
+            ],
+            "select": [
+              33,
+              8.743,
+              77.594
+            ],
+            "mediaVisits": [
+              33,
+              0.0,
+              0.0
+            ],
+            "indexedMedia": [
+              33,
+              1.0,
+              1.0
+            ],
+            "markerNodes": [
+              33,
+              9.0,
+              9.0
+            ],
+            "markerQueries": [
+              33,
+              0.0,
+              0.0
+            ],
+            "sourceCostAll": [
+              33,
+              69.569,
+              134.271
+            ],
+            "copyCostAll": [
+              33,
+              61.408,
+              130.937
+            ],
+            "validationAll": [
+              33,
+              28.739,
+              79.641
+            ],
+            "controlCostAll": [
+              33,
+              139.155,
+              214.605
+            ],
+            "menuVisits": [
+              33,
+              0.0,
+              0.0
+            ],
+            "menuControls": [
+              33,
+              2.0,
+              4.0
+            ],
+            "menuDetection": [
+              33,
+              26.863,
+              67.179
+            ],
+            "destinationRechecks": [
+              33,
+              0.0,
+              0.0
+            ],
+            "dispatchAll": [
+              33,
+              59.269,
+              94.943
+            ],
+            "transitionWaitAll": [
+              33,
+              665.0,
+              1305.0
+            ],
+            "acquired": [
+              33,
+              1100.0,
+              1341.0
+            ],
+            "queue": [
+              33,
+              92.0,
+              149.0
+            ],
+            "transfer": [
+              33,
+              149.0,
+              473.0
+            ],
+            "total": [
+              33,
+              1176.0,
+              1407.0
+            ]
+          },
+          "compactFeedOwnerRechecks": 0,
+          "steps": {
+            "COPY/DYNAMIC": {
+              "results": {
+                "dispatched": 33,
+                "changed_before_action": 9
+              },
+              "fallbacks": {
+                "layout_changed": 15
+              },
+              "cold": 1,
+              "totalWalks": 0,
+              "discovery": 42,
+              "above100ms": 1,
+              "probes": [
+                42,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                42,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                42,
+                3.0,
+                4.0
+              ],
+              "lookup": [
+                42,
+                0.064,
+                0.192
+              ],
+              "validation": [
+                42,
+                6.357,
+                19.148
+              ],
+              "local": [
+                42,
+                42.133,
+                91.908
+              ],
+              "action": [
+                42,
+                14.735,
+                32.704
+              ]
+            },
+            "COPY/NONE": {
+              "results": {
+                "ambiguous_target": 1
+              },
+              "fallbacks": {},
+              "cold": 0,
+              "totalWalks": 0,
+              "discovery": 1,
+              "above100ms": 0,
+              "probes": [
+                1,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                1,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                1,
+                2.0,
+                2.0
+              ],
+              "lookup": [
+                1,
+                0.095,
+                0.095
+              ],
+              "validation": [
+                1,
+                0.0,
+                0.0
+              ],
+              "local": [
+                1,
+                78.04,
+                78.04
+              ],
+              "action": [
+                1,
+                0.0,
+                0.0
+              ]
+            },
+            "SHARE/DYNAMIC": {
+              "results": {
+                "dispatched": 2
+              },
+              "fallbacks": {},
+              "cold": 0,
+              "totalWalks": 0,
+              "discovery": 2,
+              "above100ms": 1,
+              "probes": [
+                2,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                2,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                2,
+                21.0,
+                21.0
+              ],
+              "lookup": [
+                2,
+                17.63,
+                33.517
+              ],
+              "validation": [
+                2,
+                31.21,
+                35.339
+              ],
+              "local": [
+                2,
+                116.322,
+                134.271
+              ],
+              "action": [
+                2,
+                51.51,
+                81.556
+              ]
+            },
+            "SHARE/STATIC": {
+              "results": {
+                "dispatched": 31
+              },
+              "fallbacks": {},
+              "cold": 1,
+              "totalWalks": 0,
+              "discovery": 0,
+              "above100ms": 6,
+              "probes": [
+                31,
+                1.0,
+                1.0
+              ],
+              "visited": [
+                31,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                31,
+                13.0,
+                13.0
+              ],
+              "lookup": [
+                31,
+                3.712,
+                33.686
+              ],
+              "validation": [
+                31,
+                17.32,
+                62.429
+              ],
+              "local": [
+                31,
+                66.75,
+                128.317
+              ],
+              "action": [
+                31,
+                37.446,
+                60.735
+              ]
+            }
+          }
+        },
+        "scale-010": {
+          "outcomes": {
+            "accepted": 33
+          },
+          "requests": {
+            "feedback": [
+              33,
+              14.078,
+              35.196
+            ],
+            "profile": [
+              33,
+              0.05,
+              0.438
+            ],
+            "select": [
+              33,
+              17.069,
+              74.671
+            ],
+            "mediaVisits": [
+              33,
+              0.0,
+              0.0
+            ],
+            "indexedMedia": [
+              33,
+              1.0,
+              1.0
+            ],
+            "markerNodes": [
+              33,
+              9.0,
+              9.0
+            ],
+            "markerQueries": [
+              33,
+              0.0,
+              0.0
+            ],
+            "sourceCostAll": [
+              33,
+              79.147,
+              137.028
+            ],
+            "copyCostAll": [
+              33,
+              36.613,
+              127.142
+            ],
+            "validationAll": [
+              33,
+              30.592,
+              71.246
+            ],
+            "controlCostAll": [
+              33,
+              127.639,
+              198.359
+            ],
+            "menuVisits": [
+              33,
+              0.0,
+              0.0
+            ],
+            "menuControls": [
+              33,
+              2.0,
+              4.0
+            ],
+            "menuDetection": [
+              33,
+              15.563,
+              70.096
+            ],
+            "destinationRechecks": [
+              33,
+              0.0,
+              0.0
+            ],
+            "dispatchAll": [
+              33,
+              65.27,
+              96.213
+            ],
+            "transitionWaitAll": [
+              33,
+              604.0,
+              1354.0
+            ],
+            "acquired": [
+              33,
+              1062.0,
+              1339.0
+            ],
+            "queue": [
+              33,
+              94.0,
+              190.0
+            ],
+            "transfer": [
+              33,
+              132.0,
+              388.0
+            ],
+            "total": [
+              33,
+              1164.0,
+              1468.0
+            ]
+          },
+          "compactFeedOwnerRechecks": 0,
+          "steps": {
+            "COPY/DYNAMIC": {
+              "results": {
+                "dispatched": 33,
+                "changed_before_action": 4
+              },
+              "fallbacks": {
+                "layout_changed": 16
+              },
+              "cold": 1,
+              "totalWalks": 0,
+              "discovery": 37,
+              "above100ms": 3,
+              "probes": [
+                37,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                37,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                37,
+                3.0,
+                3.0
+              ],
+              "lookup": [
+                37,
+                0.095,
+                10.233
+              ],
+              "validation": [
+                37,
+                7.555,
+                23.053
+              ],
+              "local": [
+                37,
+                36.03,
+                106.308
+              ],
+              "action": [
+                37,
+                19.41,
+                42.16
+              ]
+            },
+            "COPY/NONE": {
+              "results": {
+                "ambiguous_target": 1
+              },
+              "fallbacks": {},
+              "cold": 0,
+              "totalWalks": 0,
+              "discovery": 1,
+              "above100ms": 0,
+              "probes": [
+                1,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                1,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                1,
+                2.0,
+                2.0
+              ],
+              "lookup": [
+                1,
+                0.038,
+                0.038
+              ],
+              "validation": [
+                1,
+                0.0,
+                0.0
+              ],
+              "local": [
+                1,
+                20.645,
+                20.645
+              ],
+              "action": [
+                1,
+                0.0,
+                0.0
+              ]
+            },
+            "SHARE/DYNAMIC": {
+              "results": {
+                "dispatched": 1
+              },
+              "fallbacks": {},
+              "cold": 0,
+              "totalWalks": 0,
+              "discovery": 1,
+              "above100ms": 1,
+              "probes": [
+                1,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                1,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                1,
+                21.0,
+                21.0
+              ],
+              "lookup": [
+                1,
+                1.467,
+                1.467
+              ],
+              "validation": [
+                1,
+                41.163,
+                41.163
+              ],
+              "local": [
+                1,
+                168.234,
+                168.234
+              ],
+              "action": [
+                1,
+                88.541,
+                88.541
+              ]
+            },
+            "SHARE/STATIC": {
+              "results": {
+                "dispatched": 32
+              },
+              "fallbacks": {},
+              "cold": 1,
+              "totalWalks": 0,
+              "discovery": 0,
+              "above100ms": 10,
+              "probes": [
+                32,
+                1.0,
+                1.0
+              ],
+              "visited": [
+                32,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                32,
+                13.0,
+                13.0
+              ],
+              "lookup": [
+                32,
+                12.168,
+                61.107
+              ],
+              "validation": [
+                32,
+                21.886,
+                53.326
+              ],
+              "local": [
+                32,
+                78.781,
+                136.988
+              ],
+              "action": [
+                32,
+                39.525,
+                66.577
+              ]
+            }
+          }
+        },
+        "scale-100": {
+          "outcomes": {
+            "accepted": 33
+          },
+          "requests": {
+            "feedback": [
+              33,
+              14.647,
+              30.497
+            ],
+            "profile": [
+              33,
+              0.061,
+              1.262
+            ],
+            "select": [
+              33,
+              18.893,
+              55.375
+            ],
+            "mediaVisits": [
+              33,
+              0.0,
+              0.0
+            ],
+            "indexedMedia": [
+              33,
+              1.0,
+              1.0
+            ],
+            "markerNodes": [
+              33,
+              9.0,
+              9.0
+            ],
+            "markerQueries": [
+              33,
+              0.0,
+              0.0
+            ],
+            "sourceCostAll": [
+              33,
+              77.017,
+              134.593
+            ],
+            "copyCostAll": [
+              33,
+              74.317,
+              164.548
+            ],
+            "validationAll": [
+              33,
+              35.167,
+              81.989
+            ],
+            "controlCostAll": [
+              33,
+              156.279,
+              235.268
+            ],
+            "menuVisits": [
+              33,
+              0.0,
+              0.0
+            ],
+            "menuControls": [
+              33,
+              2.0,
+              4.0
+            ],
+            "menuDetection": [
+              33,
+              30.653,
+              96.388
+            ],
+            "destinationRechecks": [
+              33,
+              0.0,
+              0.0
+            ],
+            "dispatchAll": [
+              33,
+              63.693,
+              102.407
+            ],
+            "transitionWaitAll": [
+              33,
+              656.0,
+              1289.0
+            ],
+            "acquired": [
+              33,
+              1104.0,
+              1393.0
+            ],
+            "queue": [
+              33,
+              133.0,
+              236.0
+            ],
+            "transfer": [
+              33,
+              148.0,
+              460.0
+            ],
+            "total": [
+              33,
+              1282.0,
+              1463.0
+            ]
+          },
+          "compactFeedOwnerRechecks": 0,
+          "steps": {
+            "COPY/DYNAMIC": {
+              "results": {
+                "dispatched": 33,
+                "changed_before_action": 11
+              },
+              "fallbacks": {
+                "layout_changed": 18
+              },
+              "cold": 1,
+              "totalWalks": 0,
+              "discovery": 44,
+              "above100ms": 5,
+              "probes": [
+                44,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                44,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                44,
+                3.0,
+                3.0
+              ],
+              "lookup": [
+                44,
+                0.095,
+                0.406
+              ],
+              "validation": [
+                44,
+                10.306,
+                26.299
+              ],
+              "local": [
+                44,
+                37.044,
+                126.9
+              ],
+              "action": [
+                44,
+                16.741,
+                49.666
+              ]
+            },
+            "COPY/NONE": {
+              "results": {
+                "ambiguous_target": 3
+              },
+              "fallbacks": {},
+              "cold": 0,
+              "totalWalks": 0,
+              "discovery": 3,
+              "above100ms": 1,
+              "probes": [
+                3,
+                0.0,
+                0.0
+              ],
+              "visited": [
+                3,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                3,
+                2.0,
+                2.0
+              ],
+              "lookup": [
+                3,
+                0.073,
+                0.089
+              ],
+              "validation": [
+                3,
+                0.0,
+                0.0
+              ],
+              "local": [
+                3,
+                95.445,
+                156.149
+              ],
+              "action": [
+                3,
+                0.0,
+                0.0
+              ]
+            },
+            "SHARE/STATIC": {
+              "results": {
+                "dispatched": 33
+              },
+              "fallbacks": {},
+              "cold": 1,
+              "totalWalks": 0,
+              "discovery": 0,
+              "above100ms": 8,
+              "probes": [
+                33,
+                1.0,
+                1.0
+              ],
+              "visited": [
+                33,
+                0.0,
+                0.0
+              ],
+              "controls": [
+                33,
+                13.0,
+                13.0
+              ],
+              "lookup": [
+                33,
+                4.39,
+                29.299
+              ],
+              "validation": [
+                33,
+                19.89,
+                54.692
+              ],
+              "local": [
+                33,
+                77.017,
+                134.593
+              ],
+              "action": [
+                33,
+                38.466,
+                68.485
+              ]
+            }
+          }
+        }
+      },
+      "items": [
+        [
+          "scale-000-00",
+          "VIEWER",
+          "1",
+          "accepted",
+          977.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36100,
+          3112,
+          682,
+          725,
+          19211,
+          "99924ae04dfb520e574af303d07d8d731655c07869640fbd5ec7f2a888b7429b"
+        ],
+        [
+          "scale-000-01",
+          "VIEWER",
+          "1",
+          "accepted",
+          1104.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36101,
+          3113,
+          683,
+          726,
+          19564,
+          "df75ae1b970acc840b0fd576dbc611233477f75731d570e6c999c59754c744c4"
+        ],
+        [
+          "scale-000-02",
+          "VIEWER",
+          "1",
+          "accepted",
+          1385.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36102,
+          3114,
+          684,
+          727,
+          20139,
+          "19a8e933f05dba3122208420e581bf67dc3806a2b280d0a0ed0f6d03c797631f"
+        ],
+        [
+          "scale-000-03",
+          "VIEWER",
+          "1",
+          "accepted",
+          1407.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36103,
+          3115,
+          685,
+          728,
+          20077,
+          "63a158d8f577bfef6b0cfd22f3eeded2f03657613dc2f6c388f9e375c439a699"
+        ],
+        [
+          "scale-000-04",
+          "VIEWER",
+          "1",
+          "accepted",
+          1179.0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          36104,
+          3116,
+          686,
+          729,
+          19912,
+          "f13558ef656ffa74e343a653e076acd8437992beaa236d9b4df9da66040a70c0"
+        ],
+        [
+          "scale-000-05",
+          "VIEWER",
+          "1",
+          "accepted",
+          1146.0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          36105,
+          3117,
+          687,
+          730,
+          19137,
+          "1a5a53e7b99f6f6094d84fde186cb1aa8dc5c398cef40fcc99ce37a281ff4f49"
+        ],
+        [
+          "scale-000-06",
+          "VIEWER",
+          "1",
+          "accepted",
+          1309.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36106,
+          3118,
+          688,
+          731,
+          18849,
+          "5c4c59456e59ee8c6505f82d5d30f51032ae78e5f79f2c343aefdf44216fe098"
+        ],
+        [
+          "scale-000-07",
+          "VIEWER",
+          "1",
+          "accepted",
+          1115.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36107,
+          3119,
+          689,
+          732,
+          20163,
+          "dabd2fa49f62854214ded098ffacc8255905a6aba4aa669cc1ceb8ecb2e6f467"
+        ],
+        [
+          "scale-000-08",
+          "VIEWER",
+          "1",
+          "accepted",
+          1366.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36108,
+          3120,
+          690,
+          733,
+          20283,
+          "93998a7b338b26aa97ddb53d279bbea663c0f62d1037604c25b665382cec82df"
+        ],
+        [
+          "scale-000-09",
+          "VIEWER",
+          "1",
+          "accepted",
+          980.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36109,
+          3121,
+          691,
+          734,
+          20051,
+          "e22e125d74a51819830b4be00c48dec193ab9fa89b8e971975f0f8e78a94da9a"
+        ],
+        [
+          "scale-000-10",
+          "VIEWER",
+          "1",
+          "accepted",
+          1125.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36110,
+          3122,
+          692,
+          735,
+          19581,
+          "c847127744bf72b5c8ed0ee81dd3ae4df0043412150ce34338f86a5a2da17b9b"
+        ],
+        [
+          "scale-000-11",
+          "VIEWER",
+          "1",
+          "accepted",
+          1030.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36111,
+          3123,
+          693,
+          736,
+          19140,
+          "8507b5002141a08be3bc0f690a954e4dd1fd4b11925c65e04801821ea00f847e"
+        ],
+        [
+          "scale-000-12",
+          "VIEWER",
+          "1",
+          "accepted",
+          1058.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36112,
+          3124,
+          694,
+          737,
+          19358,
+          "2269004af72579fc0fa4c2e4ee04f734a9fe3442d9d96daab8f41618db228c91"
+        ],
+        [
+          "scale-000-13",
+          "VIEWER",
+          "1",
+          "accepted",
+          1487.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36113,
+          3125,
+          695,
+          738,
+          18226,
+          "6d2c96bba214de42e31a69a6419e19a9094c8f258dceee98681a8af0ae4afd37"
+        ],
+        [
+          "scale-000-14",
+          "VIEWER",
+          "1",
+          "accepted",
+          1176.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36114,
+          3126,
+          696,
+          739,
+          18474,
+          "bcfda3a005ae966bc9f55c58e25b815a0bc458c5cbb2f1f41b7f9ac4d71513b5"
+        ],
+        [
+          "scale-000-15",
+          "VIEWER",
+          "1",
+          "accepted",
+          1072.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36115,
+          3127,
+          697,
+          740,
+          19465,
+          "7edf37676a7db0190a0eacd9758b4c622412a1dbb06138354a8fd5b8b922bd8b"
+        ],
+        [
+          "scale-000-16",
+          "VIEWER",
+          "1",
+          "accepted",
+          1049.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36116,
+          3128,
+          698,
+          741,
+          18292,
+          "6deca379f2bd82d170d7064b4f082a04fb8a929b4d171867b00f9da15362a1d0"
+        ],
+        [
+          "scale-000-17",
+          "VIEWER",
+          "1",
+          "accepted",
+          1048.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36117,
+          3129,
+          699,
+          742,
+          18782,
+          "c4e562b3b669ed3a56a1c8e7001d6f8de79e8ea79fdaf593d001b32d7e085c51"
+        ],
+        [
+          "scale-000-18",
+          "VIEWER",
+          "1",
+          "accepted",
+          1363.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36118,
+          3130,
+          700,
+          743,
+          20123,
+          "45299bd3231a0926aa26a318aa77c36ad622473dfe8494ef90476eb7f10ad2e5"
+        ],
+        [
+          "scale-000-19",
+          "VIEWER",
+          "1",
+          "accepted",
+          1270.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36119,
+          3131,
+          701,
+          744,
+          20171,
+          "a721a868974e8c9503b24ca89c0af8bde5a84448a2d29124c32f93281815f92a"
+        ],
+        [
+          "scale-000-20",
+          "VIEWER",
+          "1",
+          "accepted",
+          1257.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36120,
+          3132,
+          702,
+          745,
+          20621,
+          "6a81ec70f8c5dea790dfc60c8f9e681a7710700cdeb9b38bd9c1609fea5b518f"
+        ],
+        [
+          "scale-000-21",
+          "VIEWER",
+          "1",
+          "accepted",
+          1351.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36121,
+          3133,
+          703,
+          746,
+          19563,
+          "4f512f0e5ca1abca443c91a550f0ab451bbb795ca24f2eda59de4196cb674e69"
+        ],
+        [
+          "scale-000-22",
+          "VIEWER",
+          "1",
+          "accepted",
+          1076.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36122,
+          3134,
+          704,
+          747,
+          19611,
+          "bb6300173e5f04b27cd9cd3999f54d52c09ac651e87473b841a3df75f5b2c29b"
+        ],
+        [
+          "scale-000-23",
+          "VIEWER",
+          "1",
+          "accepted",
+          1086.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36123,
+          3135,
+          705,
+          748,
+          19249,
+          "9b66afa9baac810ce8f4c71ac67a6ec2697433a86989ff97352c98190cde0908"
+        ],
+        [
+          "scale-000-24",
+          "VIEWER",
+          "1",
+          "accepted",
+          1392.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36124,
+          3136,
+          706,
+          749,
+          19708,
+          "846a5438deb33ab03122f9236a5c8d1f48bce36c1063ecc121f82261c204d7c1"
+        ],
+        [
+          "scale-000-25",
+          "VIEWER",
+          "1",
+          "accepted",
+          1156.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36125,
+          3137,
+          707,
+          750,
+          19576,
+          "6fddbeae74320f2314a889de7f621772efbda9390331dc11f33c7ff63e325b9e"
+        ],
+        [
+          "scale-000-26",
+          "VIEWER",
+          "1",
+          "accepted",
+          1109.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36126,
+          3138,
+          708,
+          751,
+          19555,
+          "7a301c5fcda4b45a877631aba6c049af05fd0640d14ff78de30077c8beb0f199"
+        ],
+        [
+          "scale-000-27",
+          "VIEWER",
+          "1",
+          "accepted",
+          1258.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36127,
+          3139,
+          709,
+          752,
+          19954,
+          "cbfd2b2b7a1863b630178591fe3dc97a30675e21535c68f976a15ebdaed14421"
+        ],
+        [
+          "scale-000-28",
+          "VIEWER",
+          "1",
+          "accepted",
+          1120.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36128,
+          3140,
+          710,
+          753,
+          20944,
+          "44e3c3d0c5448613515187c06a674a93fe51e54f305056796b6fa406e848e3ba"
+        ],
+        [
+          "scale-000-29",
+          "VIEWER",
+          "1",
+          "accepted",
+          1316.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36129,
+          3141,
+          711,
+          754,
+          20854,
+          "ad48e4084d13a08c4eb6e9f72ed4c2ade24bc071cceb7723ff549a56eb8747f8"
+        ],
+        [
+          "scale-000-30",
+          "VIEWER",
+          "1",
+          "accepted",
+          1387.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36130,
+          3142,
+          712,
+          755,
+          20096,
+          "9bcacdf929bdf628dd6812ae66060dee0872f7db945208690f2e1174d7961846"
+        ],
+        [
+          "scale-000-31",
+          "VIEWER",
+          "1",
+          "accepted",
+          1255.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36131,
+          3143,
+          713,
+          756,
+          18753,
+          "08c13863a95ad47dae5fad0b533939d137259c5551d3c1e71a80fa916da9e453"
+        ],
+        [
+          "scale-000-32",
+          "VIEWER",
+          "1",
+          "accepted",
+          1264.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36132,
+          3144,
+          714,
+          757,
+          19324,
+          "21ce63e5635453748000460cc6daa073d29e7ad0420a2dfdc1d756031eba72d8"
+        ],
+        [
+          "scale-010-00",
+          "VIEWER",
+          "1",
+          "accepted",
+          1112.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36200,
+          3145,
+          782,
+          716,
+          21478,
+          "0a0980c768303cb9723283bdf398c10d3393c7dc389e6d5d577dad8b723e10d4"
+        ],
+        [
+          "scale-010-01",
+          "VIEWER",
+          "1",
+          "accepted",
+          1172.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36201,
+          3146,
+          783,
+          717,
+          20829,
+          "412dfb706c9877279bef4bbc82ca2a722e6ba27b3d51aeb2ef3079f437888253"
+        ],
+        [
+          "scale-010-02",
+          "VIEWER",
+          "1",
+          "accepted",
+          1110.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36202,
+          3147,
+          784,
+          718,
+          19247,
+          "07d51b9e57399540d175883a9a6fe5d3d634271c292123432f4592da9746b488"
+        ],
+        [
+          "scale-010-03",
+          "VIEWER",
+          "1",
+          "accepted",
+          1230.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36203,
+          3148,
+          785,
+          719,
+          21386,
+          "3d53a6e2d0fbbed7375bb60678d28bddb143e9ba469819784153c60a93fba544"
+        ],
+        [
+          "scale-010-04",
+          "VIEWER",
+          "1",
+          "accepted",
+          1149.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36204,
+          3149,
+          786,
+          720,
+          21690,
+          "4f2fba17bbaae854c5a9a4cf09ab955484bcaec505b41f380b3e517ea220373e"
+        ],
+        [
+          "scale-010-05",
+          "VIEWER",
+          "1",
+          "accepted",
+          1119.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36205,
+          3150,
+          787,
+          721,
+          22035,
+          "f1a4d2684c9d4fff342a63f96d61335d73d25788443a3afd0bf5243f4e673290"
+        ],
+        [
+          "scale-010-06",
+          "VIEWER",
+          "1",
+          "accepted",
+          1096.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36206,
+          3151,
+          788,
+          722,
+          21560,
+          "239791efdcd57f38f32ff61ab22dc1d941f1c4f28b3a9159ff1b30f90e5c23a7"
+        ],
+        [
+          "scale-010-07",
+          "VIEWER",
+          "1",
+          "accepted",
+          1071.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36207,
+          3152,
+          640,
+          723,
+          18943,
+          "7fcb240e8ddf80b5484337a910cfbb1ea9446fd542fe61faab477f24c038e8ea"
+        ],
+        [
+          "scale-010-08",
+          "VIEWER",
+          "1",
+          "accepted",
+          1060.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36208,
+          3153,
+          641,
+          724,
+          20145,
+          "d9478dada94dca94831fbfa202ffe1374ce61f4efcda5e562870252739ccfa56"
+        ],
+        [
+          "scale-010-09",
+          "VIEWER",
+          "1",
+          "accepted",
+          1147.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36209,
+          3154,
+          642,
+          725,
+          20511,
+          "12d0f54d71a3057beeb8ea7217ade7259571680bc282d83a9f58c3f832e984ce"
+        ],
+        [
+          "scale-010-10",
+          "VIEWER",
+          "1",
+          "accepted",
+          1145.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36210,
+          3155,
+          643,
+          726,
+          19476,
+          "bacdc9756797a11bfde938e653fbf28b22c914a481751405652c7ed4641a8bb2"
+        ],
+        [
+          "scale-010-11",
+          "VIEWER",
+          "1",
+          "accepted",
+          1373.0,
+          [
+            "SHARE/DYNAMIC",
+            "COPY/DYNAMIC"
+          ],
+          36211,
+          3156,
+          644,
+          727,
+          17489,
+          "95b5e7915331a92c6d9adf6e2c006a9a71f33ce9856d4155b87bfba1c80ff499"
+        ],
+        [
+          "scale-010-12",
+          "VIEWER",
+          "1",
+          "accepted",
+          1192.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36212,
+          3157,
+          645,
+          728,
+          17980,
+          "8d3a86c144d08e653500a4fbaa175e70bf45c62d3abdf89f46d3bc9d60d6a162"
+        ],
+        [
+          "scale-010-13",
+          "VIEWER",
+          "1",
+          "accepted",
+          1069.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36213,
+          3158,
+          646,
+          729,
+          19015,
+          "8d22bbee9db0dc454a014384365340c6358f0950e11c593c89f1a119fa8b4dc9"
+        ],
+        [
+          "scale-010-14",
+          "VIEWER",
+          "1",
+          "accepted",
+          1164.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36214,
+          3159,
+          647,
+          730,
+          18813,
+          "6e2f529bd2ffe2aa6387104e9a152e973ad2887e029745055546eb36e33ff994"
+        ],
+        [
+          "scale-010-15",
+          "VIEWER",
+          "1",
+          "accepted",
+          1270.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36215,
+          3160,
+          648,
+          731,
+          18120,
+          "4ec5354435bd46c769fa42ac45546cf50bf69a874e7bd519b9ba2d2f899c1f36"
+        ],
+        [
+          "scale-010-16",
+          "VIEWER",
+          "1",
+          "accepted",
+          1198.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36216,
+          3161,
+          649,
+          732,
+          19304,
+          "d5c42318e7aa6c2f33c3656645621c9c4a8a1c792178e6fe71cc2a9f0e0710f8"
+        ],
+        [
+          "scale-010-17",
+          "VIEWER",
+          "1",
+          "accepted",
+          1030.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36217,
+          3162,
+          650,
+          733,
+          19514,
+          "41367515a9306a62319a86f29b93d20c069713803fb809ee8860291c4ac74c18"
+        ],
+        [
+          "scale-010-18",
+          "VIEWER",
+          "1",
+          "accepted",
+          1292.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36218,
+          3163,
+          651,
+          734,
+          20155,
+          "28d4a74636da88363b19462f94bd29f0ab7242008e3724a8524a5370bf72c0eb"
+        ],
+        [
+          "scale-010-19",
+          "VIEWER",
+          "1",
+          "accepted",
+          1052.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36219,
+          3164,
+          652,
+          735,
+          19111,
+          "77006580bde678d6d9bc1c8ebc19a4b11a5ac6be1775fd91c8472da24829ee47"
+        ],
+        [
+          "scale-010-20",
+          "VIEWER",
+          "1",
+          "accepted",
+          1205.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36220,
+          3165,
+          653,
+          736,
+          18718,
+          "239bfc2c639bbfbd697b86d9a115b1237e76965a2ad8568b4036935b86207757"
+        ],
+        [
+          "scale-010-21",
+          "VIEWER",
+          "1",
+          "accepted",
+          1477.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36221,
+          3166,
+          654,
+          737,
+          18887,
+          "f6ce22b9b6bc6cc4f85f26dbaa812a0d4c9ac023e002a6e75552ae21bf1d0795"
+        ],
+        [
+          "scale-010-22",
+          "VIEWER",
+          "1",
+          "accepted",
+          1210.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36222,
+          3167,
+          655,
+          738,
+          18782,
+          "83b910ec20fb7c9f3d2b802e3b2d7ba3125bf42fca8b5176c97d315ea972700a"
+        ],
+        [
+          "scale-010-23",
+          "VIEWER",
+          "1",
+          "accepted",
+          1115.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36223,
+          3168,
+          656,
+          739,
+          18257,
+          "f77c84b655d47cb6d32da8d0c168e7da74f235ea913d00cf998415c7b01843ec"
+        ],
+        [
+          "scale-010-24",
+          "VIEWER",
+          "1",
+          "accepted",
+          1180.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36224,
+          3169,
+          657,
+          740,
+          18265,
+          "20823e51870ea587e82f86576dc2b2dfcb6178d09ddda19d8bf40383dc15eea1"
+        ],
+        [
+          "scale-010-25",
+          "VIEWER",
+          "1",
+          "accepted",
+          1297.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36225,
+          3170,
+          658,
+          741,
+          19846,
+          "1ec9794ec8f07c95009ad275a65acb5b2ddc979c94f143667468b551c34536a5"
+        ],
+        [
+          "scale-010-26",
+          "VIEWER",
+          "1",
+          "accepted",
+          1143.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36226,
+          3171,
+          659,
+          742,
+          18398,
+          "20ed6408e8ba45eaa485008ff07e305eb5789d89cdfd8b5d63c57e0abf591467"
+        ],
+        [
+          "scale-010-27",
+          "VIEWER",
+          "1",
+          "accepted",
+          1170.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36227,
+          3172,
+          660,
+          743,
+          19030,
+          "5d78ce4b4b2ce952b9c5caa92ecdde171630ebcc8a3642bb4e21c79960f9d1b5"
+        ],
+        [
+          "scale-010-28",
+          "VIEWER",
+          "1",
+          "accepted",
+          1415.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36228,
+          3173,
+          661,
+          744,
+          19570,
+          "5fbbf90c7a30ba12f1bd49cf865f1d71e619b280c4b42c189a0098a3eeb279f4"
+        ],
+        [
+          "scale-010-29",
+          "VIEWER",
+          "1",
+          "accepted",
+          1005.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36229,
+          3174,
+          662,
+          745,
+          19805,
+          "5f55c94b69ce141add8a3c55e8b077b21ea0d4285e98da3c64497bb8265f7d14"
+        ],
+        [
+          "scale-010-30",
+          "VIEWER",
+          "1",
+          "accepted",
+          1189.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36230,
+          3175,
+          663,
+          746,
+          18937,
+          "ef5ffdd5e036c8ae32773094833ce58c81050734bdc069531121dc628a9d419d"
+        ],
+        [
+          "scale-010-31",
+          "VIEWER",
+          "1",
+          "accepted",
+          1036.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36231,
+          3176,
+          664,
+          747,
+          19312,
+          "9209675b0d9f53d1e14022b1b46a2021b677771540f4de6b5b379b9238f6d145"
+        ],
+        [
+          "scale-010-32",
+          "VIEWER",
+          "1",
+          "accepted",
+          1468.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36232,
+          3177,
+          665,
+          748,
+          19106,
+          "05ac324e7917c5e8ccd1dccf1c494268e00791b1b8a98b4546dd2c116388edbe"
+        ],
+        [
+          "scale-100-00",
+          "VIEWER",
+          "1",
+          "accepted",
+          1197.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36300,
+          3178,
+          733,
+          707,
+          19771,
+          "7875b2447ff7b9531af307cd0fbfb605781ba9d3fb35f27d13389b3e80b93cda"
+        ],
+        [
+          "scale-100-01",
+          "VIEWER",
+          "1",
+          "accepted",
+          1331.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36301,
+          3179,
+          734,
+          708,
+          19830,
+          "4835b051769daf1fbd0f32e6d2f1f95d99c45afb1716815ea2bfc03fcb78b399"
+        ],
+        [
+          "scale-100-02",
+          "VIEWER",
+          "1",
+          "accepted",
+          1301.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36302,
+          3180,
+          735,
+          709,
+          20519,
+          "39a7b4dfbe51aaf0ba5b27f7b88d26c0f684b6305bffb9a5fa09db966d96af69"
+        ],
+        [
+          "scale-100-03",
+          "VIEWER",
+          "1",
+          "accepted",
+          1463.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36303,
+          3181,
+          736,
+          710,
+          19125,
+          "db016d0cbe335dfb54c2d491d933a2f1709f50bfa0eb5aa0bab64c59909a6f03"
+        ],
+        [
+          "scale-100-04",
+          "VIEWER",
+          "1",
+          "accepted",
+          1184.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36304,
+          3182,
+          737,
+          711,
+          20579,
+          "1814b6a18d39c0db610d6dc0ee51babe6c22101dbe44da94b8e9c08afcc2cd95"
+        ],
+        [
+          "scale-100-05",
+          "VIEWER",
+          "1",
+          "accepted",
+          1325.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36305,
+          3183,
+          738,
+          712,
+          21242,
+          "30e4bca6b2d49b8e43a21eeb239a259f4de464699b9c6615bfc9b471132b7ad1"
+        ],
+        [
+          "scale-100-06",
+          "VIEWER",
+          "1",
+          "accepted",
+          1430.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36306,
+          3184,
+          739,
+          713,
+          20204,
+          "76401e43ae4dbe2fe74ad43513fbb2fea64f86c15352707ae77cfed69a49a807"
+        ],
+        [
+          "scale-100-07",
+          "VIEWER",
+          "1",
+          "accepted",
+          1366.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36307,
+          3185,
+          740,
+          714,
+          20399,
+          "ea4b5cdcd94e147081699119864aaa735c52a0941d16ecb4a6d47e1e0cd84994"
+        ],
+        [
+          "scale-100-08",
+          "VIEWER",
+          "1",
+          "accepted",
+          1142.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36308,
+          3186,
+          741,
+          715,
+          19978,
+          "aa3664947c2abd67ea600133d67e4921dc826b37a98eeb6bfca79e38347b7e25"
+        ],
+        [
+          "scale-100-09",
+          "VIEWER",
+          "1",
+          "accepted",
+          1422.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36309,
+          3187,
+          742,
+          716,
+          21096,
+          "753d28e1b3076e96c0203c647e71aea8e978dd0bf7f03567c6f1a4dbef5e1bae"
+        ],
+        [
+          "scale-100-10",
+          "VIEWER",
+          "1",
+          "accepted",
+          1395.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36310,
+          3188,
+          743,
+          717,
+          19654,
+          "eb7c03082fba74276450e65850df0d02ea0c6d75453854ce6df9cfb768959b0b"
+        ],
+        [
+          "scale-100-11",
+          "VIEWER",
+          "1",
+          "accepted",
+          1282.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36311,
+          3189,
+          744,
+          718,
+          19228,
+          "8c418878fa4e59f9ec0a329f513f4b218f55f03f98294348fb792c5e3f0ca00a"
+        ],
+        [
+          "scale-100-12",
+          "VIEWER",
+          "1",
+          "accepted",
+          1096.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36312,
+          3190,
+          745,
+          719,
+          19822,
+          "1b5bc9573c4621b1b7b0f327196555377a63dbdf03d7f318c1902cda5bdf1359"
+        ],
+        [
+          "scale-100-13",
+          "VIEWER",
+          "1",
+          "accepted",
+          1183.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36313,
+          3191,
+          746,
+          720,
+          19453,
+          "4859202bc6276c6622431c6e51c739b2d406550cec68368419b1b21df2e95c95"
+        ],
+        [
+          "scale-100-14",
+          "VIEWER",
+          "1",
+          "accepted",
+          1282.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36314,
+          3192,
+          747,
+          721,
+          20048,
+          "e3f9a04f497b15aa763b099ee43e7244cfff294a97d51dd78768c3ee7da9f231"
+        ],
+        [
+          "scale-100-15",
+          "VIEWER",
+          "1",
+          "accepted",
+          1388.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36315,
+          3193,
+          748,
+          722,
+          19563,
+          "dd94142eea29edb7043bf71eed72ecc907ea6c90f5611b8aef58743c555bf552"
+        ],
+        [
+          "scale-100-16",
+          "VIEWER",
+          "1",
+          "accepted",
+          1155.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36316,
+          3194,
+          749,
+          723,
+          19070,
+          "f9690538f8724843d9bd3f9cf57dd40f8acd4e1d7c8f736ceaf62001605a91a8"
+        ],
+        [
+          "scale-100-17",
+          "VIEWER",
+          "1",
+          "accepted",
+          1403.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36317,
+          3195,
+          750,
+          724,
+          15880,
+          "3434dfbc117d6e9b066a817e9e79dac1ccb7f8772d3ba92876f13082b0cdf2f4"
+        ],
+        [
+          "scale-100-18",
+          "VIEWER",
+          "1",
+          "accepted",
+          1132.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36318,
+          3196,
+          751,
+          725,
+          20625,
+          "ad73bc4ce09c94f1f83de3b6830ad00bedd8fa19b3e2f7bf222f0fa93ec2c119"
+        ],
+        [
+          "scale-100-19",
+          "VIEWER",
+          "1",
+          "accepted",
+          1034.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36319,
+          3197,
+          752,
+          726,
+          20553,
+          "82abe548b3a0c04a642acee697880c4df426fda24694ec7b510ddfdd71d3962c"
+        ],
+        [
+          "scale-100-20",
+          "VIEWER",
+          "1",
+          "accepted",
+          1175.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36320,
+          3198,
+          753,
+          727,
+          21086,
+          "adb389fcff9f70ef31943a4dc27f89ceea529b255c4c4fa1179fa58de9b0202c"
+        ],
+        [
+          "scale-100-21",
+          "VIEWER",
+          "1",
+          "accepted",
+          1255.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36321,
+          3199,
+          754,
+          728,
+          19436,
+          "540a742b8dcf36f265a6e26929803676005c646ddfd062af85e923cdfecb4525"
+        ],
+        [
+          "scale-100-22",
+          "VIEWER",
+          "1",
+          "accepted",
+          1184.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36322,
+          3200,
+          755,
+          729,
+          20461,
+          "f80432b44623d6489a6fa320e520cb10162a0abe9757cae78cd95b9b6630e3c6"
+        ],
+        [
+          "scale-100-23",
+          "VIEWER",
+          "1",
+          "accepted",
+          1562.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36323,
+          3201,
+          756,
+          730,
+          20652,
+          "1fa0cd0db810ef11b3fe525ad2a98713505c245d73e99eda72ad270636f7e357"
+        ],
+        [
+          "scale-100-24",
+          "VIEWER",
+          "1",
+          "accepted",
+          1176.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36324,
+          3202,
+          757,
+          731,
+          20464,
+          "3fae1846201116136b3a678dea48aee02ccac4176eff3310d7bd8aa7b4ae788f"
+        ],
+        [
+          "scale-100-25",
+          "VIEWER",
+          "1",
+          "accepted",
+          1396.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36325,
+          3203,
+          758,
+          732,
+          20602,
+          "3359fd9a85baa7ab87a245970c22b786bd3ddef971bc6f6cacf2bbcaca814c69"
+        ],
+        [
+          "scale-100-26",
+          "VIEWER",
+          "1",
+          "accepted",
+          1192.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36326,
+          3204,
+          759,
+          733,
+          19505,
+          "0a94027622d17f761d1499150d7c4cb96bb9d7d3519998f4ba8f4f1ba32c6eb5"
+        ],
+        [
+          "scale-100-27",
+          "VIEWER",
+          "1",
+          "accepted",
+          1287.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36327,
+          3205,
+          760,
+          734,
+          20455,
+          "26dd43ae6dceffea3f8b2ee200b24486494f04d3617a55028dcdd57610139544"
+        ],
+        [
+          "scale-100-28",
+          "VIEWER",
+          "1",
+          "accepted",
+          1307.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36328,
+          3206,
+          761,
+          735,
+          20771,
+          "c35c05822b1b42f88924117fed3230280231f9d14ebd01a607f8d8cfe4c2045d"
+        ],
+        [
+          "scale-100-29",
+          "VIEWER",
+          "1",
+          "accepted",
+          1169.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36329,
+          3207,
+          762,
+          736,
+          21126,
+          "5f5b5c59b1f7c95d89d6c2646e7d46ccdcec024b1703ee4d531d6207124747c6"
+        ],
+        [
+          "scale-100-30",
+          "VIEWER",
+          "1",
+          "accepted",
+          1295.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36330,
+          3208,
+          763,
+          737,
+          19270,
+          "f6704470c68e37053c547cecd457269dd899554bf8daaa2feebe6e2a4f813fea"
+        ],
+        [
+          "scale-100-31",
+          "VIEWER",
+          "1",
+          "accepted",
+          1118.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36331,
+          3209,
+          764,
+          738,
+          20345,
+          "a9a5252fdf5f81c55f8ad1b9690a0125c6f022dfd3efce4aec958f93a9e01075"
+        ],
+        [
+          "scale-100-32",
+          "VIEWER",
+          "1",
+          "accepted",
+          1123.0,
+          [
+            "SHARE/STATIC",
+            "COPY/DYNAMIC"
+          ],
+          36332,
+          3210,
+          765,
+          739,
+          20588,
+          "5c4a2b48c4901714a631e13ec90237b0256a692253c3bf2bbd136c2f642e04c5"
+        ]
+      ]
+    }
+  }
+}

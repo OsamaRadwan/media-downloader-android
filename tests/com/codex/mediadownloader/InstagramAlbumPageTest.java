@@ -11,6 +11,14 @@ public final class InstagramAlbumPageTest {
         check(InstagramVisibleAlbum.count("1/10") == 10, "visible index total");
         check(InstagramVisibleAlbum.count("Photo 2 of 10 by Cart") == 10,
             "visible image description total");
+        check(InstagramVisibleAlbum.count("Photo 1 of 3 by Creator, Liked by others, 9 comments") == 3,
+            "nested carousel on the HMD");
+        check(InstagramVisibleAlbum.count("Video 2 of 3 by Creator\n" +
+            new String(new char[240]).replace('\0', 'x')) == 3,
+            "long description after an exact count");
+        check(InstagramVisibleAlbum.count("Photo 1 of 303 by Creator") == 0,
+            "do not take the leading digits of an invalid count");
+        check(InstagramVisibleAlbum.count("Photo 1 of 3rd") == 0, "not a complete number");
         check(InstagramVisibleAlbum.count("100/100") == 100, "bounded future total");
         check(InstagramVisibleAlbum.count("11/10") == 0, "impossible index");
         check(InstagramVisibleAlbum.count("1/101") == 0, "oversized total");

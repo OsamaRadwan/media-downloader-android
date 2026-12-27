@@ -38,7 +38,10 @@ public final class ReelActivity extends Activity {
         TextView caption = new TextView(this);
         caption.setId(R.id.clips_caption_component);
         caption.setTextColor(Color.WHITE);
-        caption.setText("Selected item A " + ITEM_A);
+        int item = getIntent().getIntExtra("window_item", 0);
+        String current = item > 0 ? "https://www.instagram.com/reel/Fixture" + item + "/" : ITEM_A;
+        caption.setText("Selected item A " + current);
+        if (item > 0) Log.i(TAG, "selectedItem=" + item);
         if (getIntent().getBooleanExtra("conflicting_identity", false))
             caption.setContentDescription("Selected item B " + ITEM_B);
         if (getIntent().getBooleanExtra("described", false))
@@ -57,12 +60,22 @@ public final class ReelActivity extends Activity {
         boolean move = getIntent().getBooleanExtra("move_after_share", false);
         boolean sticky = getIntent().getBooleanExtra("sticky", false);
         Button rail = new Button(this);
-        rail.setId(R.id.clips_viewer_share_button);
+        boolean changed = getIntent().getBooleanExtra("changed_button", false);
+        rail.setId(changed ? R.id.alternate_control : R.id.clips_viewer_share_button);
         rail.setText(swapped ? "Save" : "Share");
         rail.setContentDescription(rail.getText());
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(140, 114, Gravity.RIGHT | Gravity.BOTTOM);
         params.rightMargin = 18;
-        params.bottomMargin = 88;
+        params.bottomMargin = changed ? 232 : 88;
+        if (changed) {
+            Button save = new Button(this);
+            save.setId(R.id.clips_viewer_share_button);
+            save.setText("Save");
+            save.setOnClickListener(v -> Log.e(TAG, "WRONG old shortcut"));
+            FrameLayout.LayoutParams previousPosition = new FrameLayout.LayoutParams(params);
+            previousPosition.bottomMargin = 88;
+            root.addView(save, previousPosition);
+        }
         root.addView(rail, params);
         rail.setOnClickListener(v -> {
             if (swapped) {
@@ -97,11 +110,21 @@ public final class ReelActivity extends Activity {
                     Log.i(TAG, "viewer hidden");
                 }
                 getSystemService(ClipboardManager.class).setPrimaryClip(
-                    ClipData.newPlainText("Reel", wrong ? ITEM_B : ITEM_A));
-                Log.i(TAG, wrong ? "copied=B" : "copied=A");
+                    ClipData.newPlainText("Reel", wrong ? ITEM_B : current));
+                Log.i(TAG, wrong ? "copied=B" : item > 0 ? "copied=" + item : "copied=A");
                 if (!sticky) menu.dismiss();
+                if (getIntent().getBooleanExtra("scroll_after_copy", false)) {
+                    caption.setText("Selected item B " + ITEM_B);
+                    android.view.accessibility.AccessibilityEvent scroll =
+                        android.view.accessibility.AccessibilityEvent.obtain(
+                            android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SCROLLED);
+                    scroll.setScrollDeltaY(720);
+                    root.sendAccessibilityEventUnchecked(scroll);
+                    Log.i(TAG, "scroll_after_copy=second");
+                }
             });
-            menu.show();
+            if (getIntent().getBooleanExtra("expose_change", false)) root.postDelayed(menu::show, 300);
+            else menu.show();
             if (move) {
                 caption.setText("Selected item B " + ITEM_B);
                 Log.i(TAG, "replaced=B");

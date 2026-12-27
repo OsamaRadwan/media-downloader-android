@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
     private ImageView preview;
     private FrameLayout liveButtonHost;
     private ImageView liveButton;
-    private OverlayPlacement previewPlacement = OverlayPlacement.TIKTOK;
+    private PlacementScreen previewScreen = PlacementScreen.TIKTOK;
     private ScrollView settingsScroll;
     private RadioGroup iconStyleGroup;
     private final List<CustomIconButton> customIconButtons = new ArrayList<>();
@@ -109,11 +109,16 @@ public class MainActivity extends Activity {
         downloadRepository.importExistingAsync();
         if (state != null) {
             currentPage = state.getString("page", DOWNLOADS_PAGE);
+            focusJobId = state.getInt("focusJobId", 0);
             settingsSection = state.getString("settingsSection", SETTINGS_MENU);
+            PlacementScreen restored = PlacementScreen.forSection(state.getString("previewSection"));
+            if (restored != null) previewScreen = restored;
+            if (settingsSection.startsWith("placement:") && PlacementScreen.forSection(settingsSection) == null)
+                settingsSection = SETTINGS_PLACEMENT;
             introOutstanding = state.getBoolean("introOutstanding", false);
             notificationPromptDeferred = state.getBoolean("notificationPromptDeferred", false);
-        }
-        if (getIntent() != null && DOWNLOADS_PAGE.equals(getIntent().getStringExtra(EXTRA_PAGE))) {
+        } else if (getIntent() != null && DOWNLOADS_PAGE.equals(getIntent().getStringExtra(EXTRA_PAGE))) {
+            // A restored activity has already handled its launch notification.
             currentPage = DOWNLOADS_PAGE;
             focusJobId = getIntent().getIntExtra(EXTRA_JOB_ID, 0);
         }
@@ -171,7 +176,9 @@ public class MainActivity extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle state) {
         state.putString("page", currentPage);
+        state.putInt("focusJobId", focusJobId);
         state.putString("settingsSection", settingsSection);
+        state.putString("previewSection", previewScreen.section);
         state.putBoolean("introOutstanding", introOutstanding);
         state.putBoolean("notificationPromptDeferred", notificationPromptDeferred);
         super.onSaveInstanceState(state);
@@ -354,6 +361,7 @@ public class MainActivity extends Activity {
             addText(page, "Settings", 27, TEXT, true, 0);
             addText(page, "Choose a category. Only that category loads when opened.",
                 14, MUTED, false, 8);
+            tikTokDownloadSwitch(page);
             settingsMenuItem(page, "ic_settings_placement", "Button placement", () -> openSettingsSection(SETTINGS_PLACEMENT));
             settingsMenuItem(page, "ic_settings_appearance", "Button appearance", () -> openSettingsSection(SETTINGS_APPEARANCE));
             settingsMenuItem(page, "ic_settings_background", "Background", () -> openSettingsSection(SETTINGS_BACKGROUND));
@@ -370,33 +378,15 @@ public class MainActivity extends Activity {
         if (SETTINGS_PLACEMENT.equals(settingsSection)) {
             addText(page, "Button placement", 27, TEXT, true, 0);
             button(page, "Back to settings", () -> openSettingsSection(SETTINGS_MENU));
-            String[] names = {"TikTok", "TikTok full-screen landscape", "Instagram feed posts",
-                "Instagram Reels", "RedNote photo posts", "RedNote videos",
-                "RedNote full-screen landscape"};
-            String[] icons = {"ic_settings_placement", "ic_settings_rotate",
-                "ic_settings_feed", "ic_settings_video",
-                "ic_settings_photo", "ic_settings_video",
-                "ic_settings_rotate"};
-            OverlayPlacement[] placements = OverlayPlacement.values();
-            for (int i = 0; i < names.length; i++) {
-                final int index = i;
-                settingsMenuItem(page, icons[i], names[i], () -> {
-                    previewPlacement = placements[index];
-                    openSettingsSection("placement:" + index);
-                });
+            for (PlacementScreen screen : PlacementScreen.values()) {
+                settingsMenuItem(page, screen.icon, screen.label, () -> openSettingsSection(screen.section));
             }
             return scroll;
         }
-        boolean placementDetail = settingsSection.startsWith("placement:");
-        if (placementDetail) {
-            int index;
-            try { index = Integer.parseInt(settingsSection.substring("placement:".length())); }
-            catch (NumberFormatException error) { index = 0; }
-            OverlayPlacement[] placements = OverlayPlacement.values();
-            if (index < 0 || index >= placements.length) index = 0;
-            previewPlacement = placements[index];
-        }
-        addText(page, settingsTitle(), 27, TEXT, true, 0);
+        PlacementScreen screen = PlacementScreen.forSection(settingsSection);
+        boolean placementDetail = screen != null;
+        if (placementDetail) previewScreen = screen;
+        addText(page, placementDetail ? screen.title : settingsTitle(), 27, TEXT, true, 0);
         button(page, placementDetail ? "Back to placements" : "Back to settings", () ->
             openSettingsSection(placementDetail ? SETTINGS_PLACEMENT : SETTINGS_MENU));
         if (showsButtonPreview()) {
@@ -418,53 +408,12 @@ public class MainActivity extends Activity {
         addText(page, "Preview", 12, MUTED, false, 7);
         }
 
-        if ("placement:0".equals(settingsSection)) {
-        addText(page, "Screen side", 15, TEXT, true, 12);
-        radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.SIDE);
-        slider(page, "Vertical position", OverlayOption.HEIGHT, "%");
-        slider(page, "Distance from border", OverlayOption.SIDE_GAP, " dp");
-        }
-
-        if ("placement:1".equals(settingsSection)) {
-        addText(page, "Screen side", 15, TEXT, true, 12);
-        radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.TIKTOK_LANDSCAPE_SIDE);
-        slider(page, "Vertical position", OverlayOption.TIKTOK_LANDSCAPE_HEIGHT, "%");
-        slider(page, "Distance from border", OverlayOption.TIKTOK_LANDSCAPE_GAP, " dp");
-        }
-
-        if ("placement:2".equals(settingsSection)) {
-        addText(page, "Screen side", 15, TEXT, true, 12);
-        radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.INSTAGRAM_FEED_SIDE);
-        slider(page, "Vertical position", OverlayOption.INSTAGRAM_FEED_HEIGHT, "%");
-        slider(page, "Distance from border", OverlayOption.INSTAGRAM_FEED_GAP, " dp");
-        }
-
-        if ("placement:3".equals(settingsSection)) {
-        addText(page, "Screen side", 15, TEXT, true, 12);
-        radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.INSTAGRAM_REEL_SIDE);
-        slider(page, "Vertical position", OverlayOption.INSTAGRAM_REEL_HEIGHT, "%");
-        slider(page, "Distance from border", OverlayOption.INSTAGRAM_REEL_GAP, " dp");
-        }
-
-        if ("placement:4".equals(settingsSection)) {
-        addText(page, "Screen side", 15, TEXT, true, 12);
-        radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.REDNOTE_PHOTO_SIDE);
-        slider(page, "Vertical position", OverlayOption.REDNOTE_PHOTO_HEIGHT, "%");
-        slider(page, "Distance from border", OverlayOption.REDNOTE_PHOTO_GAP, " dp");
-        }
-
-        if ("placement:5".equals(settingsSection)) {
-        addText(page, "Screen side", 15, TEXT, true, 12);
-        radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.REDNOTE_VIDEO_SIDE);
-        slider(page, "Vertical position", OverlayOption.REDNOTE_VIDEO_HEIGHT, "%");
-        slider(page, "Distance from border", OverlayOption.REDNOTE_VIDEO_GAP, " dp");
-        }
-
-        if ("placement:6".equals(settingsSection)) {
-        addText(page, "Screen side", 15, TEXT, true, 12);
-        radioGroup(page, new String[]{"Left", "Right"}, OverlayOption.REDNOTE_LANDSCAPE_SIDE);
-        slider(page, "Vertical position", OverlayOption.REDNOTE_LANDSCAPE_HEIGHT, "%");
-        slider(page, "Distance from border", OverlayOption.REDNOTE_LANDSCAPE_GAP, " dp");
+        if (placementDetail) {
+            OverlayPlacement placement = screen.placement;
+            addText(page, "Screen side", 15, TEXT, true, 12);
+            radioGroup(page, new String[]{"Left", "Right"}, placement.side);
+            slider(page, "Vertical position", placement.height, "%");
+            slider(page, "Distance from border", placement.gap, " dp");
         }
 
         if (SETTINGS_APPEARANCE.equals(settingsSection)) {
@@ -488,7 +437,7 @@ public class MainActivity extends Activity {
         }
 
         if (SETTINGS_ACCESS.equals(settingsSection)) {
-        addText(page, "The arrow appears over TikTok, Instagram, and RedNote posts. Allow these permissions for downloads and progress notifications.", 13, MUTED, false, 7);
+        addText(page, "The arrow appears on supported posts in built-in apps and apps you add. Allow these permissions for downloads and progress notifications.", 13, MUTED, false, 7);
         overlayStatus = addText(page, "", 13, MUTED, false, 12);
         button(page, "Display over other apps", () -> startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
             Uri.parse("package:" + getPackageName()))));
@@ -541,13 +490,6 @@ public class MainActivity extends Activity {
 
     private String settingsTitle() {
         switch (settingsSection) {
-            case "placement:0": return "TikTok placement";
-            case "placement:1": return "TikTok landscape";
-            case "placement:2": return "Instagram feed";
-            case "placement:3": return "Instagram Reels";
-            case "placement:4": return "RedNote photos";
-            case "placement:5": return "RedNote videos";
-            case "placement:6": return "RedNote landscape";
             case SETTINGS_APPEARANCE: return "Button appearance";
             case SETTINGS_BACKGROUND: return "Background";
             case SETTINGS_ACCESS: return "App access";
@@ -897,6 +839,38 @@ public class MainActivity extends Activity {
         return button;
     }
 
+    private void tikTokDownloadSwitch(LinearLayout page) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16), dp(4), dp(16), dp(14));
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(CARD);
+        background.setStroke(dp(1), AppPalette.BORDER);
+        background.setCornerRadius(dp(14));
+        card.setBackground(background);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(14);
+        page.addView(card, params);
+
+        android.widget.Switch toggle = new android.widget.Switch(this);
+        toggle.setText("TikTok full resolution");
+        toggle.setTextColor(TEXT);
+        toggle.setTextSize(16);
+        toggle.setMinHeight(dp(48));
+        toggle.setSwitchPadding(dp(12));
+        toggle.setGravity(Gravity.CENTER_VERTICAL);
+        toggle.setChecked(TikTokDownloadMode.read(this) == TikTokDownloadMode.FULL_RESOLUTION);
+        card.addView(toggle, new LinearLayout.LayoutParams(-1, -2));
+        String original = "Original mode. Saves the best video that already includes audio.";
+        String full = "Combines the highest-resolution picture with audio from the same post in one MP4. May use more data.";
+        TextView explanation = addText(card, toggle.isChecked() ? full : original, 13, MUTED, false, 0);
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            TikTokDownloadMode mode = checked ? TikTokDownloadMode.FULL_RESOLUTION : TikTokDownloadMode.ORIGINAL;
+            mode.save(this);
+            explanation.setText(checked ? full : original);
+        });
+    }
+
     private void settingsMenuItem(LinearLayout page, String iconName, String title, Runnable action) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -985,6 +959,7 @@ public class MainActivity extends Activity {
         if (liveButton == null || liveButtonHost == null || liveButtonHost.getWidth() == 0 || prefs == null) return;
         OverlaySettings.style(liveButton, this, prefs, customIcons);
         WindowManager.LayoutParams screen = new WindowManager.LayoutParams();
+        OverlayPlacement previewPlacement = previewScreen.placement;
         OverlaySettings.place(screen, this, prefs, previewPlacement);
         int x = prefs.get(previewPlacement.side) == 0 ? screen.x : liveButtonHost.getWidth() - screen.x - screen.width;
         WindowInsets insets = liveButtonHost.getRootWindowInsets();

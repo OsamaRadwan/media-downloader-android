@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.codex.mediadownloader.pagecheck" android:versionCode="1" android:versionName="1">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <application android:name="com.codex.mediadownloader.PageTestApp" android:label="Offline document checks" android:allowBackup="false" android:testOnly="true" android:debuggable="true" android:usesCleartextTraffic="false">
+        <service android:name="com.codex.mediadownloader.PageCheck$LocalService" android:exported="false" android:foregroundServiceType="dataSync"/>
+        <service android:name="com.codex.mediadownloader.PageHost" android:process=":md_page" android:exported="false"/>
+        <activity android:name="com.codex.mediadownloader.PageVpn$Prepare" android:exported="false" />
+        <service android:name="com.codex.mediadownloader.PageVpn" android:exported="false"
+                android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter><action android:name="android.net.VpnService"/></intent-filter>
+        </service>
+    </application>
+    <instrumentation android:name="com.codex.mediadownloader.PageCheck" android:targetPackage="com.codex.mediadownloader.pagecheck"/>
+</manifest>

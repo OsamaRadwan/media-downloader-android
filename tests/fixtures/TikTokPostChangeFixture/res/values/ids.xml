@@ -5,6 +5,8 @@
     <item type="id" name="title" />
     <item type="id" name="desc" />
     <item type="id" name="share_video" />
+    <item type="id" name="g65" />
+    <item type="id" name="k91" />
     <item type="id" name="player_view" />
     <item type="id" name="vp_story_immersive_feed" />
     <item type="id" name="vp_story_collection" />

@@ -41,10 +41,10 @@ final class SetupChecks {
         SharedPreferences data = context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
         int progress = SCREEN;
         if (!"unidentified_media".equals(reason) && !"ambiguous_target".equals(reason)) progress |= MEDIA;
-        if (session.observed.contains(Step.MORE) || session.observed.contains(Step.SHARE)) progress |= SHARE;
-        if (session.observed.contains(Step.COPY) || session.observed.contains(Step.RECEIVE)) progress |= MENU;
-        if ("resolver_required".equals(reason) || "unsupported_url".equals(reason) ||
-            "media_changed".equals(reason) && (progress & MENU) != 0) progress |= PAYLOAD;
+        if (session.confirmed.contains(Step.MORE) || session.confirmed.contains(Step.SHARE)) progress |= SHARE;
+        if ((progress & SHARE) != 0 && (session.observed.contains(Step.COPY) ||
+            session.observed.contains(Step.RECEIVE))) progress |= MENU;
+        if ("resolver_required".equals(reason)) progress |= PAYLOAD | VALID;
         if (!request.payloadKey().isEmpty()) progress |= PAYLOAD | VALID | RESOLVER;
         // A synchronous short file can finish before the queue acknowledgement.
         if ("accepted".equals(reason) && request.acceptedJob() > 0 &&
@@ -61,9 +61,12 @@ final class SetupChecks {
         int checks = SCREEN | MEDIA | SHARE | MENU | PAYLOAD | VALID | RESOLVER;
         if (saved || "transfer_failed".equals(failure)) checks |= EXTRACTED;
         if (saved) {
-            edit.putLong(key + "|version", ApplicationRegistry.get(context).version(entry.sourcePackage))
-                .putString(key + "|device", ControlCalibration.deviceScope(context))
-                .putString(key + "|kind", ApplicationRegistry.kind(entry).name());
+            String type = ApplicationRegistry.kind(entry).name();
+            long version = ApplicationRegistry.get(context).version(entry.sourcePackage);
+            String device = ControlCalibration.deviceScope(context);
+            edit.putLong(key + "|version", version).putString(key + "|device", device)
+                .putString(key + "|kind", type)
+                .putLong(key + "|version|" + type, version).putString(key + "|device|" + type, device);
         }
         edit.putInt(key + "|job", entry.id).putInt(key, saved ? ALL : checks)
             .putString(key + "|result", saved ? "" : failure.isEmpty() ? "verification_required" : failure)
@@ -78,17 +81,39 @@ final class SetupChecks {
         edit.apply();
     }
 
+    boolean current(String app, String screen, ApplicationProfile.Kind kind, long version,
+                    ProfileHistory.Slot slot) {
+        if (kind == ApplicationProfile.Kind.AUTO || version < 0) return false;
+        String device = ControlCalibration.deviceScope(context);
+        if (device.isEmpty()) return false;
+        if (slot != null) return slot.verified.current(kind, version, device);
+        if (!SourceControlCatalog.supports(app)) return false;
+        String key = app + "|" + screen, type = kind.name();
+        return data.getLong(key + "|version|" + type, -1) == version &&
+            device.equals(data.getString(key + "|device|" + type, "")) ||
+            type.equals(data.getString(key + "|kind", "")) &&
+            data.getLong(key + "|version", -1) == version && device.equals(data.getString(key + "|device", ""));
+    }
+
     SetupStatus status(String app, String screen, boolean enabled, long version, ProfileHistory.Slot slot) {
         String key = app + "|" + screen;
         boolean builtIn = SourceControlCatalog.supports(app);
-        boolean verified = builtIn ? data.contains(key + "|version") : slot != null && slot.working();
+        boolean verified = builtIn ? data.contains(key + "|version") :
+            slot != null && slot.working() && slot.verified.highest() == WorkflowProgress.Level.VERIFIED;
         long observed = builtIn ? data.getLong(key + "|version", -1) : verified ? slot.sourceVersion : -1;
         String scope = builtIn ? data.getString(key + "|device", "") : verified ? slot.device : "";
         String reason = slot != null ? slot.failure : data.getString(key + "|result", "");
         boolean pending = slot != null && slot.candidate != null;
-        return SetupStatus.assess(version >= 0, enabled, access, overlay, verified,
+        SetupStatus status = SetupStatus.assess(version >= 0, enabled, access, overlay, verified,
             pending || builtIn && !verified, slot != null && !slot.request.isEmpty(),
-            version == observed && !scope.isEmpty() && ControlCalibration.deviceScope(context).equals(scope), reason);
+            builtIn ? version == observed && !scope.isEmpty() && ControlCalibration.deviceScope(context).equals(scope) :
+                slot != null && slot.verified.anyCurrent(version, ControlCalibration.deviceScope(context)), reason);
+        if (slot == null) return status;
+        boolean incomplete = false;
+        if (slot.active != null) for (ApplicationProfile.Kind type : slot.active.flow().kinds)
+            if (!current(app, screen, type, version, slot)) incomplete = true;
+        return status.coverage(incomplete, slot.progress(pending).highest(),
+            slot.working() || !slot.request.isEmpty() || !reason.isEmpty());
     }
 
     String summary(String app, String screen, boolean installed) {
